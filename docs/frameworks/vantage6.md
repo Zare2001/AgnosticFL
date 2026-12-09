@@ -113,6 +113,8 @@ Ports in the reference deployment ([`deploy/topology.env`](../../deploy/topology
 
 The adapter answers `GET /health`, and `discover` lists every site as `online`, `offline` or `unknown`. The central scripts take `V6_RT` (runtime directory), `V6_VENV` and `V6_SERVER_BIND` as overrides; the development setup uses them to run a second server on one VM.
 
+The hospital machine's scripts and their order (`make_key.sh`, `install.sh`, `start.sh`, `status.sh`, `stop.sh`): [`deploy/vantage6-vm/README.md`](../../deploy/vantage6-vm/README.md).
+
 Setup notes for vantage6 4.15.2 (stage-1 vantage6 section §3, [ADR-005](../design/decisions.md)):
 
 - `v6 server new` and `v6 node new` are interactive only, so the reference scripts render both configurations from templates that follow the CLI's own ([`server.template.yaml`](../../deploy/central/vantage6/server.template.yaml), [`node.template.yaml`](../../deploy/vantage6-vm/node.template.yaml)). The server configuration pins the server image and sets `ui.enabled: false`.

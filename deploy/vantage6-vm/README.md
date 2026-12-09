@@ -1,0 +1,42 @@
+# deploy/vantage6-vm
+
+The vantage6 hospital machine of the reference testbed: the standard vantage6 nodes of the hospitals `v6-h3` and `v6-h4`, in Docker. The training code comes inside the algorithm image a node pulls for each task; nothing of the hub is installed here. Every script answers `--help`. Background: [vantage6 guide](../../docs/frameworks/vantage6.md).
+
+## Prerequisites
+
+- Ubuntu with [uv](https://docs.astral.sh/uv/), Docker that your user may use (`sudo usermod -aG docker $USER`, then log in again) and a checkout of this repository; hosts, ports and versions come from [`../topology.env`](../topology.env) and [`../versions.env`](../versions.env).
+- The vantage6 server (port 7601) and the Docker registry (port 5050) of the central machine reachable.
+
+## Install
+
+Each hospital makes its own node API key; the operator registers it.
+
+```bash
+bash deploy/vantage6-vm/make_key.sh v6-h3                  # makes the key (stays here, mode 600), sends it encrypted to the operator, prints fp=<fingerprint>; repeat per site
+bash deploy/vantage6-vm/make_key.sh v6-h3 --confirm <fp>   # after the operator reports "registered ... fp=<fp>"; repeat per site
+bash deploy/vantage6-vm/install.sh                         # node CLI ~/venvs/v6, node image, data files in ~/flhub-data, node configurations, watchdog
+```
+
+The operator registers a key with `deploy/central/vantage6/register_node.sh <site> <key file> --fingerprint <fp>`. `install.sh` uses only confirmed keys and lists the key steps that are still open. A new key later: `make_key.sh <site> --rotate`, then the same steps and a restart of the node.
+
+## Start
+
+```bash
+bash deploy/vantage6-vm/start.sh             # both nodes; waits up to 90 s for each connection
+```
+
+A cron watchdog starts the nodes again every minute until `stop.sh`. After new data files in `~/flhub-data/` (`<variant>-<site>.csv`): `install.sh`, `stop.sh`, `start.sh`.
+
+## Status
+
+```bash
+bash deploy/vantage6-vm/status.sh            # one line per node; exit 0 when both are connected
+```
+
+Logs: `docker logs --tail 50 vantage6-<site>-user` (node) and `~/flhub-runtime/vantage6/watchdog.log`. Known problems: [troubleshooting](../../docs/frameworks/vantage6.md#7-troubleshooting).
+
+## Stop
+
+```bash
+bash deploy/vantage6-vm/stop.sh              # stops both nodes and their watchdog
+```
