@@ -1,18 +1,18 @@
 # deploy/nvflare-vm
 
-The NVFlare hospital machine of the reference testbed: the standard NVFlare clients of the hospitals `nvf-h1` and `nvf-h2`. The training code comes with each NVFlare job; nothing of the hub is installed here. Every script answers `--help`. Background: [NVFlare guide](../../docs/frameworks/nvflare.md).
+A machine that runs the standard NVFlare clients of one or more hospitals. The sites are the NVFlare entries of `SITES` in [`../topology.env`](../topology.env); `nvf-h1` and `nvf-h2` are the example names of the reference testbed. These scripts accept only site names of the form `nvf-h<N>`; for other names use the steps in the [NVFlare guide](../../docs/frameworks/nvflare.md#3-set-it-up-with-your-own-nvflare-server). The training code comes with each NVFlare job; nothing of the hub is installed here. Every script answers `--help`. Background: [NVFlare guide](../../docs/frameworks/nvflare.md).
 
 ## Prerequisites
 
 - Ubuntu with [uv](https://docs.astral.sh/uv/) and a checkout of this repository; hosts, ports and versions come from [`../topology.env`](../topology.env) and [`../versions.env`](../versions.env).
-- The NVFlare server of the central machine reachable on port 8002, and its name in `/etc/hosts`: `echo "<central-ip> flhub-central" | sudo tee -a /etc/hosts`.
+- The NVFlare server of the central machine reachable on port 8002, and its name in `/etc/hosts`: `echo "<central-ip> <server name>" | sudo tee -a /etc/hosts` (`FLHUB_CENTRAL_IP` and `FLHUB_CENTRAL_HOSTNAME` in `topology.env`).
 - From the operator: the sha256 fingerprint of the root CA, written to `~/flhub-runtime/nvflare/rootCA.fingerprint`.
 
 ## Install
 
 ```bash
 bash deploy/nvflare-vm/install.sh            # Python environment ~/venvs/nvflare, data files in ~/flhub-data
-bash deploy/nvflare-vm/request.sh nvf-h1     # this site's private key (stays here) and nvf-h1.request.zip; repeat per site
+bash deploy/nvflare-vm/request.sh <site>     # this site's private key (stays here) and <site>.request.zip; repeat per site
 ```
 
 Send each `~/flhub-runtime/nvflare/requests/<site>/<site>.request.zip` and the public key hash that `request.sh` prints to the operator. Put the answer, `<site>.signed.zip`, in `~/flhub-runtime/nvflare/incoming/` and build the startup kits:
