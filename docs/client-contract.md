@@ -4,9 +4,9 @@ What every hospital-side client must do so that the hub can aggregate its update
 
 | Framework | Example | Pattern | Guide |
 |---|---|---|---|
-| NVFlare | [`clients/nvflare/client.py`](../clients/nvflare/client.py) | Client API loop (`flare.receive` / `flare.send`) | [NVFlare §3](frameworks/nvflare.md#the-hospital-client) |
-| vantage6 | [`clients/vantage6/v6_flhub/__init__.py`](../clients/vantage6/v6_flhub/__init__.py) | algorithm function with `@data(1)`, `@metadata`, run by `wrap_algorithm()` | [vantage6 §3](frameworks/vantage6.md#what-the-hospital-runs) |
-| Flower | [`clients/flower/flhub_flower/client_app.py`](../clients/flower/flhub_flower/client_app.py) | ClientApp with `@app.train()` and `@app.query()` | [Flower §3](frameworks/flower.md#3-client-side-what-the-hospital-code-must-contain) |
+| NVFlare | [`clients/nvflare/client.py`](../clients/nvflare/client.py) | Client API loop (`flare.receive` / `flare.send`) | [NVFlare guide](frameworks/nvflare.md#the-hospital-client) |
+| vantage6 | [`clients/vantage6/v6_flhub/__init__.py`](../clients/vantage6/v6_flhub/__init__.py) | algorithm function with `@data(1)`, `@metadata`, run by `wrap_algorithm()` | [vantage6 guide](frameworks/vantage6.md#what-the-hospital-runs) |
+| Flower | [`clients/flower/flhub_flower/client_app.py`](../clients/flower/flhub_flower/client_app.py) | ClientApp with `@app.train()` and `@app.query()` | [Flower guide](frameworks/flower.md#22-hospital-side) |
 
 Annotated copies that run without a deployment, every line marked as the framework's pattern or the hub's addition, are in [`examples/`](../examples/README.md): [NVFlare](../examples/nvflare/client/client.py), [vantage6](../examples/vantage6/client/v6_example/__init__.py), [Flower](../examples/flower/client/client_app.py). [`examples/new-framework/client.py`](../examples/new-framework/client.py) is the framework-independent part alone, for a new framework.
 
@@ -45,7 +45,7 @@ new_weights, num_examples, metrics = train(weights, load_site(path_or_dataframe)
 
 `data_fp` (32 bits of the fingerprint of the data the site trained on) lets the hub check that a site used the intended data variant. `client_code_version` lets it check that every site ran byte-identical training code; with `strict_code_version: true` in the run configuration, the hub rejects updates from other code. The adapter adds the envelope fields the hospital does not need to know (round, base model, configuration hash; [protocol](protocol.md) §3).
 
-The vantage6 algorithm also returns `site_id` (taken from the `sites` input) and `base_model`, the sha256 reference of the weights it received; the adapter rejects a result whose site or base model does not match ([vantage6 §3.1](frameworks/vantage6.md#what-the-hospital-runs)).
+The vantage6 algorithm also returns `site_id` (taken from the `sites` input) and `base_model`, the sha256 reference of the weights it received; the adapter rejects a result whose site or base model does not match ([vantage6 guide](frameworks/vantage6.md#what-the-hospital-runs)).
 
 ## Determinism requirements
 

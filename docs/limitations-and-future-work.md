@@ -39,7 +39,7 @@ Each finding is described with its cause in the framework guide's section "Limit
 6. The large-result store is not usable (1 MiB upload chunks against uWSGI's 1 MiB limit).
 7. The command-line tool has formatting bugs on Python 3.11 (worked around, ADR-005 in [design/decisions.md](design/decisions.md)).
 
-**Flower 1.39.0** ([guide](frameworks/flower.md#6-limits-known-issues-and-knobs)):
+**Flower 1.39.0** ([guide](frameworks/flower.md#5-limits-and-known-issues)):
 
 1. A running ServerApp ends with the SuperLink, and Flower does not restart the run.
 2. The SuperLink's SQLite database keeps its peak size until it is vacuumed.
@@ -60,7 +60,7 @@ Not tested with Flower: certificate renewal without a SuperLink restart, signed 
 | The vantage6 adapter supports only unencrypted collaborations (it calls `setup_encryption(None)`) | needs an adapter change |
 | The figure `e4a_peak_rss_vs_payload.png` labels its axis MB; the stage-2 report at its tag writes GB for values in MiB / 1000 | the documentation uses MiB and GiB; the values are MiB |
 | The generated E3 resource table ([tables.md](results/evidence/stage2/tables.md)) lists vantage6's "largest process" as one container; it is the sum of both sites' training containers (2.1 GiB) | stated correctly in the documentation |
-| [cost_model.md](results/evidence/stage2/cost_model.md) derives vantage6's E4b volume V = 17.8 from four input copies; the vantage6 4.15.2 node downloads five (the stage-2 analysis missed the response to the start-time PATCH), so 17.8·P is its downstream volume alone and both directions are 21.36·P | the documentation uses the five copies ([vantage6 guide](frameworks/vantage6.md) §5.4); the generated evidence is kept as produced |
+| [cost_model.md](results/evidence/stage2/cost_model.md) derives vantage6's E4b volume V = 17.8 from four input copies; the vantage6 4.15.2 node downloads five (the stage-2 analysis missed the response to the start-time PATCH), so 17.8·P is its downstream volume alone and both directions are 21.36·P | the documentation uses the five copies ([vantage6 guide](frameworks/vantage6.md)); the generated evidence is kept as produced |
 
 ## Future work
 

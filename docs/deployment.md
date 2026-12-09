@@ -1,13 +1,13 @@
 # Deployment
 
-How to run the hub next to framework servers you already have, and how the reference testbed of the test stages was deployed. The per-framework steps are in the guides' §4: [NVFlare](frameworks/nvflare.md#3-set-it-up-with-your-own-nvflare-server), [vantage6](frameworks/vantage6.md#3-set-it-up-with-your-own-vantage6-server), [Flower](frameworks/flower.md#4-deploying-next-to-an-existing-flower-federation).
+How to run the hub next to framework servers you already have, and how the reference testbed of the test stages was deployed. The per-framework steps are in section 3 of each guide: [NVFlare](frameworks/nvflare.md#3-set-it-up-with-your-own-nvflare-server), [vantage6](frameworks/vantage6.md#3-set-it-up-with-your-own-vantage6-server), [Flower](frameworks/flower.md#3-set-it-up-with-your-own-flower-server).
 
 ## Next to an existing framework server
 
 The hospitals keep their framework, client and credentials. Everything below happens on the operator's side, except the small hospital-side items listed per framework.
 
 1. **Host.** Run the hub core, the orchestrator and the adapters on the machine of the framework servers (tested), or at least on a host that reaches each server's API and is reachable by the relays: the hub core and the adapters listen on `127.0.0.1`, and the NVFlare relay job and the Flower relay ServerApp call them from inside the framework servers ([architecture](architecture.md#where-things-run)).
-2. **Software.** A Python 3.11 environment with the hub package and `flhub_core` from a clone of this repository, `uv pip install -e ./flhub_core -e .`, plus torch, numpy and safetensors at the versions of [`deploy/versions.env`](../deploy/versions.env) (the commands are in [getting started](getting-started.md#install)). The NVFlare relay runs inside the NVFlare server's Python environment and the Flower relay inside a Flower run, so those environments need the packages too ([NVFlare](frameworks/nvflare.md) §4, [Flower](frameworks/flower.md) §4.2).
+2. **Software.** A Python 3.11 environment with the hub package and `flhub_core` from a clone of this repository, `uv pip install -e ./flhub_core -e .`, plus torch, numpy and safetensors at the versions of [`deploy/versions.env`](../deploy/versions.env) (the commands are in [getting started](getting-started.md#install)). The NVFlare relay runs inside the NVFlare server's Python environment and the Flower relay inside a Flower run, so those environments need the packages too ([NVFlare](frameworks/nvflare.md), [Flower](frameworks/flower.md)).
 3. **Hub core.** `python -m hub.core --port 8800 --root <directory for blobs>`; on the testbed it runs as a systemd unit ([`deploy/central/install.sh`](../deploy/central/install.sh)).
 4. **Adapters**, one per framework:
 
