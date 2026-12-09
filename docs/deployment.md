@@ -65,6 +65,8 @@ Four VMs (4 vCPU AMD EPYC-Rome, 31 GiB RAM, 19 GB disk, Ubuntu 24.04) in one dat
 
 A cloud firewall admitted only the four machines on the ports above. Watchdog cron jobs restart hospital clients that stop.
 
+Every time, memory figure and "largest size" in this documentation was measured on these machines, with two hospitals sharing each hospital machine and about 0.7 ms between the machines. Such numbers depend on CPU, memory, disk and network, so expect other values on your hardware. What carries over is the cause of each cost and the limits that the software itself sets; the pages keep the two apart ([support matrix](support-matrix.md#limits)). To measure your own values, run the update-size configurations in [`configs/stage2/e4a/`](../configs/stage2/e4a) and the monitor [`scripts/sysmon.py`](../scripts/sysmon.py); see [reproducing results](reproducing-results.md).
+
 ## What the deploy scripts do
 
 - [`deploy/`](../deploy/README.md) has `install.sh`, `start.sh`, `stop.sh` and `status.sh` per machine and framework. Every folder has a README with the same five sections, and [`deploy/README.md`](../deploy/README.md) gives the order of a full deployment.

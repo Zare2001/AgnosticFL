@@ -50,7 +50,9 @@ The last command prints `INV-1 … hashes_equal=True max_abs_diff=0.000e+00 -> P
 
 ## Results in short
 
-Measured on four VMs with two hospitals per framework: every compared real run equals its framework-free reference bit for bit; 86.5 % accuracy federated across the three frameworks against 86.1 % centralized (PneumoniaMNIST, 30 rounds); no changed line in the hospitals' client code while models, data and aggregators changed on the hub; round-time overhead between −20 % and +10 % against each framework's own FedAvg. Numbers and sources: [results](docs/results/README.md), [cost and efficiency](docs/cost-and-efficiency.md), [support matrix](docs/support-matrix.md).
+Measured on a reference testbed of four virtual machines with two hospitals per framework; timings depend on hardware and network, so expect other values on yours ([the reference testbed](docs/deployment.md#the-reference-testbed)).
+
+Every compared real run equals its framework-free reference bit for bit; 86.5 % accuracy federated across the three frameworks against 86.1 % centralized (PneumoniaMNIST, 30 rounds); no changed line in the hospitals' client code while models, data and aggregators changed on the hub; round-time overhead between −20 % and +10 % against each framework's own FedAvg. Numbers and sources: [results](docs/results/README.md), [cost and efficiency](docs/cost-and-efficiency.md), [support matrix](docs/support-matrix.md).
 
 ## Where to go next
 

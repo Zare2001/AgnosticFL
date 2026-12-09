@@ -1,6 +1,6 @@
 # Cost and efficiency
 
-What it costs to build the framework-agnostic hub, to bring it to hospitals that already run NVFlare, vantage6 or Flower, and to run federated training through it, compared with each framework on its own. Every number was measured on the reference testbed (§12) and cites its evidence file under [`results/evidence/`](results/evidence/). Payload sizes are MiB (`payload-<N>` = N MiB per site and direction); memory is MiB or GiB. The per-framework detail is in the guides: [NVFlare](frameworks/nvflare.md), [vantage6](frameworks/vantage6.md), [Flower](frameworks/flower.md)
+What it costs to build the framework-agnostic hub, to bring it to hospitals that already run NVFlare, vantage6 or Flower, and to run federated training through it, compared with each framework on its own. Every number was measured on the [reference testbed](deployment.md#the-reference-testbed) (four virtual machines with 4 vCPU and 31 GiB RAM each, in one data centre; §12) and cites its evidence file under [`results/evidence/`](results/evidence/). Payload sizes are MiB (`payload-<N>` = N MiB per site and direction); memory is MiB or GiB. On other hardware or networks the times and memory figures differ; the causes, and the order of the frameworks, are what carries over. The per-framework detail is in the guides: [NVFlare](frameworks/nvflare.md), [vantage6](frameworks/vantage6.md), [Flower](frameworks/flower.md)
 
 ## 1. At a glance
 

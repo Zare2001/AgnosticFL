@@ -201,7 +201,7 @@ python -m hub.orchestrator run --config configs/final.yaml --name mixed-6sites  
 python -m hub.sim --config configs/final.yaml --compare ~/flhub-runtime/runs/mixed-6sites-latest          # equivalence
 ```
 
-`configs/final.yaml` trains PneumoniaMNIST on all six sites. Reference (stage 1): about 8 s per round (each round waits for the slowest framework), test accuracy 0.8654, AUC 0.9247, final model `sha256:7fd3e2a4…`; with the same CPU type and pinned versions on every machine your run should reach the same hash. hello-pt (CIFAR-10): `configs/hello-pt.yaml`, steps in [hello-pt](hello-pt.md). Runs are written to `~/flhub-runtime/runs/<name>-<UTC time>/` (`<name>-latest` points to the last).
+`configs/final.yaml` trains PneumoniaMNIST on all six sites. On the reference testbed a round took about 8 s (each round waits for the slowest framework; your time depends on your hardware). The result does not: test accuracy 0.8654, AUC 0.9247, final model `sha256:7fd3e2a4…`; with the same CPU type and pinned versions on every machine your run should reach the same hash. hello-pt (CIFAR-10): `configs/hello-pt.yaml`, steps in [hello-pt](hello-pt.md). Runs are written to `~/flhub-runtime/runs/<name>-<UTC time>/` (`<name>-latest` points to the last).
 
 ## 5. Watch the hospitals
 
