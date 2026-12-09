@@ -1,8 +1,6 @@
 # Flower guide
 
-How the hub trains across the hospitals of a [Flower](https://flower.ai) federation, and how to connect it to a Flower server that you run yourself. The part of the client contract that is the same for every framework is in [client-contract.md](../client-contract.md); the protocol between the hub and its adapters is in [protocol.md](../protocol.md).
-
-The site names `flw-h5` and `flw-h6` in this guide are the example hospitals of the reference testbed. Use your own names wherever a command shows `<site>`.
+How the hub trains across the hospitals of a [Flower](https://flower.ai) federation, and how to connect it to a Flower server that you run yourself. The part of the client contract that is the same for every framework is in [client-contract.md](../client-contract.md); the protocol between the hub and its adapters is in [protocol.md](../protocol.md). The site names `flw-h5` and `flw-h6` in this guide are the example hospitals of the reference testbed. Use your own names wherever a command shows `<site>`.
 
 ## 1. Summary
 
@@ -15,16 +13,16 @@ The site names `flw-h5` and `flw-h6` in this guide are the example hospitals of 
 | Transport security | TLS with the operator's own CA, and SuperNode authentication with a key pair that each hospital makes itself (§3.3) |
 | Status | the adapter conformance suite passes 13 of 13 checks; every real run equals the framework-free simulation with a weight difference of 0.0 ([results](../results/README.md)) |
 
-Cost in the reference testbed; all measurements with their sources are in [cost-and-efficiency.md](../cost-and-efficiency.md):
+Measured on the reference testbed; see section 5. On other hardware the values differ. All measurements with their sources are in [cost-and-efficiency.md](../cost-and-efficiency.md):
 
-| | Flower |
+| | On the reference testbed |
 |---|---|
 | Adapter code / hospital code | 553 lines / 75 lines |
 | Hospital steps per new version of the training library | 0 steps, 0 restarts |
 | Round time against Flower's own FedAvg | −20.3 % with a small model, +9.8 % with a 45 MiB update |
 | Fixed cost per round, cost per MiB | 5.48 s, 0.0612 s/MiB |
 | Bytes on the wire ÷ update size | 1.002–1.005 |
-| Largest update carried | 512 MiB per site and direction |
+| Largest update tested | 512 MiB per site and direction; nothing larger was tried |
 
 ## 2. How it works
 
@@ -38,8 +36,6 @@ Flower terms used here:
 
 ### 2.1 Server side
 
-All server-side parts run on the operator's machine, next to the hub.
-
 | Component | Process | Code |
 |---|---|---|
 | SuperLink | `flower-superlink` | Flower |
@@ -47,7 +43,7 @@ All server-side parts run on the operator's machine, next to the hub.
 | Flower adapter | `python -m adapters.flower.service` | [`service.py`](../../adapters/flower/service.py), built on [`RelayAdapter`](../../adapters/common/relay.py) |
 | Hub core | `python -m hub.core` | [`hub/`](../../hub/) |
 
-A Flower server workflow must run inside a Flower run. The adapter therefore submits one run with `flwr run` and keeps it alive; the adapter itself stays outside Flower. The relay uses only Flower's public `Grid` API. An annotated copy of the server side is in [`examples/flower/server/`](../../examples/flower/server/).
+All of these run on the operator's machine, next to the hub. A Flower server workflow must run inside a Flower run. The adapter therefore submits one run with `flwr run` and keeps it alive; the adapter itself stays outside Flower. The relay uses only Flower's public `Grid` API. An annotated copy of the server side is in [`examples/flower/server/`](../../examples/flower/server/).
 
 One round:
 
@@ -128,7 +124,7 @@ Requirements:
        --flwr-home <directory with config.toml> --connection flhub
    ```
 
-5. Within about 20 s the adapter submits the relay run. `curl -s http://127.0.0.1:8813/relay/status` must show `"relay_alive": true`.
+5. The adapter waits 15 s for a relay that is still running, then submits the relay run. `curl -s http://127.0.0.1:8813/relay/status` must show `"relay_alive": true`.
 
 The scripts in [`deploy/central/flower/`](../../deploy/central/flower/) do these steps for the reference testbed ([README](../../deploy/central/README.md)); `start.sh` there shows the complete SuperLink command.
 
@@ -197,37 +193,44 @@ Adapter options (`python -m adapters.flower.service --help`):
 | `--flwr-home`, `--connection` | `~/flhub-runtime/flower/flwr-home`, `flhub` | the `config.toml` and the connection in it |
 | `--node-map` | none | with SuperNode authentication: the file that lists `site node_id key_sha256` per registered hospital (§3.3) |
 
-Script settings. The scripts read addresses and ports from [`deploy/topology.env`](../../deploy/topology.env) (`FLHUB_CENTRAL_IP`, `FLOWER_FLEET_PORT`) and versions from [`deploy/versions.env`](../../deploy/versions.env). Environment variables override them:
+Script settings. The scripts read addresses and ports from [`deploy/topology.env`](../../deploy/topology.env) (`FLHUB_CENTRAL_IP`, `FLOWER_FLEET_PORT`) and versions from [`deploy/versions.env`](../../deploy/versions.env). Environment variables override them; the complete lists are at the top of [`deploy/flower-vm/common.sh`](../../deploy/flower-vm/common.sh) and [`deploy/central/flower/common.sh`](../../deploy/central/flower/common.sh):
 
 | Variable | Read by | Meaning |
 |---|---|---|
 | `FLHUB_SUPERLINK` | `deploy/flower-vm/` | the SuperLink's Fleet API, `<host>:<port>` |
 | `FLOWER_TLS` | both sides | `1`: TLS and SuperNode authentication; `0`: `--insecure`. Default: `1` once the certificate exists |
 | `FLHUB_FLOWER_NODES` | `deploy/flower-vm/` | `<site>:<local port>` for each SuperNode on the machine |
-| `FLHUB_DATA_DIR` | hospital | directory of the site files, default `~/flhub-data` |
 | `FLHUB_FLOWER_SITES` | `deploy/central/flower/` | the sites the adapter serves |
 
-The complete lists are at the top of [`deploy/flower-vm/common.sh`](../../deploy/flower-vm/common.sh) and [`deploy/central/flower/common.sh`](../../deploy/central/flower/common.sh).
-
-Run settings that matter for Flower are in the orchestrator's run configuration: `deadline_s` (the relay uses it as the message's time to live), `round_retries`, and `participation`. No Flower setting had to change to carry 512 MiB updates.
+Run settings that matter for Flower are in the orchestrator's run configuration: `deadline_s` (the relay uses it as the message's time to live), `round_retries`, and `participation`. No Flower setting had to change to carry 512 MiB updates on the reference testbed.
 
 ## 5. Limits and known issues
 
-| Limit | Value |
-|---|---|
-| Largest update carried | 512 MiB per site and direction. Flower sends arrays in 5 MiB chunks, so its 2 GiB message limit does not cap the model size |
-| FAB size | 10 MiB; Python and text files only |
-| Fixed cost per round | about 5.5 s, mostly the fresh ClientApp process per message |
-| SuperLink database | grows to about 4 × the update size with two sites and does not shrink by itself |
-| Detecting a dead SuperNode | 20–26 s; a crashed ClientApp alone: about 58 s |
-| Sites tested | 4 Flower sites on one machine, 12 sites in total |
+Limits of Flower 1.39.0. They hold on any hardware:
 
-Known issues:
+| Limit | Cause | What to do |
+|---|---|---|
+| One gRPC message holds at most 2 GiB − 1 B | a constant in Flower | Nothing: Flower sends arrays in 5 MiB chunks, so this does not cap the model size. |
+| A FAB holds at most 10 MiB, Python and text files only | Flower's packaging rules | Keep `flhub_core` pure Python without data files. |
+| Every message starts a fresh `flwr-clientapp` process | Flower's design, in both isolation modes | Nothing; it is most of the fixed time per round. |
+| A run ends when the SuperLink stops and is not restarted | Flower's design | Nothing: the adapter submits a new relay run after 20 s without a beat, and the hub retries the round. |
+| The SuperLink database keeps its largest size | SQLite keeps freed pages | `bash deploy/central/flower/purge.sh` between runs; it restarts the SuperLink briefly. |
+| A SuperLink without `--database` forgets its SuperNodes at a restart, and they stop themselves | node ids are kept in memory only | Use `--database` and supervise the SuperNodes; [`supernode.sh`](../../deploy/flower-vm/supernode.sh) restarts one after 10 s. |
+| A node counts as offline only after 60 s without a heartbeat | Flower's heartbeat settings | Nothing: the relay reads the node list every 5 s and fails a lost site alone. |
+| A reply that is ready after the round deadline is dropped at the hospital | the message's time to live is the deadline | Give slow sites a longer `deadline_s`. |
 
-- The relay ends when the SuperLink stops, and Flower does not restart a run. The adapter starts a new relay after 20 s and the hub retries the round.
-- A SuperLink without `--database` forgets its SuperNodes at a restart. They then stop themselves, so supervise them; [`supernode.sh`](../../deploy/flower-vm/supernode.sh) restarts one after 10 s.
-- A ClientApp that finishes after the round deadline cannot send its reply. The hub has already finished the round without that site.
-- Reclaiming SuperLink database space needs a short SuperLink restart: `bash deploy/central/flower/purge.sh`.
+Measured on the reference testbed (four virtual machines with 4 vCPU and 31 GiB RAM each, in one data centre; see [the reference testbed](../deployment.md#the-reference-testbed)). On other hardware or networks the values differ; the causes stay the same.
+
+| What | Value on the testbed | What it depends on |
+|---|---|---|
+| Largest update tested | 512 MiB per site and direction; nothing larger was tried, because the server's disk was too small for the next size | disk on the server, memory at the hospitals |
+| Fixed time per round, time per MiB of update | about 5.5 s, 0.0612 s | CPU speed (start of the ClientApp process); network and disk speed |
+| SuperLink database | about 4 × the update size with two sites | update size, number of sites |
+| Hospital memory with 512 MiB updates | 7,723 MiB for two sites on one machine | update size, sites per machine |
+| Time to detect a dead SuperNode | 20–26 s; a crashed ClientApp alone: about 58 s | Flower's heartbeat settings, the relay's 5 s check |
+| Sites tested | 4 Flower sites on one machine, 12 sites in total; nothing larger was tried | CPU and memory per machine |
+
+To measure your own values, run the update-size configurations in [`configs/stage2/e4a/`](../../configs/stage2/e4a/) and sample memory with [`deploy/flower-vm/experiments/sysmon.sh`](../../deploy/flower-vm/experiments/sysmon.sh).
 
 The changes made on the hospital machine during the tests are in the [hospital ledger](../results/evidence/hospital-ledger.md): none of them changed hospital-executed code. Ideas for Flower itself and open work are in [limitations and future work](../limitations-and-future-work.md).
 
@@ -236,15 +239,11 @@ The changes made on the hospital machine during the tests are in the [hospital l
 | Symptom | Cause | Fix |
 |---|---|---|
 | `flower-superexec`, `flwr-serverapp` or `flwr-clientapp` not found | Flower starts them by bare name. | Put the environment's `bin` directory on `PATH` for the SuperLink and the SuperNodes. |
-| SuperNodes log "SuperNode terminated gracefully" after a SuperLink restart | The SuperLink ran without a database and forgot their node ids. | Run the SuperLink with `--database`; supervise each SuperNode. |
 | A SuperNode exits with `[code: 2004] Failed to activate SuperNode` | Its public key is not registered, or was replaced. | `register_node.sh list` on the operator's machine; register the hospital's `.pub`. |
 | `[code: 2001] SuperNode authentication is enabled` | The SuperNode was started without `--auth-supernode-private-key`. | Start it with its key (`FLOWER_TLS=1`). |
 | `SSL_ERROR_SSL ... WRONG_VERSION_NUMBER`, or `Connection attempt failed` with `--insecure` | One side uses TLS and the other does not. | Use the same `FLOWER_TLS` on both sides. |
 | `CERTIFICATE_VERIFY_FAILED` | The SuperNode's `--root-certificates` is not the CA that signed the SuperLink's certificate. | Use the operator's `ca.crt` and compare its sha256. |
 | A site stays offline although its SuperNode is connected | The relay refused it: its node id is not the one registered for that site. | `register_node.sh list`; register the site's key again. |
-| A round fails about 20 s after the SuperLink stopped | The relay ended with the SuperLink. | Nothing: the adapter starts a new relay and the hub retries the round. |
-| A round fails with `CLIENT_APP_CRASHED` after about a minute | The ClientApp process died. | The hub retries the round; check the hospital's memory and CPU. |
+| A round fails with `CLIENT_APP_CRASHED` | The ClientApp process died; Flower reports it when its heartbeat expires. | The hub retries the round; check the hospital's memory and CPU. |
 | SuperNode logs show `NoObjectInStoreError` or `Failed to push reply message` | The ClientApp finished after the round deadline. | Harmless; give slow sites a longer `deadline_s`. |
-| The SuperLink database stays hundreds of MiB large | SQLite keeps freed pages. | `bash deploy/central/flower/purge.sh` between runs. |
-| A `git pull` at a hospital changes its training code | `flhub_core` was installed in editable mode. | Install a fixed copy, as [`install.sh`](../../deploy/flower-vm/install.sh) does; new versions arrive with the FAB. |
 | Where is the relay's log? | It is the log of a Flower run. | `FLWR_HOME=<runtime>/flwr-home flwr log <run-id> flhub --show`; the run id is in `/relay/status`. |

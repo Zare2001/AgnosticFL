@@ -111,7 +111,7 @@ flower example: PASS
 
 `run_local.py` started the hub core, a SuperLink, the example adapter and two SuperNodes for the benchmark sites `flw-h5` and `flw-h6`, all on `127.0.0.1` on free ports. The FAB carried the example ServerApp and ClientApp in place of the library's.
 
-The orchestrator then trained 3 rounds through Flower (median 7.3 s per round), and `hub.sim` trained the same configuration without a framework. Both ended with the same global model (`sha256:54c4f093...`); test accuracy after 3 rounds is 0.625, the share of the majority class, as in [getting started](../../docs/getting-started.md). Clone, install and both checks took 2 min 6 s with a warm `uv` cache. All processes were stopped and the working directory was removed.
+The orchestrator then trained 3 rounds through Flower (median 7.3 s per round on the reference testbed), and `hub.sim` trained the same configuration without a framework. Both ended with the same global model (`sha256:54c4f093...`); test accuracy after 3 rounds is 0.625, the share of the majority class, as in [getting started](../../docs/getting-started.md). Clone, install and both checks took 2 min 6 s on the reference testbed with a warm `uv` cache. All processes were stopped and the working directory was removed.
 
 Flower's simulation engine is not used: its simulated nodes get only `partition-id` and `num-partitions` as node config (`flwr/server/superlink/fleet/vce/vce_api.py`) and it needs Ray, while the hub's relay identifies hospitals by the `site-id` of a real SuperNode.
 
