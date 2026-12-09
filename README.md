@@ -57,21 +57,12 @@ The hub core, a mock adapter that trains six example sites, the orchestrator and
 ```bash
 git clone https://github.com/Zare2001/AgnosticFL.git
 cd AgnosticFL
-uv venv --python 3.11.17 .venv
-uv pip install --python .venv/bin/python "torch==2.14.1+cpu" --index-url https://download.pytorch.org/whl/cpu
-uv pip install --python .venv/bin/python numpy==2.4.4 safetensors==0.8.0 pyyaml==6.0.3 pytest -e ./flhub_core -e .
+bash scripts/setup.sh          # .venv with the pinned versions
 . .venv/bin/activate
-mkdir -p /tmp/agnosticfl
-export FLHUB_DATA_DIR=/tmp/agnosticfl/data
-python -m hub.core --port 8800 --root /tmp/agnosticfl/hubcore > /tmp/agnosticfl/hubcore.log 2>&1 &
-python -m adapters.mock --port 8819 > /tmp/agnosticfl/mock.log 2>&1 &
-until curl -sf http://127.0.0.1:8800/health; do sleep 2; done; echo
-until curl -sf http://127.0.0.1:8819/health; do sleep 2; done; echo
-python -m hub.orchestrator run --config configs/mock-3r.yaml --runs-dir /tmp/agnosticfl/runs
-python -m hub.sim --config configs/mock-3r.yaml --runs-dir /tmp/agnosticfl/runs --compare /tmp/agnosticfl/runs/mock-3r-latest
+flhub demo                     # hub core + mock adapter, 3 rounds, equivalence check
 ```
 
-The last command prints `INV-1 … hashes_equal=True max_abs_diff=0.000e+00 -> PASS`: the run through the adapter equals the simulation. The step-by-step version with tests and clean-up is [getting started](docs/getting-started.md); to connect a real framework, see its guide: [NVFlare](docs/frameworks/nvflare.md), [vantage6](docs/frameworks/vantage6.md), [Flower](docs/frameworks/flower.md).
+`flhub demo` starts both services, runs the federation, repeats it in the framework-free simulation and prints `INV-1 … hashes_equal=True max_abs_diff=0.000e+00 -> PASS`: the run through the adapter equals the simulation. The step-by-step version with tests and clean-up is [getting started](docs/getting-started.md); to connect a real framework, see its guide: [NVFlare](docs/frameworks/nvflare.md), [vantage6](docs/frameworks/vantage6.md), [Flower](docs/frameworks/flower.md).
 
 ## Cost and efficiency at a glance
 
@@ -113,6 +104,7 @@ All pages: [docs/README.md](docs/README.md).
 
 | Path | What |
 |---|---|
+| `hub/cli.py` | the `flhub` command: `demo`, `run`, `sim`, `core`, `mock`, `selfcheck` |
 | `hub/core/` | hub core: blob store and model spec over HTTP |
 | `hub/orchestrator/` | rounds, participation, validation, checkpoints, resume, run CLI |
 | `hub/aggregators/` | the six server aggregators |

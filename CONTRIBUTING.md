@@ -4,10 +4,11 @@ Thank you for your interest. No license has been chosen for this repository yet 
 
 ## Development setup
 
-Follow [getting started](docs/getting-started.md) for the virtual environment, then add pandas for the complete unit-test set:
+Create the virtual environment with pandas for the complete unit-test set ([getting started](docs/getting-started.md) explains the parts):
 
 ```bash
-uv pip install --python .venv/bin/python pandas
+bash scripts/setup.sh --dev     # or: make setup-dev
+. .venv/bin/activate
 ```
 
 The framework adapters need their framework only where they run: `nvflare==2.9.0` for the NVFlare adapter tests, `flwr==1.39.0` for the Flower relay tests, `vantage6==4.15.2` to run the vantage6 adapter (its unit tests use a fake client and run without it). Use separate environments with the versions of [`deploy/versions.env`](deploy/versions.env), as the testbed does.
@@ -20,6 +21,7 @@ python -m pytest tests/conformance --adapter mock   # conformance suite against 
 python -m flhub_core.selfcheck                      # determinism check: compare the digest with the reference
 ```
 
+- `make check` runs these three, the new-framework skeleton and the link check in one go; `make help` lists the other shortcuts.
 - Continuous integration ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs the selfcheck, the unit tests and the mock conformance suite on every pull request and on `main`.
 - Changes to `flhub_core` change the content hash in `flhub_core.code_version()`, which every site reports. Keep training deterministic and check `selfcheck` on every platform you support; a changed digest means sites can no longer reproduce each other bit for bit.
 - Changes to an adapter must pass the conformance suite against a running deployment of that framework: `python -m pytest tests/conformance --adapter http://127.0.0.1:<port> -v -s` (see the framework guide for the sites it accepts).

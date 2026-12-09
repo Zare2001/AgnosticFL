@@ -37,9 +37,7 @@ No deployment, no credentials: each example starts what it needs on `127.0.0.1` 
 ```bash
 git clone https://github.com/Zare2001/AgnosticFL.git && cd AgnosticFL
 curl -LsSf https://astral.sh/uv/install.sh | sh && source $HOME/.local/bin/env     # if uv is missing
-uv venv --python 3.11.17 .venv
-uv pip install --python .venv/bin/python "torch==2.14.1+cpu" --index-url https://download.pytorch.org/whl/cpu
-uv pip install --python .venv/bin/python numpy==2.4.4 safetensors==0.8.0 pyyaml==6.0.3 pytest -e ./flhub_core -e .
+bash scripts/setup.sh                 # .venv with the pinned versions of deploy/versions.env
 . .venv/bin/activate
 python -m flhub_core.selfcheck        # the digest must be the same on every machine of a federation
 ```
