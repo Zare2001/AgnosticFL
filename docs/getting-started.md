@@ -97,7 +97,7 @@ rm -rf /tmp/agnosticfl
 
 ## Next: a real framework
 
-- **Use an existing federation.** Pick the guide for your framework: [NVFlare](frameworks/nvflare.md), [vantage6](frameworks/vantage6.md) or [Flower](frameworks/flower.md). Each guide covers the server-side adapter, the code a hospital runs, and deployment next to an existing framework server; [Deployment](deployment.md) covers the shared parts.
-- **Understand the system.** [Architecture](architecture.md) explains one round step by step, [Protocol](protocol.md) is the contract between the orchestrator and the adapters, and [Client contract](client-contract.md) is what every hospital-side client must do.
-- **Configure runs.** Stage-1 configurations (`configs/final.yaml`, `configs/mock-3r.yaml`) list their adapters inline. Stage-2 configurations (`configs/stage2/`) add data partitions, models, aggregators and participation policies, and map sites to adapters through `configs/stage2/topology.yaml`; see [Reproducing results](reproducing-results.md) and [Aggregators](aggregators.md).
-- **Add a framework.** See [Adding a framework](adding-a-framework.md).
+- Use an existing federation. Pick the guide for your framework: [NVFlare](frameworks/nvflare.md), [vantage6](frameworks/vantage6.md) or [Flower](frameworks/flower.md). Each guide covers the server-side adapter, the code a hospital runs, and deployment next to an existing framework server; [Deployment](deployment.md) covers the shared parts.
+- Understand the system. [Architecture](architecture.md) explains one round step by step, [Protocol](protocol.md) is the contract between the orchestrator and the adapters, and [Client contract](client-contract.md) is what every hospital-side client must do.
+- Configure runs. Stage-1 configurations (`configs/final.yaml`, `configs/mock-3r.yaml`) list their adapters inline. Stage-2 configurations (`configs/stage2/`) add data partitions, models, aggregators and participation policies, and map sites to adapters through `configs/stage2/topology.yaml`; see [Reproducing results](reproducing-results.md) and [Aggregators](aggregators.md).
+- Add a framework. See [Adding a framework](adding-a-framework.md).

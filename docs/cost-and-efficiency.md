@@ -1,6 +1,8 @@
 # Cost and efficiency
 
-What it costs to build the framework-agnostic hub, to bring it to hospitals that already run NVFlare, vantage6 or Flower, and to run federated training through it, compared with each framework on its own. Every number was measured on the [reference testbed](deployment.md#the-reference-testbed) (four virtual machines with 4 vCPU and 31 GiB RAM each, in one data centre; §12) and cites its evidence file under [`results/evidence/`](results/evidence/). Payload sizes are MiB (`payload-<N>` = N MiB per site and direction); memory is MiB or GiB. On other hardware or networks the times and memory figures differ; the causes, and the order of the frameworks, are what carries over. The per-framework detail is in the guides: [NVFlare](frameworks/nvflare.md), [vantage6](frameworks/vantage6.md), [Flower](frameworks/flower.md)
+What it costs to build the framework-agnostic hub, to bring it to hospitals that already run NVFlare, vantage6 or Flower, and to run federated training through it, compared with each framework on its own. Every number was measured on the [reference testbed](deployment.md#the-reference-testbed) (four virtual machines with 4 vCPU and 31 GiB RAM each, in one data centre; §12) and cites its evidence file under [`results/evidence/`](results/evidence/).
+
+Payload sizes are MiB (`payload-<N>` = N MiB per site and direction); memory is MiB or GiB. On other hardware or networks the times and memory figures differ; the causes, and the order of the frameworks, are what carries over. The per-framework detail is in the guides: [NVFlare](frameworks/nvflare.md), [vantage6](frameworks/vantage6.md), [Flower](frameworks/flower.md)
 
 ## 1. At a glance
 
@@ -17,7 +19,7 @@ What it costs to build the framework-agnostic hub, to bring it to hospitals that
 | Overhead per site and round with training (E3): 0.2 / 6.4 / 42.6 MiB models | 1.6 / 1.9 / 2.7 s | 7.2 / 14.1 / 42.0 s | 5.6 / 6.3 / 10.9 s | | [tables.md](results/evidence/stage2/tables.md) |
 | Bytes on the wire ÷ payload (E4a) | 1.005–1.064 | 4.97–5.53 (≤ 64 MiB), 9.08 (128 MiB) | 1.002–1.005 | | [e4_bytes.md](results/evidence/stage2/e4_bytes.md) |
 | Bandwidth efficiency at 20 Mbit/s (E4b) | 0.94 | 0.16 (0.87 against its own transfer volume, 21.36·P in both directions) | 0.89 | | [cost_model.md](results/evidence/stage2/cost_model.md) |
-| Largest model update carried | 512 MiB (15.5 s per round) | 128 MiB (468.2 s); 256 MiB never delivered | 512 MiB (45.8 s) | above that: testbed disk limit | [tables.md](results/evidence/stage2/tables.md) |
+| Largest model update tested | 512 MiB (15.5 s per round); nothing larger was tried | 128 MiB (468.2 s); 256 MiB never delivered | 512 MiB (45.8 s); nothing larger was tried | the next size did not fit the testbed's disk | [tables.md](results/evidence/stage2/tables.md) |
 | Central memory at that size (peak RSS) | relay job 3,779 MiB (7.4×) | server 2,349 MiB (18×), adapter 1,925 MiB (15×) | relay ServerApp 3,647 MiB (7.1×) | orchestrator about 8× the update; hub core 41–47 MiB | [central-e4a-memory.md](results/evidence/stage2/central-e4a-memory.md) |
 | Hospital VM memory at that size (two sites) | 5.0 GiB | 5.2 GiB | 7.5 GiB | | [nvflare](results/evidence/stage2/nvflare/e4a-memory.md), [vantage6](results/evidence/stage2/vantage6/e4a-vm-memory.md), [flower](results/evidence/stage2/flower/e4a-flower-vm-memory.md) |
 | 6 → 12 sites (E5), fan-out per round | 3.0 → 2.8 s | 9.1 → 10.4 s | 7.6 → 8.3 s | round 9.1 → 10.4 s (+14 %) | [tables.md](results/evidence/stage2/tables.md) |
@@ -43,9 +45,9 @@ Code lines are non-blank, non-comment lines, counted by [`scripts/docs/loc.py`](
 | Testbed deployment (`deploy/`) | central 187, NVFlare 1,137, vantage6 1,162, Flower 940 (incl. experiment tooling) | 3,426 |
 | Native FedAvg baselines (E7 only, not needed to run the hub) | NVFlare and vantage6 baselines | 900 |
 
-- **Adding a framework** cost 290–604 code lines on top of the shared adapter base, plus the hospital client (39–75 lines) and deployment scripts. The orchestrator, the hub core and the protocol did not change for any framework. What has to be written, and the checklist, are in [Adding a framework](adding-a-framework.md).
-- **Moving to `flhub/0.2`** (per-site progress, partial collect, per-site cancel) changed `adapters/nvflare/` by +313/−94 lines and 0 lines of `clients/nvflare/` ([NVFlare guide](frameworks/nvflare.md)); the protocol only added optional fields ([protocol](protocol.md) §7).
-- **Wall time.** Stage 1, from the start of the build to the final runs, took about 70 minutes; stage 2, including the 122 final runs, about 19 hours. Both stages were carried out by AI coding agents, so these times do not transfer to a human team; the code size above is the more useful measure ([stage-1 results](results/stage1.md), [stage-2 results](results/stage2.md)).
+- Adding a framework cost 290–604 code lines on top of the shared adapter base, plus the hospital client (39–75 lines) and deployment scripts. The orchestrator, the hub core and the protocol did not change for any framework. What has to be written, and the checklist, are in [Adding a framework](adding-a-framework.md).
+- Moving to `flhub/0.2` (per-site progress, partial collect, per-site cancel) changed `adapters/nvflare/` by +313/−94 lines and 0 lines of `clients/nvflare/` ([NVFlare guide](frameworks/nvflare.md)); the protocol only added optional fields ([protocol](protocol.md) §7).
+- Wall time. Stage 1, from the start of the build to the final runs, took about 70 minutes; stage 2, including the 122 final runs, about 19 hours. Both stages were carried out by AI coding agents, so these times do not transfer to a human team; the code size above is the more useful measure ([stage-1 results](results/stage1.md), [stage-2 results](results/stage2.md)).
 
 ## 3. Integration cost at the hospitals
 
@@ -55,7 +57,7 @@ A hospital keeps its framework, its standard client and its credentials. What it
 |---|---|---|---|
 | Code the hospital writes or changes | none: `client.py` arrives inside the relay job | none: the training code is the algorithm image | none: the ClientApp arrives inside the FAB |
 | Software | `nvflare`, torch, numpy, safetensors; **no** `flhub_core` (the job ships it) | the standard vantage6 node (CLI, Docker, node image); no torch on the host | `flwr`, torch, numpy, safetensors (`flhub_core` ships in the FAB) |
-| Credentials | the NVFlare startup kit from the operator (mTLS) | the node's API key from the vantage6 server | none on the testbed (`--insecure`, restricted by the cloud firewall); a production federation adds TLS and SuperNode authentication (not tested) |
+| Credentials | a certificate request the hospital makes itself; the operator signs it (mTLS) | a node API key the hospital makes itself; the operator registers it | a SuperNode key pair the hospital makes itself; the operator registers the public key (TLS with the operator's CA) |
 | Configuration | the server name resolves; the data path (`FLHUB_DATA_PATH` or `FLHUB_DATA_DIR`) | node YAML: server URL, API key, one CSV database per data variant, image policy allowing the operator's image, `share_config: false`; on the testbed also the operator's plain-HTTP registry in Docker's `insecure-registries` | SuperNode `--superlink <central-host>:9092` and node config `site-id` (+ optional `data-path`) |
 | Rollout channel for new training code | the next relay job (`custom/`) | the next algorithm image tag, pulled per task | the next FAB, sent with the run |
 | Steps per later code update | 0 | 0 (optional pre-pull, 12.6 s) | 0 |
@@ -115,9 +117,9 @@ Source: [cost_model.md](results/evidence/stage2/cost_model.md). With link transf
 
 **Fixed floors per round and their causes:**
 
-- **NVFlare, about 2.5 s:** the server tells each client to wait `task_request_interval` (default 2 s) before its next task request. A server-side job setting that changes latency only ([nvflare/e4a-breakdown.md](results/evidence/stage2/nvflare/e4a-breakdown.md)).
-- **Flower, about 5.5 s:** a fresh ClientApp process for every message. At a hospital the process started 0.3 s after the train message, but training began only about 3.2 s after it (process start-up and imports such as torch); pull intervals add the rest ([flower/e4a-breakdown.md](results/evidence/stage2/flower/e4a-breakdown.md), [Flower guide](frameworks/flower.md)).
-- **vantage6, 6.3 s at 1 MiB:** one algorithm container per task and site, plus the task and result round trips through the server. The straight line (a = 4.13 s) underestimates this floor, and real training adds about 0.8 s per task that the echo runs do not have (reading the CSV database into a DataFrame, a slower container exit after a torch run), so it predicts `cnn-small` rounds 31–38 % too short ([vantage6 guide](frameworks/vantage6.md); [stage-2 report](https://github.com/Zare2001/AgnosticFL/blob/stage2-final/REPORT_STAGE2.md) §6.6).
+- NVFlare, about 2.5 s: the server tells each client to wait `task_request_interval` (default 2 s) before its next task request. A server-side job setting that changes latency only ([nvflare/e4a-breakdown.md](results/evidence/stage2/nvflare/e4a-breakdown.md)).
+- Flower, about 5.5 s: a fresh ClientApp process for every message. At a hospital the process started 0.3 s after the train message, but training began only about 3.2 s after it (process start-up and imports such as torch); pull intervals add the rest ([flower/e4a-breakdown.md](results/evidence/stage2/flower/e4a-breakdown.md), [Flower guide](frameworks/flower.md)).
+- vantage6, 6.3 s at 1 MiB: one algorithm container per task and site, plus the task and result round trips through the server. The straight line (a = 4.13 s) underestimates this floor, and real training adds about 0.8 s per task that the echo runs do not have (reading the CSV database into a DataFrame, a slower container exit after a torch run), so it predicts `cnn-small` rounds 31–38 % too short ([vantage6 guide](frameworks/vantage6.md); [stage-2 report](https://github.com/Zare2001/AgnosticFL/blob/stage2-final/REPORT_STAGE2.md) §6.6).
 
 ## 5. Network efficiency
 
@@ -127,8 +129,8 @@ Interface byte counters of each framework's hospital VM during the payload sweep
 
 ![Bytes on the wire per byte of model update](results/figures/cost_bytes_on_wire.png)
 
-- **NVFlare 1.005–1.064 and Flower 1.002–1.005:** each update crosses the link once; the small excess is protocol framing and, at 1 MiB, background traffic. Two rows read below 1 (NVFlare 8 MiB 0.840, Flower 1 MiB 0.938): counter artefacts, since every round of those runs finished with weights hash-equal to the simulation.
-- **vantage6 4.97–5.53 up to 64 MiB, 9.08 at 128 MiB:** by design, a 4.15.2 node receives the run input five times per site and round (the run listing, the responses to its three PATCH requests for start time, status and result, and an extra `GET run/<id>`), and the input is the weights base64-encoded inside JSON that is base64-encoded again (1.78× the update). Per site and round that is 8.9× the update down and 1.78× up, a design ratio of (8.9 + 1.78) ÷ 2 = 5.34, which the measurements at 8–64 MiB match (8.8–9.1× down). At 128 MiB a node downloaded about 16× the update per site and round, because it retried requests after the busy server dropped the connection ([vantage6 guide](frameworks/vantage6.md)).
+- NVFlare 1.005–1.064 and Flower 1.002–1.005: each update crosses the link once; the small excess is protocol framing and, at 1 MiB, background traffic. Two rows read below 1 (NVFlare 8 MiB 0.840, Flower 1 MiB 0.938): counter artefacts, since every round of those runs finished with weights hash-equal to the simulation.
+- vantage6 4.97–5.53 up to 64 MiB, 9.08 at 128 MiB: by design, a 4.15.2 node receives the run input five times per site and round (the run listing, the responses to its three PATCH requests for start time, status and result, and an extra `GET run/<id>`), and the input is the weights base64-encoded inside JSON that is base64-encoded again (1.78× the update). Per site and round that is 8.9× the update down and 1.78× up, a design ratio of (8.9 + 1.78) ÷ 2 = 5.34, which the measurements at 8–64 MiB match (8.8–9.1× down). At 128 MiB a node downloaded about 16× the update per site and round, because it retried requests after the busy server dropped the connection ([vantage6 guide](frameworks/vantage6.md)).
 
 Source: [e4_bytes.md](results/evidence/stage2/e4_bytes.md), [vantage6 guide](frameworks/vantage6.md)
 
@@ -167,7 +169,9 @@ Source: [cost_model.md](results/evidence/stage2/cost_model.md) (E4b table), [tab
 | Adapters of NVFlare and Flower | 40–170 MiB, independent of P (the relay holds the weights) | |
 | Whole machine (31.3 GiB) | | 11.8 GiB at 512 MiB (Flower run), 9.1 GiB (NVFlare run) |
 
-**Hospital VMs** (two sites each, memory in use on the whole VM): NVFlare 1.68 GiB at 1 MiB to 5.01 GiB at 512 MiB, one client job process up to 2.11 GiB ([nvflare/e4a-memory.md](results/evidence/stage2/nvflare/e4a-memory.md)); Flower 1.88 GiB to 7.54 GiB (24 % of RAM) at 512 MiB, each ClientApp about 4.8× P ([flower/e4a-flower-vm-memory.md](results/evidence/stage2/flower/e4a-flower-vm-memory.md)); vantage6 1.75 GiB to 5.16 GiB at 128 MiB ([vantage6/e4a-vm-memory.md](results/evidence/stage2/vantage6/e4a-vm-memory.md)). With real training (`resnet18-gn`), one training process needed 1.0–1.1 GiB (vantage6: 2.1 GiB for its two training containers together) and the central orchestrator 1.7–2.1 GiB ([tables.md](results/evidence/stage2/tables.md), E3).
+**Hospital VMs** (two sites each, memory in use on the whole VM): NVFlare 1.68 GiB at 1 MiB to 5.01 GiB at 512 MiB, one client job process up to 2.11 GiB ([nvflare/e4a-memory.md](results/evidence/stage2/nvflare/e4a-memory.md)); Flower 1.88 GiB to 7.54 GiB (24 % of RAM) at 512 MiB, each ClientApp about 4.8× P ([flower/e4a-flower-vm-memory.md](results/evidence/stage2/flower/e4a-flower-vm-memory.md)); vantage6 1.75 GiB to 5.16 GiB at 128 MiB ([vantage6/e4a-vm-memory.md](results/evidence/stage2/vantage6/e4a-vm-memory.md)).
+
+With real training (`resnet18-gn`), one training process needed 1.0–1.1 GiB (vantage6: 2.1 GiB for its two training containers together) and the central orchestrator 1.7–2.1 GiB ([tables.md](results/evidence/stage2/tables.md), E3).
 
 ### 6.2 Disk
 
@@ -220,8 +224,8 @@ Detection time is a framework property: vantage6 reports a dead algorithm contai
 
 Federated training through the hub learns exactly what a framework-free FedAvg simulation learns (every compared real run equals its framework-free reference, [results](results/README.md)), so the learning cost is the cost of federation itself, not of the hub.
 
-- **Stage 1** (PneumoniaMNIST, 6 IID sites, 30 rounds): federated 86.5 % test accuracy / 0.925 AUC against 86.1 % / 0.928 for centralized training on the pooled data. The federated runs stay at the majority class (62.5 %) through round 13 and reach 80 % at round 23; centralized training reaches it after 3 epochs ([final-runs.json](results/evidence/stage1/final-runs.json), [stage-1 results](results/stage1.md)).
-- **Stage 2** (OrganAMNIST, 11 classes, 50 rounds; centralized 84.7 %, target 80.5 % = 95 % of it): IID data reaches the target in 16 rounds (83.8 % final), quantity skew in 12 (84.3 %), framework-correlated skew in 20 (82.9 %); label skew (Dirichlet α 1.0 to 0.1) costs 6–9 points and does not reach the target in 50 rounds. Server momentum (FedAvgM) and FedYogi recover 2–4 points under label skew ([tables.md](results/evidence/stage2/tables.md), [stage-2 results](results/stage2.md), [aggregators](aggregators.md)).
+- Stage 1 (PneumoniaMNIST, 6 IID sites, 30 rounds): federated 86.5 % test accuracy / 0.925 AUC against 86.1 % / 0.928 for centralized training on the pooled data. The federated runs stay at the majority class (62.5 %) through round 13 and reach 80 % at round 23; centralized training reaches it after 3 epochs ([final-runs.json](results/evidence/stage1/final-runs.json), [stage-1 results](results/stage1.md)).
+- Stage 2 (OrganAMNIST, 11 classes, 50 rounds; centralized 84.7 %, target 80.5 % = 95 % of it): IID data reaches the target in 16 rounds (83.8 % final), quantity skew in 12 (84.3 %), framework-correlated skew in 20 (82.9 %); label skew (Dirichlet α 1.0 to 0.1) costs 6–9 points and does not reach the target in 50 rounds. Server momentum (FedAvgM) and FedYogi recover 2–4 points under label skew ([tables.md](results/evidence/stage2/tables.md), [stage-2 results](results/stage2.md), [aggregators](aggregators.md)).
 
 ![Final metrics, federated against centralized (stage 1)](results/figures/stage1_final_metrics.png)
 
@@ -235,10 +239,10 @@ Federated training through the hub learns exactly what a framework-free FedAvg s
 
 **Per framework:**
 
-- **NVFlare:** the lowest overhead (1.6–2.7 s per site and round) and the best bandwidth use (0.94 at 20 Mbit/s); the best choice for large models. Costs: a one-time hospital restart to adopt job-shipped code, a 2.5 s latency floor, and a crash of one site's training process ends the round for every NVFlare site, because one relay job serves them all (a killed client fails alone) ([guide](frameworks/nvflare.md)).
-- **Flower:** no hospital steps at all for code updates and near-ideal bytes on the wire (1.002–1.005); the costs are about 5.5 s of fixed time per round, which matters only for small models, a SuperLink database that keeps about 4× the payload until it is purged, and a relay run that ends with the SuperLink (the adapter starts a new one; the round in flight is retried) ([guide](frameworks/flower.md)).
-- **vantage6:** fine for small models (6.3 s per round at 1 MiB, 12.8 s at 8 MiB) and where hospitals already run vantage6 nodes. Each MiB costs 1.49 s, 24–70× more than with Flower and NVFlare (60 s per round at 32 MiB, 115 s at 64 MiB), and above 64 MiB the default SQLite server grows superlinearly (468 s per round at 128 MiB, no delivery at 256 MiB). Candidate fixes, both untested: a PostgreSQL server database, `share_algorithm_logs: false` on the nodes ([guide](frameworks/vantage6.md)).
-- **Mixed federations** run at the pace of the slowest framework (§7). Put large models on NVFlare or Flower sites, or accept vantage6's pace.
+- NVFlare: the lowest overhead (1.6–2.7 s per site and round) and the best bandwidth use (0.94 at 20 Mbit/s); the best choice for large models. Costs: a one-time hospital restart to adopt job-shipped code, a 2.5 s latency floor, and a crash of one site's training process ends the round for every NVFlare site, because one relay job serves them all (a killed client fails alone) ([guide](frameworks/nvflare.md)).
+- Flower: no hospital steps at all for code updates and near-ideal bytes on the wire (1.002–1.005); the costs are about 5.5 s of fixed time per round, which matters only for small models, a SuperLink database that keeps about 4× the payload until it is purged, and a relay run that ends with the SuperLink (the adapter starts a new one; the round in flight is retried) ([guide](frameworks/flower.md)).
+- vantage6: fine for small models (6.3 s per round at 1 MiB, 12.8 s at 8 MiB) and where hospitals already run vantage6 nodes. Each MiB costs 1.49 s, 24–70× more than with Flower and NVFlare (60 s per round at 32 MiB, 115 s at 64 MiB), and above 64 MiB the default SQLite server grows superlinearly (468 s per round at 128 MiB, no delivery at 256 MiB). Candidate fixes, both untested: a PostgreSQL server database, `share_algorithm_logs: false` on the nodes ([guide](frameworks/vantage6.md)).
+- Mixed federations run at the pace of the slowest framework (§7). Put large models on NVFlare or Flower sites, or accept vantage6's pace.
 
 **It is not worth it** for a single-framework federation that needs nothing beyond that framework's own FedAvg; for round times below the frameworks' own floors (about 2.5 s with NVFlare, 5.5 s with Flower, 6.3 s with vantage6 at 1 MiB), which the native FedAvg of each framework has as well; or where updates must stay hidden from the server: the hub sees every update in plaintext, and there is no secure aggregation or differential privacy ([architecture](architecture.md#trust-and-security-model), [limitations](limitations-and-future-work.md)).
 
@@ -275,18 +279,18 @@ Numbers that the sections above do not carry, from the same test runs ([stage-2 
 
 ### Flower
 
-- **Where the hub path spends its time, 45 MiB update, per site:** relay preparation 0.12 s, push 0.63 s, store 0.19 s; from push to reply 6.15 s.
-- **Peak memory on the central machine, 45 MiB update:** relay ServerApp 390 MiB + adapter 44 MiB + hub core 47 MiB + orchestrator 566 MiB = 1,047 MiB, against 887 MiB for Flower's own ServerApp with the same evaluation.
-- **Flower's own byte count of its FedAvg runs** (`flwr ls --format json`, MB = 10⁶ bytes): 17.2 MB on the wire for the small model against 16.7 MB expected; 943.9 MB for the 45 MiB update against 943.7 MB expected.
-- **Link shaped to 20 Mbit/s with 40 ms delay:** measured round-trip time 81.0 ms; 85.1 s per round against a lower bound of 75.5 s (efficiency 0.89).
-- **Memory in use on the hospital machine (two sites):** 2,033 MiB at an 8 MiB update (per site: ClientApp 313–368 MiB, SuperNode 254–346 MiB, SuperExec 124 MiB); 7,723 MiB at 512 MiB (SuperNode 1,113–1,180 MiB per site).
-- **Training time per Flower site:** 1.61 s with 6 hospitals in the federation, 1.29 s with 12.
+- Where the hub path spends its time, 45 MiB update, per site: relay preparation 0.12 s, push 0.63 s, store 0.19 s; from push to reply 6.15 s.
+- Peak memory on the central machine, 45 MiB update: relay ServerApp 390 MiB + adapter 44 MiB + hub core 47 MiB + orchestrator 566 MiB = 1,047 MiB, against 887 MiB for Flower's own ServerApp with the same evaluation.
+- Flower's own byte count of its FedAvg runs (`flwr ls --format json`, MB = 10⁶ bytes): 17.2 MB on the wire for the small model against 16.7 MB expected; 943.9 MB for the 45 MiB update against 943.7 MB expected.
+- Link shaped to 20 Mbit/s with 40 ms delay: measured round-trip time 81.0 ms; 85.1 s per round against a lower bound of 75.5 s (efficiency 0.89).
+- Memory in use on the hospital machine (two sites): 2,033 MiB at an 8 MiB update (per site: ClientApp 313–368 MiB, SuperNode 254–346 MiB, SuperExec 124 MiB); 7,723 MiB at 512 MiB (SuperNode 1,113–1,180 MiB per site).
+- Training time per Flower site: 1.61 s with 6 hospitals in the federation, 1.29 s with 12.
 
 ## 12. Method and caveats
 
-- **Hardware.** Four VMs with 4 vCPUs (AMD EPYC-Rome, AVX2), 31 GiB RAM and 19 GB disk each, CPU-only, in one data centre (about 0.7 ms round-trip time). One VM runs the hub and all three framework servers; each framework's two hospitals share one VM, so co-located sites compete for CPU, memory and the link.
-- **Network.** Wide-area links exist only as `netem` emulation of rate and delay (E4b), without loss, jitter or competing traffic.
-- **Timing.** The orchestrator polls the adapters every 0.25 s (stage 2; 1 s in stage 1), and the frameworks poll on their own schedules (vantage6 every 1 s, for models ≥ 16 MiB every P/16 s, e.g. 8 s at 128 MiB; Flower relay 1 s; NVFlare clients wait 2 s between task requests, the NVFlare relay checks for replies every 0.1 s), so sub-second differences are not resolved. Medians exclude round 1 (start-up).
-- **Seeds.** Every real run used seed 2026; the extra seeds of the learning experiments ran in the simulation, which is valid because each real run is hash-identical to its simulation.
-- **Memory.** Sampled once per second; peak values can miss shorter spikes. Long-lived processes keep memory from earlier runs, so the central tables list only the processes of each run's scope ([central-e4a-memory.md](results/evidence/stage2/central-e4a-memory.md)).
-- **Versions.** All numbers hold for the tested versions in [`deploy/versions.env`](../deploy/versions.env); framework upgrades change them.
+- Hardware. Four VMs with 4 vCPUs (AMD EPYC-Rome, AVX2), 31 GiB RAM and 19 GB disk each, CPU-only, in one data centre (about 0.7 ms round-trip time). One VM runs the hub and all three framework servers; each framework's two hospitals share one VM, so co-located sites compete for CPU, memory and the link.
+- Network. Wide-area links exist only as `netem` emulation of rate and delay (E4b), without loss, jitter or competing traffic.
+- Timing. The orchestrator polls the adapters every 0.25 s (stage 2; 1 s in stage 1), and the frameworks poll on their own schedules (vantage6 every 1 s, for models ≥ 16 MiB every P/16 s, e.g. 8 s at 128 MiB; Flower relay 1 s; NVFlare clients wait 2 s between task requests, the NVFlare relay checks for replies every 0.1 s), so sub-second differences are not resolved. Medians exclude round 1 (start-up).
+- Seeds. Every real run used seed 2026; the extra seeds of the learning experiments ran in the simulation, which is valid because each real run is hash-identical to its simulation.
+- Memory. Sampled once per second; peak values can miss shorter spikes. Long-lived processes keep memory from earlier runs, so the central tables list only the processes of each run's scope ([central-e4a-memory.md](results/evidence/stage2/central-e4a-memory.md)).
+- Versions. All numbers hold for the tested versions in [`deploy/versions.env`](../deploy/versions.env); framework upgrades change them.

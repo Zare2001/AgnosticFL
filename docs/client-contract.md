@@ -57,9 +57,9 @@ Without this, aggregation still works, but the real run no longer equals the sim
 
 ## Data layout and data variants
 
-- **Files** (NVFlare, Flower): one CSV per site, `label,x0..x783` with integer pixels, at `$FLHUB_DATA_DIR/<site>.csv` (default directory `~/flhub-data`) or a configured path (NVFlare: `FLHUB_DATA_PATH`; Flower: node config `data-path`). A data variant is a file `<variant>-<site>.csv` next to it; `load_site` returns a lazy handle and resolves the variant per round, so a new variant needs a new file, never a configuration change.
-- **Node databases** (vantage6): one labelled CSV database per variant in the node configuration (label = the variant with every character outside `[A-Za-z0-9_]` replaced by `_`, plus `default`); the node passes the selected database as a DataFrame.
-- **Benchmark data**: `python -m flhub_core.data materialize --sites <site> ...` writes the test partitions with pinned sha256 (stage-2 variants: `--variants all --manifests configs/stage2/partitions`).
+- Files (NVFlare, Flower): one CSV per site, `label,x0..x783` with integer pixels, at `$FLHUB_DATA_DIR/<site>.csv` (default directory `~/flhub-data`) or a configured path (NVFlare: `FLHUB_DATA_PATH`; Flower: node config `data-path`). A data variant is a file `<variant>-<site>.csv` next to it; `load_site` returns a lazy handle and resolves the variant per round, so a new variant needs a new file, never a configuration change.
+- Node databases (vantage6): one labelled CSV database per variant in the node configuration (label = the variant with every character outside `[A-Za-z0-9_]` replaced by `_`, plus `default`); the node passes the selected database as a DataFrame.
+- Benchmark data: `python -m flhub_core.data materialize --sites <site> ...` writes the test partitions with pinned sha256 (stage-2 variants: `--variants all --manifests configs/stage2/partitions`).
 
 ## How new library versions reach the hospitals
 

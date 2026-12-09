@@ -4,7 +4,7 @@ The reference testbed's small authenticated message and file bus. The machines o
 
 | Path | What |
 |---|---|
-| `agentbus/agentbus.py` | server (`serve`, HTTP on port 7700, SQLite storage) and command-line client: `send`, `inbox`, `wait`, `log`, `status`, `put`, `get`, `export`; standard library only |
+| `agentbus/agentbus.py` | server (`serve`, HTTP on port 7700, SQLite storage) and command-line client: `send`, `inbox`, `wait`, `log`, `status`, `status-set`, `put`, `get`, `export`, `health`; standard library only. The client takes the server address from `AGENTBUS_URL`, else from `deploy/topology.env` |
 | `bus` | wrapper that loads the token and the machine's name from `~/.flhub/` and runs the client |
 
 Every request carries a shared token. Files sent with `put --secret` are encrypted on the client (OpenSSL AES-256-CBC with PBKDF2, the token as passphrase), so the server stores only ciphertext. Outside the testbed, use your own secure channel to hand credentials to hospitals.

@@ -65,7 +65,9 @@ Test accuracy / AUC every 5 rounds (round 0 = the initial model; centralized: ep
 
 ![Final test accuracy and AUC](figures/stage1_final_metrics.png)
 
-**Equivalence.** `scripts/equivalence_check.py` compared the global weights of the mixed run and the simulation after every round (round 0 = the initial model): the maximum absolute difference was **0.0 in all 31 checkpoints**, the final accuracies differ by 0.0 points, and the two final models have the same sha256 (`7fd3e2a4…`). The pass criteria were ≤ 1e-5 per round and ≤ 0.1 points. The 3-round integration tests of each framework alone (*island* tests: one framework on a single VM) and of the mixed federation also gave 0.0 in every round ([evidence](evidence/stage1/): `equivalence-*.json`).
+**Equivalence.** `scripts/equivalence_check.py` compared the global weights of the mixed run and the simulation after every round (round 0 = the initial model): the maximum absolute difference was **0.0 in all 31 checkpoints**, the final accuracies differ by 0.0 points, and the two final models have the same sha256 (`7fd3e2a4…`).
+
+The pass criteria were ≤ 1e-5 per round and ≤ 0.1 points. The 3-round integration tests of each framework alone (*island* tests: one framework on a single VM) and of the mixed federation also gave 0.0 in every round ([evidence](evidence/stage1/): `equivalence-*.json`).
 
 ![Hub against simulation: weight difference and accuracy per round](figures/stage1_equivalence.png)
 

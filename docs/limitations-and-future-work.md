@@ -4,18 +4,18 @@ What the test results do and do not show, what is known to be wrong or incomplet
 
 ## Testbed limits
 
-- **Hardware.** Four VMs with 4 vCPUs (AMD EPYC-Rome), 31 GiB RAM and 19 GB disk, CPU-only. The disk stopped the payload sweep: 1024 MiB updates for one framework and 256 MiB for the three-framework federation did not fit ([stage 2](results/stage2.md#e4a-payload-sweep)). CPU-only training limited ResNet-18 to 20 rounds, too few to converge (42.7 % with FedAvg).
-- **Network.** All machines in one data centre (about 0.7 ms round-trip time). Wide-area links exist only as `netem` emulation of rate and delay, without loss, jitter or competing traffic.
-- **Simulated hospitals.** Two hospitals per framework share one VM, so co-located sites compete for CPU, memory, disk and the link; round times include that contention. No real hospital network, firewall or data took part.
-- **One operator machine.** The hub and all three framework servers ran on one VM. Its loss would stop every federation; the tests covered restarts, not the loss of the machine.
+- Hardware. Four VMs with 4 vCPUs (AMD EPYC-Rome), 31 GiB RAM and 19 GB disk, CPU-only. The disk stopped the payload sweep: 1024 MiB updates for one framework and 256 MiB for the three-framework federation did not fit ([stage 2](results/stage2.md#e4a-payload-sweep)). CPU-only training limited ResNet-18 to 20 rounds, too few to converge (42.7 % with FedAvg).
+- Network. All machines in one data centre (about 0.7 ms round-trip time). Wide-area links exist only as `netem` emulation of rate and delay, without loss, jitter or competing traffic.
+- Simulated hospitals. Two hospitals per framework share one VM, so co-located sites compete for CPU, memory, disk and the link; round times include that contention. No real hospital network, firewall or data took part.
+- One operator machine. The hub and all three framework servers ran on one VM. Its loss would stop every federation; the tests covered restarts, not the loss of the machine.
 
 ## Method limits
 
-- **One seed on the real system.** Every real run used seed 2026; seeds 2027 and 2028 of the learning experiments ran in the simulation, which is valid only because each real run is hash-identical to its simulation.
-- **Tuning.** Server learning rates were tuned once, on one label-skewed partition, the small CNN and full participation, with one seed; four optima sit on the edge of the grid. The tuned FedAvgM step diverged with a larger model and with partial participation ([aggregators](aggregators.md#divergence-findings)).
-- **One dataset family.** MedMNIST at 28 × 28 pixels (PneumoniaMNIST, OrganAMNIST); the 64-pixel variant was not run.
-- **Uniform hardware.** Bit-exact equality between hospitals, hub and simulation depends on identical CPUs and pinned versions; on mixed hardware the equivalence check needs its tolerance (1e-5).
-- **Timing granularity.** Per-site times come from polling (0.25 s in the orchestrator, about 1 s or more in the frameworks), so sub-second differences are not resolved.
+- One seed on the real system. Every real run used seed 2026; seeds 2027 and 2028 of the learning experiments ran in the simulation, which is valid only because each real run is hash-identical to its simulation.
+- Tuning. Server learning rates were tuned once, on one label-skewed partition, the small CNN and full participation, with one seed; four optima sit on the edge of the grid. The tuned FedAvgM step diverged with a larger model and with partial participation ([aggregators](aggregators.md#divergence-findings)).
+- One dataset family. MedMNIST at 28 × 28 pixels (PneumoniaMNIST, OrganAMNIST); the 64-pixel variant was not run.
+- Uniform hardware. Bit-exact equality between hospitals, hub and simulation depends on identical CPUs and pinned versions; on mixed hardware the equivalence check needs its tolerance (1e-5).
+- Timing granularity. Per-site times come from polling (0.25 s in the orchestrator, about 1 s or more in the frameworks), so sub-second differences are not resolved.
 
 ## Framework findings that need upstream work
 
@@ -55,6 +55,7 @@ Not tested with Flower: certificate renewal without a SuperLink restart, signed 
 
 | Item | Status |
 |---|---|
+| The NVFlare and vantage6 deploy scripts accept only the testbed's site-name patterns (`nvf-h<N>`, `v6-h<N>`); the Flower scripts accept any name | other names go through the manual steps in section 3 of each framework guide; widening the check is a code change that needs its own tests |
 | [`clients/flower/pyproject.toml`](../clients/flower/pyproject.toml) declares `license = "Apache-2.0"` as Flower app metadata, while no license has been chosen for this repository ([README](../README.md#license)) | kept as is until the author chooses a license |
 | [`scripts/equivalence_check.py`](../scripts/equivalence_check.py) stops on run directories written by the current orchestrator: its file pattern also matches the aggregator-state files `rNNNN.state.safetensors` | use `python -m hub.sim --compare <run dir>`, which compares the recorded hashes; fixing the script is a code change |
 | The vantage6 adapter supports only unencrypted collaborations (it calls `setup_encryption(None)`) | needs an adapter change |
@@ -66,13 +67,13 @@ Not tested with Flower: certificate renewal without a SuperLink restart, signed 
 
 In order of priority:
 
-1. **Privacy and security.** Secure aggregation between the adapters, so that the hub sees only the aggregate (a protocol extension with masked updates and an aggregation step), and differential privacy at the clients through `flhub_core`. TLS on every link: HTTPS for vantage6, an authenticated registry and images pinned by digest; the NVFlare admin port on loopback; authentication for the hub's own services; separate operators per framework.
-2. **vantage6 at larger models.** A PostgreSQL server database or `share_algorithm_logs: false` at the nodes (both candidates are untested), support for encrypted collaborations in the adapter, and a test with vantage6 5.x. Further: a blob store for inputs and results once uploads fit the server's limit; an HTTPS proxy, a registry with TLS and login, and the image pinned by digest; task-folder clean-up inside the node.
-3. **Framework isolation and latency.** One NVFlare relay job per hospital, so that one hospital's failure no longer touches the others; a lower NVFlare `task_request_interval` for small models; a Flower relay that survives a SuperLink restart and a SuperLink database that releases space; for Flower, ClientApp processes that serve more than one message (a Flower change: in 1.39.0 every message starts a fresh `flwr-clientapp`, in both isolation modes, which is most of Flower's 5.5 s floor).
-4. **Methods.** More seeds on the real system; a wider tuning grid, with server learning rates per model size and participation level; longer runs of larger models; federated evaluation at the sites; robust aggregators; client control variates (SCAFFOLD).
-5. **Infrastructure.** Heterogeneous hardware with the tolerance mode, real wide-area links, the hub on a separate host from the framework servers, and a pilot with real hospitals, data-quality checks and a governance model for the hub operator.
-6. **More frameworks** through the same adapter contract ([adding a framework](adding-a-framework.md)).
-7. **Packaging.** Published packages for `flhub_core` and the hub, continuous integration with the unit tests and the mock conformance suite, and a license.
+1. Privacy and security. Secure aggregation between the adapters, so that the hub sees only the aggregate (a protocol extension with masked updates and an aggregation step), and differential privacy at the clients through `flhub_core`. TLS on every link: HTTPS for vantage6, an authenticated registry and images pinned by digest; the NVFlare admin port on loopback; authentication for the hub's own services; separate operators per framework.
+2. vantage6 at larger models. A PostgreSQL server database or `share_algorithm_logs: false` at the nodes (both candidates are untested), support for encrypted collaborations in the adapter, and a test with vantage6 5.x. Further: a blob store for inputs and results once uploads fit the server's limit; an HTTPS proxy, a registry with TLS and login, and the image pinned by digest; task-folder clean-up inside the node.
+3. Framework isolation and latency. One NVFlare relay job per hospital, so that one hospital's failure no longer touches the others; a lower NVFlare `task_request_interval` for small models; a Flower relay that survives a SuperLink restart and a SuperLink database that releases space; for Flower, ClientApp processes that serve more than one message (a Flower change: in 1.39.0 every message starts a fresh `flwr-clientapp`, in both isolation modes, which is most of Flower's 5.5 s floor).
+4. Methods. More seeds on the real system; a wider tuning grid, with server learning rates per model size and participation level; longer runs of larger models; federated evaluation at the sites; robust aggregators; client control variates (SCAFFOLD).
+5. Infrastructure. Heterogeneous hardware with the tolerance mode, real wide-area links, the hub on a separate host from the framework servers, and a pilot with real hospitals, data-quality checks and a governance model for the hub operator.
+6. More frameworks through the same adapter contract ([adding a framework](adding-a-framework.md)).
+7. Packaging. Published packages for `flhub_core` and the hub, and a license.
 
 ## Draft upstream reports
 

@@ -2,9 +2,9 @@
 
 The system was tested in two stages on a reference testbed of four VMs (the hub and three framework servers on one, two simulated hospitals per framework on each of the others; [method](../cost-and-efficiency.md#12-method-and-caveats)).
 
-- **[Stage 1](stage1.md):** one FedAvg hub across NVFlare, vantage6 and Flower; six hospitals, PneumoniaMNIST, 30 rounds.
-- **[Stage 2](stage2.md):** the full system and performance test: non-IID data, six aggregators, three model sizes, payloads up to 512 MiB, 12 sites, faults, native baselines; 122 final runs.
-- **[Cost and efficiency](../cost-and-efficiency.md):** the same results seen as costs, per framework.
+- [Stage 1](stage1.md): one FedAvg hub across NVFlare, vantage6 and Flower; six hospitals, PneumoniaMNIST, 30 rounds.
+- [Stage 2](stage2.md): the full system and performance test: non-IID data, six aggregators, three model sizes, payloads up to 512 MiB, 12 sites, faults, native baselines; 122 final runs.
+- [Cost and efficiency](../cost-and-efficiency.md): the same results seen as costs, per framework.
 
 ## Headline numbers
 
@@ -15,7 +15,7 @@ The system was tested in two stages on a reference testbed of four VMs (the hub 
 | Hospital code changed | 0 lines in stage 2, while aggregators, data, models and participation changed on the hub | [hospital ledger](evidence/hospital-ledger.md) |
 | Hospital steps per library update | 0 for all three frameworks (job custom code, image tag, FAB) | [hospital ledger](evidence/hospital-ledger.md) |
 | Overhead against native FedAvg | −20 % to +10 % per round, at most +0.73 s | [stage-2 tables](evidence/stage2/tables.md) (E7) |
-| Payload | 512 MiB per site and direction with NVFlare (15.5 s per round) and Flower (45.8 s); vantage6 up to 128 MiB (468 s), 256 MiB never delivered | [stage-2 tables](evidence/stage2/tables.md) (E4a) |
+| Largest update tested | 512 MiB per site and direction with NVFlare (15.5 s per round) and Flower (45.8 s); with vantage6 128 MiB worked (468 s) and 256 MiB was not delivered | [stage-2 tables](evidence/stage2/tables.md) (E4a) |
 | Network | 1.002–1.06 bytes on the wire per byte of update with NVFlare and Flower; 5–9 with vantage6 | [e4_bytes.md](evidence/stage2/e4_bytes.md) |
 | Scaling | 6 → 12 sites: +14 % round time | [stage-2 tables](evidence/stage2/tables.md) (E5) |
 | Robustness | Hospital crashes, stragglers, hub crash and framework-server restarts all recovered without manual action; resume is bit-exact | [e6.md](evidence/stage2/e6.md) |

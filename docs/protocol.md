@@ -6,9 +6,9 @@ The translation layer between the framework-free orchestrator and one framework:
 
 ## 1. Roles
 
-- **Orchestrator** (hub): owns rounds, FedAvg, evaluation. Calls adapters.
-- **Hub core**: HTTP service on `127.0.0.1:8800` with the blob store and model registry. Used by orchestrator and adapters.
-- **Adapter**: HTTP service on `127.0.0.1:881x`, method `POST /rpc`, JSON-RPC 2.0, plus `GET /health`. Wraps exactly one framework server. Stateless towards the orchestrator except for task ids. One adapter serves a fixed list of sites (its configuration).
+- Orchestrator (hub): owns rounds, FedAvg, evaluation. Calls adapters.
+- Hub core: HTTP service on `127.0.0.1:8800` with the blob store and model registry. Used by orchestrator and adapters.
+- Adapter: HTTP service on `127.0.0.1:881x`, method `POST /rpc`, JSON-RPC 2.0, plus `GET /health`. Wraps exactly one framework server. Stateless towards the orchestrator except for task ids. One adapter serves a fixed list of sites (its configuration).
 
 ## 2. Methods
 
@@ -33,7 +33,7 @@ params:
 ```
 - `round`: int ≥ 0. `model.ref` is required (the adapter fetches the blob from the hub core); `model.url` is informational.
 - `train_config`: the five keys above are required; adapters pass it through unchanged.
-- **Client config**: what a hospital client receives is `train_config` plus `"round": <round>`, e.g. `{"local_epochs":1,…,"seed":2026,"round":7}`. Clients hand it unchanged to `flhub_core.train.train(weights, data, cfg)`.
+- Client config: what a hospital client receives is `train_config` plus `"round": <round>`, e.g. `{"local_epochs":1,…,"seed":2026,"round":7}`. Clients hand it unchanged to `flhub_core.train.train(weights, data, cfg)`.
 - `sites`: non-empty subset of the adapter's sites, no duplicates (default: all). An unknown site gives `-32011`.
 - `deadline_s` (default 1800): after it the task becomes `failed` ("deadline … exceeded").
 
@@ -116,8 +116,8 @@ flhub/0.2 adds optional request fields and extra response fields only. A 0.2 ada
 "protocols":["flhub/0.1","flhub/0.2"],
 "capabilities":{..., "max_payload_mb":1024, "site_progress":true, "partial_collect":true, "site_cancel":true}
 ```
-- **Payload cap**: `max_payload_mb` ≥ 1024. The hub core and `RpcServer` accept bodies up to 2048 MiB (`FLHUB_MAX_BODY_MB`); hub-core blobs are streamed to and from disk.
-- **Readiness per run**: `sites` still lists every registered site with its status. A run needs only the sites in its own `sites` list to be online. A registered but offline site (for example an extra site of the stage-2 scaling test E5) must not block a dispatch to the others; an adapter's health check covers its base sites.
+- Payload cap: `max_payload_mb` ≥ 1024. The hub core and `RpcServer` accept bodies up to 2048 MiB (`FLHUB_MAX_BODY_MB`); hub-core blobs are streamed to and from disk.
+- Readiness per run: `sites` still lists every registered site with its status. A run needs only the sites in its own `sites` list to be online. A registered but offline site (for example an extra site of the stage-2 scaling test E5) must not block a dispatch to the others; an adapter's health check covers its base sites.
 
 **Data variant hint.** `dispatch` takes an optional `"data_variant": "<dataset>-<pid>"` (for example `"organamnist-dir0.3"`). It repeats `train_config["data_variant"]` for adapters that must select the data inside their framework (vantage6 labelled databases); `train_config` stays opaque, and adapters that do not need the hint ignore it. Relay jobs carry it as `"data_variant"`.
 

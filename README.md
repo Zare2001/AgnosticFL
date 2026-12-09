@@ -1,6 +1,8 @@
 # AgnosticFL
 
-**One federated-learning server for hospitals that use different frameworks.** Hospitals keep their own framework (**NVFlare**, **vantage6** or **Flower**) and run its standard client; one hub trains a single model across all of them with weighted FedAvg or five other server aggregators. Per framework, a small server-side **adapter** makes the hub a normal participant of that framework and speaks one framework-free protocol (`flhub/0.2`, JSON-RPC) to the hub's orchestrator. It is for operators and researchers who want to federate across framework boundaries, or keep aggregation, participation and checkpoints in one place, without asking hospitals to change their software.
+**One federated-learning server for hospitals that use different frameworks.** Hospitals keep their own framework (**NVFlare**, **vantage6** or **Flower**) and run its standard client; one hub trains a single model across all of them with weighted FedAvg or five other server aggregators.
+
+Per framework, a small server-side **adapter** makes the hub a normal participant of that framework and speaks one framework-free protocol (`flhub/0.2`, JSON-RPC) to the hub's orchestrator. It is for operators and researchers who want to federate across framework boundaries, or keep aggregation, participation and checkpoints in one place, without asking hospitals to change their software.
 
 ## Architecture
 
@@ -62,6 +64,7 @@ Every compared real run equals its framework-free reference bit for bit; 86.5 % 
 | deploy a server and hospitals, bring your own model or data | [Guide](docs/guide.md), [`deploy/`](deploy/README.md) |
 | connect one framework | [NVFlare](docs/frameworks/nvflare.md), [vantage6](docs/frameworks/vantage6.md), [Flower](docs/frameworks/flower.md) |
 | understand the design | [Architecture](docs/architecture.md), [Protocol](docs/protocol.md), [Client contract](docs/client-contract.md) |
+| continue the project | [CONTRIBUTING.md](CONTRIBUTING.md) (set-up, tests, rules, how to check that everything still works), [Limitations and future work](docs/limitations-and-future-work.md) (what is unfinished) |
 | add a framework or an aggregator | [Adding a framework](docs/adding-a-framework.md), [Aggregators](docs/aggregators.md), [Examples](examples/README.md) |
 | see everything | [docs/README.md](docs/README.md) |
 

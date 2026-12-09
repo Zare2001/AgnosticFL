@@ -2,7 +2,9 @@
 
 > How to read this page: it is a test report. All times and sizes were measured on the [reference testbed](../deployment.md#the-reference-testbed) and depend on its hardware. Labels such as E4a or INV-1 are explained in [terms used in these pages](../README.md#terms-used-in-these-pages).
 
-Stage 2 tested the stage-1 system under realistic and demanding conditions: non-IID and uneven data, six server aggregators, models up to 11 M parameters, model updates up to 512 MiB, more sites, dropouts, stragglers, partial participation, hub crashes and framework-server restarts, and each framework's own FedAvg as a baseline. It also measured where the time goes. This page condenses the stage-2 report; the full original is [`REPORT_STAGE2.md` at tag `stage2-final`](https://github.com/Zare2001/AgnosticFL/blob/stage2-final/REPORT_STAGE2.md). The campaign ran from 2026-10-13 13:47 UTC to 2026-10-14 about 09:00 UTC; 122 final runs were logged to the W&B project `AgnosticFL-stage2` (69 real, 44 simulated extra seeds, 3 references, 6 native baselines; list in [runs.md](evidence/stage2/runs.md)).
+Stage 2 tested the stage-1 system under realistic and demanding conditions: non-IID and uneven data, six server aggregators, models up to 11 M parameters, model updates up to 512 MiB, more sites, dropouts, stragglers, partial participation, hub crashes and framework-server restarts, and each framework's own FedAvg as a baseline. It also measured where the time goes.
+
+This page condenses the stage-2 report; the full original is [`REPORT_STAGE2.md` at tag `stage2-final`](https://github.com/Zare2001/AgnosticFL/blob/stage2-final/REPORT_STAGE2.md). The campaign ran from 2026-10-13 13:47 UTC to 2026-10-14 about 09:00 UTC; 122 final runs were logged to the W&B project `AgnosticFL-stage2` (69 real, 44 simulated extra seeds, 3 references, 6 native baselines; list in [runs.md](evidence/stage2/runs.md)).
 
 ## Summary
 
@@ -204,7 +206,9 @@ NVFlare and Flower move each update once and reach 94 % and 89 % of the bandwidt
 
 ![E3 round-time breakdown](figures/e3_round_time_breakdown.png)
 
-Training dominates as the model grows; vantage6 sets the round time for every model, and its overhead grows during a run while tasks stay in its server database (`cnn-medium`: 8.7 s at round 3, 12.4 s at round 21). The hub is never the bottleneck. With `resnet18-gn`, one training process needed 1.0–1.1 GiB (vantage6: 2.1 GiB for its two training containers together) and the orchestrator 1.7–2.1 GiB ([tables.md](evidence/stage2/tables.md)). One stall, in round 10 of the ResNet FedAvg run, came from a hospital-side clean-up job that deleted a fresh result; the round failed at its deadline, the retry succeeded, and the job was removed.
+Training dominates as the model grows; vantage6 sets the round time for every model, and its overhead grows during a run while tasks stay in its server database (`cnn-medium`: 8.7 s at round 3, 12.4 s at round 21). The hub is never the bottleneck.
+
+With `resnet18-gn`, one training process needed 1.0–1.1 GiB (vantage6: 2.1 GiB for its two training containers together) and the orchestrator 1.7–2.1 GiB ([tables.md](evidence/stage2/tables.md)). One stall, in round 10 of the ResNet FedAvg run, came from a hospital-side clean-up job that deleted a fresh result; the round failed at its deadline, the retry succeeded, and the job was removed.
 
 ### E5: number of sites
 

@@ -11,7 +11,7 @@ Every result of the two test stages is defined by a run configuration in [`confi
 | tables and figures | the run directories (`~/flhub-runtime/runs/...`), or the evidence files already in [`docs/results/evidence/`](results/evidence/) |
 | W&B uploads | a W&B key; uploads happen only after a run passed its equivalence check |
 
-**Check first:** `python -m flhub_core.selfcheck` must print the digest `sha256:ac074a0b…` on every machine that trains; otherwise results can differ in the last bits and the equivalence checks need a tolerance.
+Check first: `python -m flhub_core.selfcheck` must print the digest `sha256:ac074a0b…` on every machine that trains; otherwise results can differ in the last bits and the equivalence checks need a tolerance.
 
 ## Stage 1
 
@@ -25,7 +25,9 @@ python -m hub.orchestrator run --config configs/final.yaml --only nvflare --name
 python -m hub.sim --config configs/final.yaml --compare <run dir of mixed-6sites>          # equivalence check
 ```
 
-With the current code, the first two commands reproduce the stage-1 final models exactly: the simulation ends with the global model `sha256:7fd3e2a4…` (accuracy 0.8654, AUC 0.9247) and the centralized baseline with `sha256:88ed46d8…` (0.8606, 0.9279), the hashes recorded for the stage-1 runs in [final-runs.json](results/evidence/stage1/final-runs.json) (checked on the reference hardware during the documentation of this release). In stage 1 the orchestrator logged to W&B live and the runs were driven by [`scripts/run_final.sh`](../scripts/run_final.sh) with the stage-1 code (tag `stage1-final`); `scripts/equivalence_check.py` compares stage-1 run directories ([stage-1 results](results/stage1.md)).
+With the current code, the first two commands reproduce the stage-1 final models exactly: the simulation ends with the global model `sha256:7fd3e2a4…` (accuracy 0.8654, AUC 0.9247) and the centralized baseline with `sha256:88ed46d8…` (0.8606, 0.9279), the hashes recorded for the stage-1 runs in [final-runs.json](results/evidence/stage1/final-runs.json) (checked on the reference hardware during the documentation of this release).
+
+In stage 1 the orchestrator logged to W&B live and the runs were driven by [`scripts/run_final.sh`](../scripts/run_final.sh) with the stage-1 code (tag `stage1-final`); `scripts/equivalence_check.py` compares stage-1 run directories ([stage-1 results](results/stage1.md)).
 
 ## Stage 2
 
@@ -56,7 +58,7 @@ python -m hub.sim --config configs/stage2/e1/s2-e1-dir0.3-fedavg.yaml --seed 202
 | E4a payload sweep | `configs/stage2/e4a/` | `e4a_sweep.py --scope <framework>` (purge the framework store first) |
 | E4b bandwidth | `configs/stage2/e4b/` | `e4b_run.py` with `netem` on both ends of every hospital link |
 | E5 sites | `configs/stage2/e5/` | `e5_run.py` (starts and stops the extra sites) |
-| E6 robustness | `configs/stage2/e6/` | `campaign_e6.sh`, `inject_central.py`, `arm.py` and the hospital-side `inject.sh` / `straggler.sh` |
+| E6 robustness | `configs/stage2/e6/` | `campaign_e6.sh`, `inject_central.py`, `arm.py` and the hospital-side `deploy/<fw>-vm/experiments/inject.sh` and `straggler.sh` |
 | E7 native baselines | `configs/stage2/e7/` | `campaign_e7.sh` with `deploy/central/<fw>/native/` |
 | tuning grid | `configs/stage2/s3/` | `tune.py` (simulation only) |
 
