@@ -5,6 +5,7 @@
 #   bash deploy/central/flower/restart.sh superlink [--kill] # E6e: SIGTERM (or SIGKILL) the SuperLink, start it
 #                                                            # again; the adapter relaunches the relay run
 # Prints UTC times of the stop and of the server side being HEALTHY again.
+case "${1:-}" in -h|--help) sed -n '2,/^[^#]/{/^#/!q;s/^# \{0,1\}//;p}' "$0"; exit 0 ;; esac  # --help prints the header above
 set -euo pipefail
 . "$(dirname "$0")/common.sh"
 part="${1:-}"; sig=TERM

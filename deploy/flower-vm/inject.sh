@@ -15,6 +15,7 @@
 #            straggler-on:<cpu%> | straggler-off   run straggler.sh on|off for the site at that moment
 # Logs: ~/flhub-runtime/flower/e6/inject-<site>.log (UTC times of arm, trigger, action, recovery).
 # Announces "E6 inject <action> <site> at <UTC>" on the bus as it acts (FLHUB_E6_BUS=0: island tests, no bus).
+case "${1:-}" in -h|--help) sed -n '2,/^[^#]/{/^#/!q;s/^# \{0,1\}//;p}' "$0"; exit 0 ;; esac  # --help prints the header above
 set -euo pipefail
 . "$(dirname "$0")/common.sh"
 DIR="$RUNTIME/e6"

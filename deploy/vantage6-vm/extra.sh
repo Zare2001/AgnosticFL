@@ -7,6 +7,7 @@
 #   start                  start both nodes, wait until connected, add their watchdog cron entry
 #   stop                   stop both nodes and remove their watchdog cron entry
 #   status                 exit 0 = both running and connected
+case "${1:-}" in -h|--help) sed -n '2,/^[^#]/{/^#/!q;s/^# \{0,1\}//;p}' "$0"; exit 0 ;; esac  # --help prints the header above
 set -euo pipefail
 REPO="$(cd "$(dirname "$0")/../.." && pwd)"
 . "$REPO/deploy/topology.env"

@@ -17,6 +17,7 @@
 #             missing with hub-operator as member. One node per organisation and collaboration, so a
 #             site has a second, separate node there; the live adapter (flhub) does not see it.
 #   --fingerprint  the fp=<12 hex> from the hospital's bus message: refused if it differs
+case "${1:-}" in -h|--help) sed -n '2,/^[^#]/{/^#/!q;s/^# \{0,1\}//;p}' "$0"; exit 0 ;; esac  # --help prints the header above
 set -euo pipefail
 REPO="$(cd "$(dirname "$0")/../../.." && pwd)"
 . "$REPO/deploy/topology.env"

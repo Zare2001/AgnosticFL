@@ -5,6 +5,7 @@
 #   bash deploy/flower-vm/extra.sh start|stop|status
 # Data: organamnist-iid12-<site>.csv in ~/flhub-data (data-path ~/flhub-data/<site>.csv; no
 # stage-1 file exists for them, so a run must set train_config data_variant).
+case "${1:-}" in -h|--help) sed -n '2,/^[^#]/{/^#/!q;s/^# \{0,1\}//;p}' "$0"; exit 0 ;; esac  # --help prints the header above
 set -euo pipefail
 REPO="$(cd "$(dirname "$0")/../.." && pwd)"
 export FLHUB_FLOWER_RUNTIME="${FLHUB_FLOWER_E5_RUNTIME:-$HOME/flhub-runtime/flower-e5}"

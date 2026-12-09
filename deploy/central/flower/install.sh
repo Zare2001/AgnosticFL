@@ -2,6 +2,7 @@
 # Install the Flower server side on the central VM (idempotent): venv with flwr, flhub_core
 # (+ torch CPU, a flhub_core dependency) and the hub package (adapters.common, used by the
 # adapter and the relay ServerApp), plus the flwr CLI connection to the local SuperLink.
+case "${1:-}" in -h|--help) sed -n '2,/^[^#]/{/^#/!q;s/^# \{0,1\}//;p}' "$0"; exit 0 ;; esac  # --help prints the header above
 set -euo pipefail
 . "$(dirname "$0")/common.sh"
 

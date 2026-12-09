@@ -3,6 +3,7 @@
 # throttling left, only the base nodes running. Prints each check and exits 0 only if all hold.
 # No changes are made.
 #   bash deploy/vantage6-vm/endstate.sh
+case "${1:-}" in -h|--help) sed -n '2,/^[^#]/{/^#/!q;s/^# \{0,1\}//;p}' "$0"; exit 0 ;; esac  # --help prints the header above
 set -uo pipefail
 REPO="$(cd "$(dirname "$0")/../.." && pwd)"
 IFACE="$(ip route get 145.38.205.58 | sed -n 's/.* dev \([^ ]*\).*/\1/p' | head -1)"

@@ -11,6 +11,7 @@
 # scope's cgroup. Later on/off only change CPUQuota (systemctl set-property, instant), e.g. armed
 # with inject.sh straggler-on:<cpu%> at a hub round.
 # The watchdog lock is held while the supervisor is swapped, so the cron watchdog never interferes.
+case "${1:-}" in -h|--help) sed -n '2,/^[^#]/{/^#/!q;s/^# \{0,1\}//;p}' "$0"; exit 0 ;; esac  # --help prints the header above
 set -euo pipefail
 . "$(dirname "$0")/common.sh"
 export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"

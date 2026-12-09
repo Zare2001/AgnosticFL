@@ -8,6 +8,7 @@
 # and dst port 7601/5050); all other traffic (SSH, bus 7700, DNS) goes to band 1:2 untouched.
 # A systemd timer that deletes the root qdisc is scheduled BEFORE the rule is applied; without
 # it the script refuses. Idempotent: apply replaces the rule and the timer, clear removes both.
+case "${1:-}" in -h|--help) sed -n '2,/^[^#]/{/^#/!q;s/^# \{0,1\}//;p}' "$0"; exit 0 ;; esac  # --help prints the header above
 set -euo pipefail
 REPO="$(cd "$(dirname "$0")/../.." && pwd)"
 . "$REPO/deploy/topology.env"

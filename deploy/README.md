@@ -12,6 +12,8 @@ Install, start, stop and status scripts of the reference testbed: one central ma
 | `hospital-kit/` | the scripts inside a kit, per framework (`nvflare.sh`, `vantage6.sh`, `flower.sh`) |
 | `nvflare-vm/`, `vantage6-vm/`, `flower-vm/` | the hospital machines: `install.sh`, `start.sh`, `stop.sh`, `status.sh`, the extra sites of the 12-site test (`extra.sh`), and experiment tooling (fault injection, CPU throttling, link shaping, monitoring, end-state checks) |
 
+Every script prints what it does, its arguments and its environment variables with `--help`, for example `bash deploy/central/flower/register_node.sh --help`.
+
 **Order of a full deployment:**
 
 1. Central machine: `bash deploy/central/install.sh && bash deploy/central/start.sh`, then per framework `bash deploy/central/<fw>/install.sh && bash deploy/central/<fw>/start.sh`.

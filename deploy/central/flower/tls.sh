@@ -6,6 +6,7 @@
 # and check its sha256, which this script prints. No hospital key is made here.
 #   bash deploy/central/flower/tls.sh            # make what is missing, print fingerprints
 #   bash deploy/central/flower/tls.sh --renew    # new SuperLink certificate, same CA
+case "${1:-}" in -h|--help) sed -n '2,/^[^#]/{/^#/!q;s/^# \{0,1\}//;p}' "$0"; exit 0 ;; esac  # --help prints the header above
 set -euo pipefail
 . "$(dirname "$0")/common.sh"
 renew=0; [ "${1:-}" = "--renew" ] && renew=1

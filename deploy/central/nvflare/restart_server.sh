@@ -3,6 +3,7 @@
 # (shutdown.fl, then the kit's start.sh), and returns once the server ports accept connections again.
 # No manual step afterwards: the hospitals reconnect by themselves and the adapter's keeper submits a
 # new relay job once they are back. Prints the timeline. Used by the server-restart test (E6e).
+case "${1:-}" in -h|--help) sed -n '2,/^[^#]/{/^#/!q;s/^# \{0,1\}//;p}' "$0"; exit 0 ;; esac  # --help prints the header above
 set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 . "$HERE/common.sh"

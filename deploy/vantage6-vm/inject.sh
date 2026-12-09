@@ -16,6 +16,7 @@
 #   --node NAME  node name if it differs from the site (island: isl-h3 for v6-h3)
 # Logs and state: ~/flhub-runtime/vantage6/e6/inject-<site>.log (UTC times of arm, trigger,
 # action, node back). The watcher measures the node's recovery for kill-node/restart.
+case "${1:-}" in -h|--help) sed -n '2,/^[^#]/{/^#/!q;s/^# \{0,1\}//;p}' "$0"; exit 0 ;; esac  # --help prints the header above
 set -euo pipefail
 REPO="$(cd "$(dirname "$0")/../.." && pwd)"
 DIR="$HOME/flhub-runtime/vantage6/e6"

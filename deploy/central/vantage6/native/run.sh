@@ -8,6 +8,7 @@
 #  4. the hub-operator node is stopped again (also on failure).
 # Usage: bash deploy/central/vantage6/native/run.sh <hub config.yaml> <out_dir> [--rounds N]
 #   e.g. configs/stage2/e7/s2-e7-vantage6-hub-cnn.yaml ~/flhub-runtime/runs/s2-e7-vantage6-native-cnn
+case "${1:-}" in -h|--help) sed -n '2,/^[^#]/{/^#/!q;s/^# \{0,1\}//;p}' "$0"; exit 0 ;; esac  # --help prints the header above
 set -euo pipefail
 REPO="$(cd "$(dirname "$0")/../../../.." && pwd)"
 . "$REPO/deploy/topology.env"

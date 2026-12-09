@@ -7,6 +7,7 @@
 #      install's path in sys.path, which would shadow the job's copy)
 #   4. wait until every site's job process reports the job's flhub_core version
 # Prints a timeline (steps, wall time, downtime per site) for docs/results/evidence/hospital-ledger.md.
+case "${1:-}" in -h|--help) sed -n '2,/^[^#]/{/^#/!q;s/^# \{0,1\}//;p}' "$0"; exit 0 ;; esac  # --help prints the header above
 set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 . "$HERE/common.sh"

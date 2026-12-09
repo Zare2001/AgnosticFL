@@ -7,6 +7,7 @@
 # both again and waits until the relay is back and the base sites are online.
 #   bash deploy/central/flower/purge.sh            # offline purge (refuses while a round is in flight)
 #   bash deploy/central/flower/purge.sh --online   # WAL checkpoint only, nothing restarted
+case "${1:-}" in -h|--help) sed -n '2,/^[^#]/{/^#/!q;s/^# \{0,1\}//;p}' "$0"; exit 0 ;; esac  # --help prints the header above
 set -euo pipefail
 . "$(dirname "$0")/common.sh"
 DB="$RUNTIME/superlink.db"

@@ -4,6 +4,7 @@
 # per-message flwr-clientapp, told apart by their local runtime port), plus the stock components.
 #   bash deploy/flower-vm/sysmon.sh start|stop|status
 #   bash deploy/flower-vm/sysmon.sh summary <run name> <from UTC> <to UTC>   # cut + send to central
+case "${1:-}" in -h|--help) sed -n '2,/^[^#]/{/^#/!q;s/^# \{0,1\}//;p}' "$0"; exit 0 ;; esac  # --help prints the header above
 set -euo pipefail
 REPO="$(cd "$(dirname "$0")/../.." && pwd)"
 . "$REPO/deploy/topology.env"

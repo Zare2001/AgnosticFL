@@ -2,6 +2,7 @@
 # Stops NVFlare hospital clients: stop.sh [site ...] (default: the NVFlare sites of the topology).
 # Uses the kit's own shutdown.fl mechanism (what startup/stop_fl.sh does, without its interactive
 # prompt) and disables the watchdog for these sites only. Idempotent.
+case "${1:-}" in -h|--help) sed -n '2,/^[^#]/{/^#/!q;s/^# \{0,1\}//;p}' "$0"; exit 0 ;; esac  # --help prints the header above
 set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 . "$HERE/common.sh"

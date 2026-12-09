@@ -2,6 +2,7 @@
 # Checks that the experiment tooling left nothing behind on the NVFlare VM: no shaping rule, no armed
 # injection, no throttled site, extra sites stopped, base hospitals connected, free disk.
 # Prints each check with its command output; exit 0 only when all pass.
+case "${1:-}" in -h|--help) sed -n '2,/^[^#]/{/^#/!q;s/^# \{0,1\}//;p}' "$0"; exit 0 ;; esac  # --help prints the header above
 set -uo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 . "$HERE/common.sh"

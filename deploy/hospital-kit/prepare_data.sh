@@ -7,6 +7,7 @@
 # (3x32x32 images, channel-first R, G, B planes, integer pixels 0-255) or label,x0..x783 (1x28x28).
 # The data tool is a copy of the operator's flhub_core, used here with numpy only; it is not
 # installed into the client.
+case "${1:-}" in -h|--help) sed -n '2,/^[^#]/{/^#/!q;s/^# \{0,1\}//;p}' "$0"; exit 0 ;; esac  # --help prints the header above
 . "$(dirname "$0")/lib.sh"
 variants=("$@")
 [ ${#variants[@]} -gt 0 ] || read -ra variants <<<"$DEMO_VARIANTS"

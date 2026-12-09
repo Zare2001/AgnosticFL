@@ -4,6 +4,7 @@
 # Refuses the live runtime ~/flhub-runtime/flower.
 #   FLHUB_FLOWER_RUNTIME=~/flhub-runtime/flower-tls FLHUB_FLOWER_CONTROL_PORT=9193 \
 #   FLHUB_ADAPTER_FLOWER_PORT=8823 bash deploy/central/flower/remove_test.sh
+case "${1:-}" in -h|--help) sed -n '2,/^[^#]/{/^#/!q;s/^# \{0,1\}//;p}' "$0"; exit 0 ;; esac  # --help prints the header above
 set -euo pipefail
 . "$(dirname "$0")/common.sh"
 live="$(realpath -m "$HOME/flhub-runtime/flower")"

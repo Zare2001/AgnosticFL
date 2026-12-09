@@ -5,6 +5,7 @@
 # up:   hub core 127.0.0.1:8800 + SuperLink (fleet 127.0.0.1:9092, HTTP API 9093) + adapter :8813
 #       from ~/venvs/island (hub side), and SuperNodes flw-h5/flw-h6 from the hospital venv.
 #   python -m hub.orchestrator run --config deploy/flower-vm/island-3r.yaml --wandb offline
+case "${1:-}" in -h|--help) sed -n '2,/^[^#]/{/^#/!q;s/^# \{0,1\}//;p}' "$0"; exit 0 ;; esac  # --help prints the header above
 set -euo pipefail
 REPO="$(cd "$(dirname "$0")/../.." && pwd)"
 ISLAND="${FLHUB_ISLAND_DIR:-$HOME/flhub-runtime/island}"

@@ -3,6 +3,7 @@
 # no tc rules, no netem revert timers, no experiment processes, E5 extra sites offline, >= 3 GB free,
 # hub core up and the six base sites online in all three adapters.
 #   bash scripts/stage2/endstate_central.sh        (exit 0 only if every check passes)
+case "${1:-}" in -h|--help) sed -n '2,/^[^#]/{/^#/!q;s/^# \{0,1\}//;p}' "$0"; exit 0 ;; esac  # --help prints the header above
 set -uo pipefail
 cd "$(dirname "$0")/../.."
 fail=0

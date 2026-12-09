@@ -7,6 +7,7 @@
 # (clients/nvflare/client.py + flhub_core of this checkout); see adapters/nvflare/native.py.
 # Output in <out_dir>: native_config.json, init.safetensors, rounds/rNNNN{.json,.safetensors}
 # (+ client weights rNNNN-<site>.safetensors unless payload-*), metrics.jsonl, summary.json, native_job.json.
+case "${1:-}" in -h|--help) sed -n '2,/^[^#]/{/^#/!q;s/^# \{0,1\}//;p}' "$0"; exit 0 ;; esac  # --help prints the header above
 set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 . "$HERE/../common.sh"

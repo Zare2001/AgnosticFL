@@ -7,6 +7,7 @@
 # Usage: bash deploy/vantage6-vm/straggler.sh on <site> <cpu%> [--node NAME] | off <site> | status
 #   --node NAME  node name if it differs from the site (island: isl-h3 for v6-h3)
 # Log: ~/flhub-runtime/vantage6/e6/straggler-<site>.log (UTC time, container, applied limit)
+case "${1:-}" in -h|--help) sed -n '2,/^[^#]/{/^#/!q;s/^# \{0,1\}//;p}' "$0"; exit 0 ;; esac  # --help prints the header above
 set -euo pipefail
 DIR="$HOME/flhub-runtime/vantage6/e6"
 mkdir -p "$DIR"

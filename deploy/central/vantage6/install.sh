@@ -12,6 +12,7 @@
 #   --reimport    wipe the vantage6 server database and import the entities again
 #   --skip-image  do not build/push the algorithm image
 # Outputs: ~/flhub-runtime/vantage6/{secrets.env, adapter.env}
+case "${1:-}" in -h|--help) sed -n '2,/^[^#]/{/^#/!q;s/^# \{0,1\}//;p}' "$0"; exit 0 ;; esac  # --help prints the header above
 set -euo pipefail
 REPO="$(cd "$(dirname "$0")/../../.." && pwd)"
 . "$REPO/deploy/topology.env"

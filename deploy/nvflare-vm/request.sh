@@ -8,6 +8,7 @@
 #   tools/bus send --to central --type request --subject "nvflare cert request <site>" --body "pubkey sha256 <hash>"
 # The operator answers with <site>.signed.zip: put it in $NVF_INCOMING and run install.sh.
 # --force replaces an existing request (a new key); without it an existing request is kept.
+case "${1:-}" in -h|--help) sed -n '2,/^[^#]/{/^#/!q;s/^# \{0,1\}//;p}' "$0"; exit 0 ;; esac  # --help prints the header above
 set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 . "$HERE/common.sh"

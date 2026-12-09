@@ -3,6 +3,7 @@
 # adapter up and both base sites online in the adapter's discover (E5 extras may be offline).
 # --no-sites: skip the site check (e.g. before the hospitals have switched over); --strict is
 # accepted (the default).
+case "${1:-}" in -h|--help) sed -n '2,/^[^#]/{/^#/!q;s/^# \{0,1\}//;p}' "$0"; exit 0 ;; esac  # --help prints the header above
 set -uo pipefail
 REPO="$(cd "$(dirname "$0")/../../.." && pwd)"
 . "$REPO/deploy/topology.env"

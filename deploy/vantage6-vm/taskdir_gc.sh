@@ -7,6 +7,7 @@
 # input/output in place (a clean-up by folder age removed a fresh output before the node read it).
 # Run every minute by the cron entry of install.sh; logs to ~/flhub-runtime/vantage6/taskdir_gc.log.
 # Usage: [V6_TASKDIR_DRY=1] bash deploy/vantage6-vm/taskdir_gc.sh [node ...]   (default: every node volume)
+case "${1:-}" in -h|--help) sed -n '2,/^[^#]/{/^#/!q;s/^# \{0,1\}//;p}' "$0"; exit 0 ;; esac  # --help prints the header above
 set -euo pipefail
 REPO="$(cd "$(dirname "$0")/../.." && pwd)"
 . "$REPO/deploy/versions.env"

@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Health of the vantage6 hospital nodes. Exit 0 = both nodes running and connected to the server.
+case "${1:-}" in -h|--help) sed -n '2,/^[^#]/{/^#/!q;s/^# \{0,1\}//;p}' "$0"; exit 0 ;; esac  # --help prints the header above
 set -uo pipefail
 ok=0
 mode="$(cat "$HOME/flhub-runtime/vantage6/node-mode" 2>/dev/null || echo '?')"

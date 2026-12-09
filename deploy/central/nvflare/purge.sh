@@ -4,6 +4,7 @@
 #    through the FLARE API (job definitions + their workspace archives);
 #  - server job workspaces (<server kit>/<job uuid>/) of jobs that are no longer active.
 # The running relay job, the server kit, the adapter and all run dirs are left alone. Idempotent.
+case "${1:-}" in -h|--help) sed -n '2,/^[^#]/{/^#/!q;s/^# \{0,1\}//;p}' "$0"; exit 0 ;; esac  # --help prints the header above
 set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 . "$HERE/common.sh"

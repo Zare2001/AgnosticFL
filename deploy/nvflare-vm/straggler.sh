@@ -7,6 +7,7 @@
 # scope flhub-straggler-<site>.scope with CPUQuota=<cpu%> (systemd StartTransientUnit with PIDs).
 # No restart, so the site stays in its relay job; job processes started later inherit the scope.
 # off: lifts the quota (CPUQuota=); the processes stay in the now unlimited scope until they exit.
+case "${1:-}" in -h|--help) sed -n '2,/^[^#]/{/^#/!q;s/^# \{0,1\}//;p}' "$0"; exit 0 ;; esac  # --help prints the header above
 set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 . "$HERE/common.sh"

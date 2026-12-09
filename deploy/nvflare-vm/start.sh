@@ -3,6 +3,7 @@
 # (default: the NVFlare sites of deploy/topology.env). Marks each site enabled for the watchdog.
 #   start.sh --watchdog   (cron, every minute) starts every enabled site that is not running
 # Hospital-side settings: the kit (server address + certificates) and the data file path.
+case "${1:-}" in -h|--help) sed -n '2,/^[^#]/{/^#/!q;s/^# \{0,1\}//;p}' "$0"; exit 0 ;; esac  # --help prints the header above
 set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 . "$HERE/common.sh"

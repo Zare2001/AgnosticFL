@@ -4,6 +4,7 @@
 # (v6-algorithm = the training containers of all nodes, docker, ...).
 #   bash deploy/vantage6-vm/sysmon.sh start|stop|status
 #   bash deploy/vantage6-vm/sysmon.sh summary <run name> <from UTC> <to UTC>   # cut + send to central
+case "${1:-}" in -h|--help) sed -n '2,/^[^#]/{/^#/!q;s/^# \{0,1\}//;p}' "$0"; exit 0 ;; esac  # --help prints the header above
 set -euo pipefail
 REPO="$(cd "$(dirname "$0")/../.." && pwd)"
 DIR="${FLHUB_SYSMON_DIR:-$HOME/flhub-runtime/sysmon}"

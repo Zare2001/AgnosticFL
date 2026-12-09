@@ -3,6 +3,7 @@
 # Exit 0 only when SuperLink, adapter and relay are up and the base Flower sites are online
 # (flw-h5, flw-h6; the E5 extras flw-h11/flw-h12 are registered but normally offline).
 #   --no-sites   do not require the sites (e.g. right after deploy, before hospitals connect)
+case "${1:-}" in -h|--help) sed -n '2,/^[^#]/{/^#/!q;s/^# \{0,1\}//;p}' "$0"; exit 0 ;; esac  # --help prints the header above
 set -uo pipefail
 . "$(dirname "$0")/common.sh"
 need_sites=1

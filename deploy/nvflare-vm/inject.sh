@@ -13,6 +13,7 @@
 #   restart   the kit's standard restart: touch restart.fl, the daemon restarts the client
 #   straggler-on:<cpu%> / straggler-off   straggler.sh on|off for this site (E6b; no restart)
 # A watcher that never fires gives up after --max-wait (default 6 h). Results: $NVF_INJECT_DIR.
+case "${1:-}" in -h|--help) sed -n '2,/^[^#]/{/^#/!q;s/^# \{0,1\}//;p}' "$0"; exit 0 ;; esac  # --help prints the header above
 set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 . "$HERE/common.sh"

@@ -4,6 +4,7 @@
 #   bash deploy/flower-vm/start.sh                              # central SuperLink
 #   FLHUB_SUPERLINK=127.0.0.1:9092 bash deploy/flower-vm/start.sh   # island SuperLink
 # Also enables the watchdog cron entry (install.sh), which re-runs this script every minute.
+case "${1:-}" in -h|--help) sed -n '2,/^[^#]/{/^#/!q;s/^# \{0,1\}//;p}' "$0"; exit 0 ;; esac  # --help prints the header above
 set -euo pipefail
 . "$(dirname "$0")/common.sh"
 mkdir -p "$RUNTIME/logs" "$RUNTIME/run"

@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Health of the hospital SuperNodes: process alive and a TCP connection to the SuperLink.
 # Exit 0 only if both SuperNodes are healthy. (Authoritative view: the adapter's discover.)
+case "${1:-}" in -h|--help) sed -n '2,/^[^#]/{/^#/!q;s/^# \{0,1\}//;p}' "$0"; exit 0 ;; esac  # --help prints the header above
 set -uo pipefail
 . "$(dirname "$0")/common.sh"
 

@@ -8,6 +8,7 @@
 # request with approve.sh, the hospital builds its own kit (deploy/nvflare-vm/install.sh).
 # Idempotent: an existing CA and existing kits are kept. A new CA means new kits everywhere; to make
 # one, move $NVF_CA_DIR and $NVF_WS away first.
+case "${1:-}" in -h|--help) sed -n '2,/^[^#]/{/^#/!q;s/^# \{0,1\}//;p}' "$0"; exit 0 ;; esac  # --help prints the header above
 set -euo pipefail
 . "$(dirname "${BASH_SOURCE[0]}")/common.sh"
 NVF="$NVF_VENV/bin/nvflare"

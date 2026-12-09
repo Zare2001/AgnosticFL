@@ -3,6 +3,7 @@
 # connected to the server. Idempotent: running nodes are left alone. Needs install.sh first.
 # Also marks the nodes as enabled for the watchdog cron entry (install.sh) that re-runs this
 # script every minute, so a node that exits (Docker restart, crash) comes back; stop.sh clears it.
+case "${1:-}" in -h|--help) sed -n '2,/^[^#]/{/^#/!q;s/^# \{0,1\}//;p}' "$0"; exit 0 ;; esac  # --help prints the header above
 set -euo pipefail
 SITES="v6-h3 v6-h4"
 VENV="$HOME/venvs/v6"

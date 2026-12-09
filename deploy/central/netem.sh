@@ -12,6 +12,7 @@
 # that fails; then it builds ONE root prio qdisc: band 1 (default) unshaped, one band with a netem
 # leaf (rate + delay) per peer, selected by u32 filters on peer IP + framework source port.
 # Re-running apply replaces the rule (idempotent). To remove the rule by hand: sudo tc qdisc del dev ens3 root
+case "${1:-}" in -h|--help) sed -n '2,/^[^#]/{/^#/!q;s/^# \{0,1\}//;p}' "$0"; exit 0 ;; esac  # --help prints the header above
 set -euo pipefail
 
 PORTS=(8002 7601 5050 9092)

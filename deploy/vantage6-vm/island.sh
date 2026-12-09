@@ -5,6 +5,7 @@
 # island server. The real hospital nodes v6-h3/v6-h4 stay connected to central untouched.
 # The island server port is published on the docker0 address only (not on the public NIC).
 # Usage: bash deploy/vantage6-vm/island.sh {up|down|status|nodes} [--reimport] [--skip-image]
+case "${1:-}" in -h|--help) sed -n '2,/^[^#]/{/^#/!q;s/^# \{0,1\}//;p}' "$0"; exit 0 ;; esac  # --help prints the header above
 set -euo pipefail
 REPO="$(cd "$(dirname "$0")/../.." && pwd)"
 . "$REPO/deploy/topology.env"

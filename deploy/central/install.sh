@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Central VM: hub venv, dataset (test split for global evaluation), Docker registry :5050,
 # systemd unit for the hub core (127.0.0.1:8800). Idempotent.
+case "${1:-}" in -h|--help) sed -n '2,/^[^#]/{/^#/!q;s/^# \{0,1\}//;p}' "$0"; exit 0 ;; esac  # --help prints the header above
 set -euo pipefail
 . "$(dirname "$0")/common.sh"
 mkdir -p "$RUNTIME"/{hubcore,runs,registry,logs}

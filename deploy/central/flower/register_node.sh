@@ -12,6 +12,7 @@
 # be registered again (Flower keeps it, UNIQUE public_key): a hospital that rotates makes a new key.
 # The SuperLink gives the key a node id; $NODES_MAP records
 # "site node_id pubkey_sha256" and the relay accepts a node for a site only with that node id.
+case "${1:-}" in -h|--help) sed -n '2,/^[^#]/{/^#/!q;s/^# \{0,1\}//;p}' "$0"; exit 0 ;; esac  # --help prints the header above
 set -euo pipefail
 . "$(dirname "$0")/common.sh"
 export FLWR_HOME="$FLWR_HOME_DIR"

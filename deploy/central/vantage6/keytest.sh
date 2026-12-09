@@ -10,6 +10,7 @@
 #                              PYTEST_PY (default ~/venvs/hub/bin/python: ~/venvs/v6 has no pytest)
 #   clean                      stop the keytest adapter; delete the nodes of flhub-keytest and the
 #                              collaboration (organisations v6-h3/v6-h4 and their flhub nodes stay)
+case "${1:-}" in -h|--help) sed -n '2,/^[^#]/{/^#/!q;s/^# \{0,1\}//;p}' "$0"; exit 0 ;; esac  # --help prints the header above
 set -euo pipefail
 REPO="$(cd "$(dirname "$0")/../../.." && pwd)"
 . "$REPO/deploy/topology.env"

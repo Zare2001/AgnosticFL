@@ -3,6 +3,7 @@
 # sqlite DB, the nodes reconnect by themselves and the adapter waits out the outage, so a round in
 # flight continues. Prints UTC times of stop, start and "API up" for the E6 table.
 # Usage: bash deploy/central/vantage6/restart_server.sh [--down S]   (stay down S seconds, default 0)
+case "${1:-}" in -h|--help) sed -n '2,/^[^#]/{/^#/!q;s/^# \{0,1\}//;p}' "$0"; exit 0 ;; esac  # --help prints the header above
 set -euo pipefail
 REPO="$(cd "$(dirname "$0")/../../.." && pwd)"
 NAME=flhub

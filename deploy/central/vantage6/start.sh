@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Start the vantage6 server (Docker, :7601) and the vantage6 adapter (:8812) on the central VM.
 # Idempotent: running parts are left alone. Needs install.sh first; the hub core (:8800) is central's.
+case "${1:-}" in -h|--help) sed -n '2,/^[^#]/{/^#/!q;s/^# \{0,1\}//;p}' "$0"; exit 0 ;; esac  # --help prints the header above
 set -euo pipefail
 REPO="$(cd "$(dirname "$0")/../../.." && pwd)"
 . "$REPO/deploy/topology.env"

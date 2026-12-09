@@ -15,6 +15,7 @@
 #                    run: check, install, stop, start)
 #   clean            stop the test nodes; delete their configs, task dirs, logs and test keys
 # Central side (register, adapter on :8822, conformance, clean-up): deploy/central/vantage6/keytest.sh
+case "${1:-}" in -h|--help) sed -n '2,/^[^#]/{/^#/!q;s/^# \{0,1\}//;p}' "$0"; exit 0 ;; esac  # --help prints the header above
 set -euo pipefail
 REPO="$(cd "$(dirname "$0")/../.." && pwd)"
 . "$REPO/deploy/topology.env"
