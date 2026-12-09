@@ -10,6 +10,6 @@ The flhub/0.2 adapter for a vantage6 4.15 server. It logs in as an ordinary vant
 
 Start it next to the vantage6 server, with the password of its vantage6 user in `V6_ADAPTER_PASSWORD`:
 
-    python -m adapters.vantage6 --port 8812 --sites v6-h3 v6-h4 --image <registry-host>:5050/flhub/v6-train:<tag>
+    python -m adapters.vantage6 --port 8812 --sites <site> <site> --image <registry-host>:5050/flhub/v6-train:<tag>
 
-The reference deployment installs and starts it with `deploy/central/vantage6/install.sh` and `start.sh`. Mapping, configuration and limits: [the vantage6 guide](../../docs/frameworks/vantage6.md).
+`<site>` is the name of a hospital's vantage6 organisation. The reference deployment installs and starts it with `deploy/central/vantage6/install.sh` and `start.sh`. All settings: `python -m adapters.vantage6 --help`. How it works, configuration and limits: [the vantage6 guide](../../docs/frameworks/vantage6.md).
