@@ -246,6 +246,14 @@ Federated training through the hub learns exactly what a framework-free FedAvg s
 
 Numbers that the sections above do not carry, from the same test runs ([stage-2 tables](results/evidence/stage2/tables.md), [stage 2](results/stage2.md)).
 
+### NVFlare
+
+- **Memory on the central machine:** relay job 585 MiB, adapter 163 MiB and hub core 44 MiB at a 45 MiB update; adapter 167 MiB and hub core 47 MiB at 512 MiB. The NVFlare client process at a hospital takes 89 to 96 MiB by itself.
+- **Round time on a single host by update size:** 5–6 s at 128 MiB, 9–10 s at 256 MiB, 16–17 s at 512 MiB, 32.8 s at 1024 MiB.
+- **Recovery after a hospital crash:** the client process is back after 3.0 s and back in a relay job after 55.6 s; with `min_sites` the site takes part again 97.2 s after the kill. Extra sites are online 62 s after the request.
+- **NVFlare's own FedAvg against the hub:** the weights differ by 6.3e-04 after round 2 and 0.68 after round 20, because NVFlare aggregates in a different numeric order; mean accuracy of the last five rounds 63.5 % with NVFlare's FedAvg and 66.8 % through the hub.
+- **Adapter code lines by file:** service 239, relay controller 208, admin client 84, job 72; the move from protocol 0.1 to 0.2 changed +313 −94 lines.
+
 ### Flower
 
 - **Where the hub path spends its time, 45 MiB update, per site:** relay preparation 0.12 s, push 0.63 s, store 0.19 s; from push to reply 6.15 s.

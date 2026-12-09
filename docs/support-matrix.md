@@ -69,7 +69,7 @@ A `flhub/0.2` adapter answers `flhub/0.1` callers in their version; the orchestr
 | Flower | about 5.5 s fixed cost per round; the relay run ends with the SuperLink (the adapter starts a new one, the round in flight is retried); the SuperLink database keeps about 4× the payload until it is purged; the FAB, which carries `flhub_core`, is limited to 10 MiB |
 | Testbed (not frameworks) | 19 GB disk: 1024 MiB updates (single framework) and 256 MiB (three frameworks) did not fit; CPU-only training: ResNet-18 ran 20 rounds |
 
-Details, causes and knobs: each guide's §6 ([NVFlare](frameworks/nvflare.md#6-limits-known-issues-and-knobs), [vantage6](frameworks/vantage6.md#6-limits-known-issues-and-knobs), [Flower](frameworks/flower.md#6-limits-known-issues-and-knobs)).
+Details, causes and knobs: each guide's §6 ([NVFlare](frameworks/nvflare.md#5-limits-and-known-issues), [vantage6](frameworks/vantage6.md#6-limits-known-issues-and-knobs), [Flower](frameworks/flower.md#6-limits-known-issues-and-knobs)).
 
 ## Not supported
 

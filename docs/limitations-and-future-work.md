@@ -19,9 +19,9 @@ What the test results do and do not show, what is known to be wrong or incomplet
 
 ## Framework findings that need upstream work
 
-Each finding is described with its cause in the framework guide's §6, and drafts of upstream issues (not filed) are in its §8.
+Each finding is described with its cause in the framework guide's section "Limits and known issues". Drafts of upstream reports (not filed) are [at the end of this page](#draft-upstream-reports).
 
-**NVFlare 2.9.0** ([guide](frameworks/nvflare.md#6-limits-known-issues-and-knobs)):
+**NVFlare 2.9.0** ([guide](frameworks/nvflare.md#5-limits-and-known-issues)):
 
 1. One client's job-process failure fails the whole job for all clients (no setting).
 2. No per-task abort towards a client: a cancelled task keeps training at the hospital.
@@ -73,3 +73,29 @@ In order of priority:
 5. **Infrastructure.** Heterogeneous hardware with the tolerance mode, real wide-area links, the hub on a separate host from the framework servers, and a pilot with real hospitals, data-quality checks and a governance model for the hub operator.
 6. **More frameworks** through the same adapter contract ([adding a framework](adding-a-framework.md)).
 7. **Packaging.** Published packages for `flhub_core` and the hub, continuous integration with the unit tests and the mock conformance suite, and a license.
+
+## Draft upstream reports
+
+Not filed. They describe the findings above in the form the framework projects ask for.
+
+### NVFlare
+
+> **One client's job-process failure fails the whole job for all clients (NVFlare 2.9.0)**
+>
+> When the job process of one client dies (killed, or crashed), the server fails the whole job at once: `private/fed/server/fed_server.py:942-951` logs "Failing job ... due to reported failure from <client>: exception" and calls `job_runner.fail_run()`. Every other client loses its in-flight task. An unhandled exception in a Client API script also ends the job.
+> Reproduce: a job with two clients running a Client API script with `ScriptRunner` (in-process); while both train, `kill -9` the job process of one client. Expected: the controller sees a failed task for that client and decides what to do, as with `ignore_result_error`. Actual: the job fails for both clients 0.1 s after the kill.
+> Proposal: a job-level option that reports a client's job-process failure to the controller as a failed task of that client, instead of failing the job.
+
+> **No way to abort a task at the client (NVFlare 2.9.0)**
+>
+> `Controller.cancel_task()` ends a task on the server, but the client is not told: a Client API script keeps training and sends a result that the server drops. The client's next task waits until that training ends.
+> Reproduce: send a long task to one client with `send()`, cancel it after 1 s with `cancel_task()`; the client log shows the training running to its end.
+> Proposal: propagate the cancel to the client, so that `flare.is_running()` (or an abort signal in the Client API) ends the current task.
+
+What would lift the NVFlare limits:
+
+- One relay job per hospital isolates sites: a crash or restart at one hospital no longer touches the others, at the cost of one server job process per site.
+- Rejoining a running job would remove the adapter's job restart between rounds. This needs NVFlare support.
+- A lower `task_request_interval` helps where latency matters and models are small.
+- `ScriptRunner(..., launch_external_process=True)` would make the job's `flhub_core` win over an installed copy, so a rollout would need no hospital step. It was not used because it adds a pipe hop to every model transfer ([design decisions](design/decisions.md), ADR-018).
+- Hardening: bind the admin port to loopback (`admin_host` in `fed_server.json`), give the custom-code permission only to a dedicated submitter role, and ship the hospital code as a signed package instead of job custom code.

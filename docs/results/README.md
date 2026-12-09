@@ -1,6 +1,6 @@
 # Results
 
-The system was tested in two stages on a reference testbed of four VMs (the hub and three framework servers on one, two simulated hospitals per framework on each of the others; [method](../cost-and-efficiency.md#11-method-and-caveats)).
+The system was tested in two stages on a reference testbed of four VMs (the hub and three framework servers on one, two simulated hospitals per framework on each of the others; [method](../cost-and-efficiency.md#12-method-and-caveats)).
 
 - **[Stage 1](stage1.md):** one FedAvg hub across NVFlare, vantage6 and Flower; six hospitals, PneumoniaMNIST, 30 rounds.
 - **[Stage 2](stage2.md):** the full system and performance test: non-IID data, six aggregators, three model sizes, payloads up to 512 MiB, 12 sites, faults, native baselines; 122 final runs.

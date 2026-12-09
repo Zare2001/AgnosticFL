@@ -4,7 +4,7 @@ What every hospital-side client must do so that the hub can aggregate its update
 
 | Framework | Example | Pattern | Guide |
 |---|---|---|---|
-| NVFlare | [`clients/nvflare/client.py`](../clients/nvflare/client.py) | Client API loop (`flare.receive` / `flare.send`) | [NVFlare §3](frameworks/nvflare.md#3-client-side-what-the-hospital-code-must-contain) |
+| NVFlare | [`clients/nvflare/client.py`](../clients/nvflare/client.py) | Client API loop (`flare.receive` / `flare.send`) | [NVFlare §3](frameworks/nvflare.md#the-hospital-client) |
 | vantage6 | [`clients/vantage6/v6_flhub/__init__.py`](../clients/vantage6/v6_flhub/__init__.py) | algorithm function with `@data(1)`, `@metadata`, run by `wrap_algorithm()` | [vantage6 §3](frameworks/vantage6.md#3-client-side-what-the-hospital-code-must-contain) |
 | Flower | [`clients/flower/flhub_flower/client_app.py`](../clients/flower/flhub_flower/client_app.py) | ClientApp with `@app.train()` and `@app.query()` | [Flower §3](frameworks/flower.md#3-client-side-what-the-hospital-code-must-contain) |
 
