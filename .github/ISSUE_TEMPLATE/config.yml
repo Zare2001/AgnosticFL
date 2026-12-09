@@ -1,8 +1,0 @@
-blank_issues_enabled: true
-contact_links:
-  - name: Getting started
-    url: https://github.com/Zare2001/AgnosticFL/blob/main/docs/getting-started.md
-    about: Install and run the whole hub on one machine with `flhub demo`.
-  - name: Guide and troubleshooting
-    url: https://github.com/Zare2001/AgnosticFL/blob/main/docs/guide.md
-    about: Deployment step by step, bringing your own model or data, and a troubleshooting section.

@@ -4,15 +4,12 @@ All notable changes to this project. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
-Shorter commands for the same functions. The hub, the adapters, `flhub_core`, the clients and the protocol are unchanged; every earlier command keeps working.
+Easier to read and to use; no change in what the hub, the adapters, `flhub_core`, the clients or the protocol do. The hospital-side training code is byte-identical to 0.3.0.
 
 ### Added
 
-- `flhub` command (`hub/cli.py`, also `python -m hub`): `run`, `sim`, `core`, `mock` and `selfcheck` pass their arguments to the existing `python -m` entry points; `flhub demo` runs the hub core, the mock adapter, a 3-round run and the equivalence check in one command, on free ports.
-- `scripts/setup.sh`: the virtual environment with the pinned versions, read from `deploy/versions.env`; continuous integration uses it.
-- `Makefile`: `make setup`, `demo`, `test`, `conformance`, `check` and others (`make help`).
+- `scripts/setup.sh`: the virtual environment with the pinned versions, read from `deploy/versions.env`; the README, the guides and continuous integration use it instead of their own copies of the install commands.
 - `--help` on every script in `deploy/` and `scripts/`: prints the script's header (purpose, arguments, environment variables).
-- Issue chooser with links to the documentation, and a question template.
 
 ## [0.3.0] - 2026-11-02
 

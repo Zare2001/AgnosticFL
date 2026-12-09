@@ -32,9 +32,6 @@ jobs:
           FLHUB_DATA_DIR: ${{ runner.temp }}/flhub-data
         run: .venv/bin/python -m pytest
 
-      - name: One-command demo (flhub demo)
-        run: .venv/bin/flhub demo --dir "${{ runner.temp }}/flhub-demo"
-
       - name: Conformance suite against the mock adapter
         env:
           FLHUB_DATA_DIR: ${{ runner.temp }}/flhub-data

@@ -46,4 +46,4 @@ uv pip install --python "$PY" "numpy==$NUMPY_VERSION" "safetensors==$SAFETENSORS
 echo
 echo "Installed. Next:"
 echo "  . $VENV/bin/activate"
-echo "  flhub demo        # the whole hub on this machine, about two minutes"
+echo "  python -m flhub_core.selfcheck    # then continue with docs/getting-started.md"
