@@ -242,7 +242,20 @@ Federated training through the hub learns exactly what a framework-free FedAvg s
 
 **It is not worth it** for a single-framework federation that needs nothing beyond that framework's own FedAvg; for round times below the frameworks' own floors (about 2.5 s with NVFlare, 5.5 s with Flower, 6.3 s with vantage6 at 1 MiB), which the native FedAvg of each framework has as well; or where updates must stay hidden from the server: the hub sees every update in plaintext, and there is no secure aggregation or differential privacy ([architecture](architecture.md#trust-and-security-model), [limitations](limitations-and-future-work.md)).
 
-## 11. Method and caveats
+## 11. Further measurements per framework
+
+Numbers that the sections above do not carry, from the same test runs ([stage-2 tables](results/evidence/stage2/tables.md), [stage 2](results/stage2.md)).
+
+### Flower
+
+- **Where the hub path spends its time, 45 MiB update, per site:** relay preparation 0.12 s, push 0.63 s, store 0.19 s; from push to reply 6.15 s.
+- **Peak memory on the central machine, 45 MiB update:** relay ServerApp 390 MiB + adapter 44 MiB + hub core 47 MiB + orchestrator 566 MiB = 1,047 MiB, against 887 MiB for Flower's own ServerApp with the same evaluation.
+- **Flower's own byte count of its FedAvg runs** (`flwr ls --format json`, MB = 10⁶ bytes): 17.2 MB on the wire for the small model against 16.7 MB expected; 943.9 MB for the 45 MiB update against 943.7 MB expected.
+- **Link shaped to 20 Mbit/s with 40 ms delay:** measured round-trip time 81.0 ms; 85.1 s per round against a lower bound of 75.5 s (efficiency 0.89).
+- **Memory in use on the hospital machine (two sites):** 2,033 MiB at an 8 MiB update (per site: ClientApp 313–368 MiB, SuperNode 254–346 MiB, SuperExec 124 MiB); 7,723 MiB at 512 MiB (SuperNode 1,113–1,180 MiB per site).
+- **Training time per Flower site:** 1.61 s with 6 hospitals in the federation, 1.29 s with 12.
+
+## 12. Method and caveats
 
 - **Hardware.** Four VMs with 4 vCPUs (AMD EPYC-Rome, AVX2), 31 GiB RAM and 19 GB disk each, CPU-only, in one data centre (about 0.7 ms round-trip time). One VM runs the hub and all three framework servers; each framework's two hospitals share one VM, so co-located sites compete for CPU, memory and the link.
 - **Network.** Wide-area links exist only as `netem` emulation of rate and delay (E4b), without loss, jitter or competing traffic.

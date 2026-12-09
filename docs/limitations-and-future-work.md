@@ -44,6 +44,12 @@ Each finding is described with its cause in the framework guide's §6, and draft
 1. A running ServerApp ends with the SuperLink, and Flower does not restart the run.
 2. The SuperLink's SQLite database keeps its peak size until it is vacuumed.
 3. A SuperNode exits when a SuperLink without a database forgets its id; offline detection is heartbeat-based (up to 60 s).
+4. `Grid.send_and_receive` sleeps a fixed 3 s between pulls, so rounds of a built-in strategy come in steps of about 3 s; a configurable interval would help.
+5. Flower's FedAvg accumulates in float32 in reply order; with unequal site sizes the result differs from a float64 reference (3e-8 after one round, growing through training). Float64 in a fixed order would make it reproducible.
+6. A ClientApp that finishes after its message's time to live logs `NoObjectInStoreError`; a message that names the expired message would show the cause.
+7. Every message starts a fresh `flwr-clientapp` process (about 3 s per message); a process that serves all messages of a run would remove most of the fixed cost per round.
+
+Not tested with Flower: certificate renewal without a SuperLink restart, signed FABs (`--trusted-entities`), the adapter on another host than the SuperLink, and versions other than 1.39.0. The SuperLink's local HTTP API has no account authentication.
 
 ## Known inconsistencies
 
