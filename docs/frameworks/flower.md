@@ -385,14 +385,7 @@ It checks dispatch, collect, cancel, subset rounds, partial collect, offline sit
 
 ### 4.6 The reference testbed
 
-[`deploy/central/flower/`](../../deploy/central/flower/) runs the server side (§2.7). [`deploy/flower-vm/`](../../deploy/flower-vm/) runs two hospitals on one VM ([README](../../deploy/flower-vm/README.md); every script prints its usage with `--help`):
-
-| Command | What it does |
-|---|---|
-| `bash deploy/flower-vm/install.sh` | hospital venv (torch CPU, `flwr`, a fixed copy of the stage-1 `flhub_core`; newer versions come with the FAB), site data, watchdog cron entry |
-| `bash deploy/flower-vm/start.sh` | starts one supervised `flower-supernode` per site ([`supernode.sh`](../../deploy/flower-vm/supernode.sh) restarts it if it exits); `FLHUB_SUPERLINK=<host>:9092` selects the SuperLink |
-| `bash deploy/flower-vm/status.sh` | per site: process alive and TCP connection to the SuperLink; HEALTHY or UNHEALTHY |
-| `bash deploy/flower-vm/stop.sh` | stops the SuperNodes and disables the watchdog |
+[`deploy/central/flower/`](../../deploy/central/flower/) runs the server side (§2.7). [`deploy/flower-vm/`](../../deploy/flower-vm/) runs two hospitals on one VM; its [README](../../deploy/flower-vm/README.md) has the install, start, status and stop commands, and every script prints its usage with `--help`.
 
 Each SuperNode has its own `FLWR_HOME` (so two nodes never unpack the same FAB at the same time), its own runtime port (9094, 9095) and a working directory outside the repository. A cron watchdog re-runs the idempotent `start.sh` every minute while the nodes are enabled.
 
