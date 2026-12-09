@@ -6,7 +6,7 @@ The flhub/0.2 adapter for a vantage6 4.15 server. It logs in as an ordinary vant
 |---|---|
 | `service.py` | the adapter (`Vantage6Adapter`, a `BaseAdapter` subclass) and its command line |
 | `__main__.py` | entry point for `python -m adapters.vantage6` |
-| `native.py` | tooling for the E7 baseline (vantage6's own FedAvg); not needed to run the adapter |
+| `native.py` | tooling for the comparison with vantage6's own FedAvg; not needed to run the adapter |
 
 Start it next to the vantage6 server, with the password of its vantage6 user in `V6_ADAPTER_PASSWORD`:
 

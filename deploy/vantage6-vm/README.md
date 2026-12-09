@@ -33,7 +33,7 @@ A cron watchdog starts the nodes again every minute until `stop.sh`. After new d
 bash deploy/vantage6-vm/status.sh            # one line per node; exit 0 when both are connected
 ```
 
-Logs: `docker logs --tail 50 vantage6-<site>-user` (node) and `~/flhub-runtime/vantage6/watchdog.log`. Known problems: [troubleshooting](../../docs/frameworks/vantage6.md#7-troubleshooting).
+Logs: `docker logs --tail 50 vantage6-<site>-user` (node) and `~/flhub-runtime/vantage6/watchdog.log`. Known problems: [troubleshooting](../../docs/frameworks/vantage6.md#6-troubleshooting).
 
 ## Stop
 
