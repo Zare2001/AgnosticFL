@@ -44,6 +44,7 @@ python -m flhub_core.selfcheck                      # determinism check: compare
 | any machine | `python -m pytest tests/conformance --adapter mock` | 12 passed, 1 skipped |
 | any machine | `bash examples/new-framework/check.sh` | twice 12 passed, and `hashes_equal=True` |
 | any machine | `python scripts/docs/check_links.py` | 0 problems |
+| a machine with a framework's package | the run command in `examples/<framework>/README.md` (for example `python examples/flower/run_local.py`) | `PASS`; the framework's adapter tests in `python -m pytest` run instead of being skipped |
 | a deployment, on central | `bash deploy/central/status.sh` | every service and site up |
 | a deployment, on central | three rounds per framework, then `python -m hub.sim --config <config> --compare <run dir>` | `hashes_equal=True` |
 

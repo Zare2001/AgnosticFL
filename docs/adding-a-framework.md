@@ -33,7 +33,7 @@ Both patterns are base classes in [`adapters/common/`](../adapters/common/). The
 | Existing example | vantage6: the adapter is a vantage6 user that creates one task per site and polls its result | NVFlare: a `ModelController` in a long-running job; Flower: a ServerApp in a long-lived run |
 | You write | two methods, `site_status()` and `run_round()` | a small adapter class and the code that starts the relay and starts it again when it ends, plus the relay: a loop inside the framework's server that asks the adapter for work |
 | Start from | [`examples/new-framework/adapter.py`](../examples/new-framework/adapter.py) | [`examples/new-framework/relay.py`](../examples/new-framework/relay.py) |
-| Smallest real one | [`adapters/mock/service.py`](../adapters/mock/service.py), 100 code lines | [`adapters/flower/service.py`](../adapters/flower/service.py) with [`server_app.py`](../clients/flower/flhub_flower/server_app.py) |
+| Smallest real one | [`adapters/mock/service.py`](../adapters/mock/service.py), 100 code lines | [`adapters/flower/service.py`](../adapters/flower/service.py) with [`server_app.py`](../clients/flower/flhub_flower/server_app.py); [`adapters/nvflare/service.py`](../adapters/nvflare/service.py) also restarts the relay when a site must rejoin |
 
 Choose the direct pattern when you can; it has one process less to keep alive.
 
@@ -65,6 +65,7 @@ class MyAdapter(BaseAdapter):
 
 - `run_round` waits for the sites. While it waits it must check `task.cancelled`, `task.site_cancelled(site)` and `task.deadline_exceeded()`, and stop the framework's work for a cancelled site.
 - `on_cancel_sites(task, sites)` is called right after a cancel for single sites; use it when the framework needs an explicit stop call.
+- Return `[]` when you reported every site with `report_site`; or return the full list at the end instead of reporting one by one.
 - Start the service with `MyAdapter(sites, HubClient(hub_url)).serve(host, port)`.
 
 ### Relay pattern
@@ -72,9 +73,9 @@ class MyAdapter(BaseAdapter):
 The base class is in [`adapters/common/relay.py`](../adapters/common/relay.py). The adapter class needs little more than its name. The relay runs inside the framework's server:
 
 ```python
-relay = RelayClient("http://127.0.0.1:<adapter port>")
+relay = RelayClient("http://127.0.0.1:<adapter port>", "http://127.0.0.1:<hub core port>")
 while True:
-    relay.report_sites({site: "online" for site in connected_sites})   # every pass; a report expires after 90 s
+    relay.report_sites({site: "online" for site in connected_sites})   # every pass; a report expires after 90 s; "offline" for sites that left
     job = relay.next_job(timeout=30)              # {"type": "train" | "idle" | "shutdown", ...}
     if job["type"] == "shutdown":
         break
@@ -83,16 +84,17 @@ while True:
     weights = relay.get_model(job)                # {name: float32 ndarray} from the hub core
     # send weights + job["config"] to job["sites"] through the framework; for each reply:
     relay.post_site_result(job["job_id"], relay.result(site, new_weights, n, metrics, code_version))
+    # result() stores the weights in the hub core; the adapter gets a reference
     # or: relay.post_site_error(job["job_id"], site, "<the framework's own error text>")
     # while waiting: relay.job_status(job["job_id"])["sites"]; stop and cancel every site not "running"
 ```
 
-- Report the sites on every pass of the loop. The adapter lists a site as online only while a report younger than 90 s says so (`site_status_ttl_s`); without reports every site is `unknown` and no round starts.
+- Report the sites on every pass of the loop, also while a round runs. The adapter lists a site as online only while a report younger than 90 s says so (`site_status_ttl_s`); without reports every site is `unknown` and no round starts.
 - The relay must know which of the framework's clients is which hub site. NVFlare client names are the site ids; Flower node ids are numbers, so its relay asks every node for its site id with a query message. Decide this before you write the loop.
 - The relay imports `adapters.common`. Install the hub package in the environment in which the framework's server runs its jobs, or ship it with the job, as the NVFlare adapter does.
 - `job["config"]` is the training configuration of the round. Pass it to the hospitals unchanged.
 - Give the relay an identity that changes with its code (the Flower adapter uses a hash of the app bundle) and send it with every poll. Tell a relay with another identity to stop, and never hand it a job; otherwise an old relay takes jobs after an update.
-- The adapter must also keep the relay alive, because the relay is a job of the framework and can end. The NVFlare adapter submits and restarts its relay job through NVFlare's API; the Flower adapter starts its relay run again with `flwr run`. Plan this part early: it is most of the code of both adapters. `relay_seen_s()` gives the seconds since the relay last polled. When it is too old, report every site as `unknown` and fail the rounds that relay had taken at once, so that the hub retries them instead of waiting for the deadline (the Flower adapter does this after 20 s, [`adapters/flower/service.py`](../adapters/flower/service.py)).
+- The adapter must also keep the relay alive, because the relay is a job of the framework and can end. The NVFlare adapter submits and restarts its relay job through NVFlare's API; the Flower adapter starts its relay run again with `flwr run`. Plan this part early: it is most of the code of both adapters. `relay_seen_s()` gives the seconds since the relay last polled, and `request_relay_shutdown()` asks it to end. When it is too old, report every site as `unknown` and fail the rounds that relay had taken at once, so that the hub retries them instead of waiting for the deadline (the Flower adapter does this after 20 s, [`adapters/flower/service.py`](../adapters/flower/service.py)).
 
 ### What the adapter must do for each protocol feature
 

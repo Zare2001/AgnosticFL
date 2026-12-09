@@ -1,20 +1,20 @@
 # Support matrix
 
-What was tested, with which versions, and what is not supported. "Tested" means: on the reference testbed (four Ubuntu 24.04 VMs, CPU-only, one data centre), in the test stages of [results](results/README.md).
+What was tested, with which versions, and what is not supported. "Tested" means: on the reference testbed (four Ubuntu VMs, CPU-only, one data centre), in the tests of [results](results/README.md).
 
 ## Frameworks and tested versions
 
 | | NVFlare | vantage6 | Flower |
 |---|---|---|---|
 | Version | 2.9.0 | 4.15.2 (server and node images `ghcr.io/vantage6/infrastructure/{server,node}:4.15.2`) | 1.39.0 |
-| Tested in | stage 1 (`flhub/0.1`) and stage 2 (`flhub/0.2`) | stage 1 and stage 2 | stage 1 and stage 2 |
+| Tested in | the first test (`flhub/0.1`) and the larger study (`flhub/0.2`) | both | both |
 | Adapter | `RelayAdapter`: one long-running job, one NVFlare task per site | `BaseAdapter`: a vantage6 user, one task per site and round | `RelayAdapter`: a ServerApp in a long-lived run, one message per site |
 | Hospital client | Client API script | algorithm image (`@data`, `@metadata`, `wrap_algorithm()`) | ClientApp in the FAB |
-| Rollout of new training code | job custom code; once: remove an installed `flhub_core`, 1 client restart | algorithm image tag; 0 steps | FAB; 0 steps |
-| Conformance suite v2 against the deployment | 13 / 13 | 13 / 13 | 13 / 13 |
+| Rollout of new training code | job custom code; 0 steps (a hospital that had installed `flhub_core` removes it once) | algorithm image tag; 0 steps | FAB; 0 steps |
+| Conformance suite against the deployment (13 tests) | 13 / 13 | 13 / 13 | 13 / 13 |
 | Transport security on the testbed | mTLS (provisioned kits) | plain HTTP, node API keys | `--insecure` in the two test stages; TLS and SuperNode authentication since ([Flower guide](frameworks/flower.md)) |
 | Sites tested | 2, and 4 in the 12-site test | 2, and 4 | 2, and 4 |
-| Largest model update carried | 512 MiB (1024 MiB on a single-host test) | 128 MiB | 512 MiB |
+| Largest update tested on the reference testbed | 512 MiB (1024 MiB on a single host) | 128 MiB | 512 MiB |
 
 Sources: the framework guides ([NVFlare](frameworks/nvflare.md), [vantage6](frameworks/vantage6.md), [Flower](frameworks/flower.md)), conformance reports `conformance-v2-*-central.json` in [results/evidence/stage2/](results/evidence/stage2/), [tables.md](results/evidence/stage2/tables.md). Other framework versions were not tested; framework APIs change between versions, so check the adapter's framework calls (listed in each guide's §5.2) before an upgrade.
 
@@ -36,7 +36,7 @@ All pins: [`deploy/versions.env`](../deploy/versions.env). Bit-exact results acr
 | Version | Status | Content |
 |---|---|---|
 | `flhub/0.1` | frozen 2026-10-13 | `discover`, `dispatch`, `tasks/get`, `collect`, `cancel`; envelopes; hub-core API |
-| `flhub/0.2` | stage 2 | optional fields only: per-site progress, partial collect, per-site cancel, per-run readiness, data-variant hint, payloads ≥ 1024 MiB |
+| `flhub/0.2` | current | optional fields only: per-site progress, partial collect, per-site cancel, per-run readiness, data-variant hint, payloads ≥ 1024 MiB |
 
 A `flhub/0.2` adapter answers `flhub/0.1` callers in their version; the orchestrator negotiates the version with `discover` ([protocol](protocol.md)).
 

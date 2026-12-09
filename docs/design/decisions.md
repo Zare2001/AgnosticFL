@@ -4,6 +4,34 @@ One record per decision that deviated from or filled a gap in the original proje
 
 > These records were written while the system was built and tested (2026-10-13/14). Their decisions are unchanged; file paths follow this repository's layout, and references to the planning documents now say "the project plan" or "the stage-2 plan" (the documents are on branch [`archive/agentic-build`](https://github.com/Zare2001/AgnosticFL/tree/archive/agentic-build)). The protocol is [`docs/protocol.md`](../protocol.md). An *island* is a development setup of one framework on a single VM, used before a change went to the shared test deployment.
 
+You do not need these records to use the hub; read one when a page refers to it by number. They are kept as written: in the order they were decided (so ADR-012 follows ADR-016), with the labels of the test campaigns (see [terms](../README.md#terms-used-in-these-pages)). Where a record and a current page disagree, the current page is right.
+
+| Record | Title |
+|---|---|
+| ADR-001 | Dataset = PneumoniaMNIST (MedMNIST v2), one CSV per site |
+| ADR-002 | Version pins (deploy/versions.env) |
+| ADR-003 | Determinism without hospital-side configuration |
+| ADR-004 | vantage6 algorithm image on python:3.11 instead of algorithm-base:4.15 |
+| ADR-005 | vantage6 4.15.2 CLI workarounds on Python 3.11 |
+| ADR-006 | NVFlare relay = one long-running job, kept alive by the adapter |
+| ADR-007 | Flower 1.39 server side: one HTTP API port, persistent SuperLink, supervised SuperNodes |
+| ADR-008 | flhub/0.2: per-site progress, partial collect, per-site cancel |
+| ADR-009 | Stage-2 dataset OrganAMNIST, partitions and data variants |
+| ADR-010 | flhub_core 0.2 model zoo, training options and selfcheck v2 |
+| ADR-011 | NVFlare adapter flhub/0.2: one task per site; a site fails alone |
+| ADR-013 | vantage6 adapter on flhub/0.2: one vantage6 task per site and round |
+| ADR-014 | vantage6 data variants = one labelled node database per variant |
+| ADR-015 | vantage6 E6 fault injection and straggler mechanisms |
+| ADR-016 | Flower rollout channel = flhub_core inside the FAB; relay liveness beat |
+| ADR-012 | NVFlare E6 tools: log-triggered injections, CPU-quota straggler without restart |
+| ADR-017 | Flower E6 tools: log-triggered injection, CPU-quota straggler in a user scope |
+| ADR-018 | NVFlare rollout of flhub_core 0.2 = job custom code; no flhub_core in the hospital venv |
+| ADR-019 | NVFlare E7 native baseline = built-in FedAvg plus recording hooks, next to the relay job |
+| ADR-020 | vantage6 payload path (E4a): default DB mode, no server-side knob available in 4.15.2 |
+| ADR-021 | vantage6 rollout of flhub_core 0.2 = a new algorithm image tag |
+| ADR-022 | vantage6 E7 native baseline = central function on the hub-operator node |
+| ADR-023 | vantage6 node API keys are made by the hospitals; central registers them through the server's model |
+
 ## ADR-001: Dataset = PneumoniaMNIST (MedMNIST v2), one CSV per site
 Date 2026-10-13, central.
 **Context**: the project plan needs a public, login-free, health-related dataset that trains to a meaningful score on CPU in minutes and fits one CSV/Parquet file per site.
@@ -20,7 +48,7 @@ Date 2026-10-13, central.
 
 ## ADR-003: Determinism without hospital-side configuration
 Date 2026-10-13, central.
-**Context**: §5 seeds the data order with (seed, round, partition_index). A real hospital has no "partition index", and passing one would be hub-specific client config.
+**Context**: the project plan seeds the data order with (seed, round, partition_index). A real hospital has no "partition index", and passing one would be hub-specific client config.
 **Decision**: the data order is seeded with sha256(`seed`, `round`, data fingerprint), where the fingerprint is the sha256 of the site's canonical uint8 pixels + int64 labels. Same data => same order, with zero configuration; the reference simulation reproduces it by loading the same files. Training uses 1 CPU thread, `use_deterministic_algorithms(True)`, a fresh SGD (foreach=False) per call, no dropout. `python -m flhub_core.selfcheck` prints the sha256 of one local round; all VMs and the vantage6 image must print the same value.
 **Consequences**: bit-exact cross-framework FedAvg is possible if all CPUs take the same kernel paths (central VM: AMD EPYC-Rome, AVX2). If selfcheck differs across VMs, the fallback is pinning `ATEN_CPU_CAPABILITY`/`MKL_CBWR`/`ONEDNN_MAX_CPU_ISA` (new ADR).
 
