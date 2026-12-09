@@ -6,7 +6,8 @@
 case "${1:-}" in -h|--help) sed -n '2,/^[^#]/{/^#/!q;s/^# \{0,1\}//;p}' "$0"; exit 0 ;; esac  # --help prints the header above
 set -uo pipefail
 REPO="$(cd "$(dirname "$0")/../../.." && pwd)"
-IFACE="$(ip route get 145.38.205.58 | sed -n 's/.* dev \([^ ]*\).*/\1/p' | head -1)"
+. "$REPO/deploy/topology.env"
+IFACE="$(ip route get "$FLHUB_CENTRAL_IP" | sed -n 's/.* dev \([^ ]*\).*/\1/p' | head -1)"
 fail=0
 check() {  # check <label> <0|1> <detail>
   printf '%-34s %-4s %s\n' "$1" "$([ "$2" = 0 ] && echo OK || echo FAIL)" "$3"
