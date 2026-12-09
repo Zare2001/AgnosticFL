@@ -113,7 +113,7 @@ Ports in the reference deployment ([`deploy/topology.env`](../../deploy/topology
 
 The adapter answers `GET /health`, and `discover` lists every site as `online`, `offline` or `unknown`. The central scripts take `V6_RT` (runtime directory), `V6_VENV` and `V6_SERVER_BIND` as overrides; the development setup uses them to run a second server on one VM.
 
-The hospital machine has its own scripts in [`deploy/vantage6-vm/`](../../deploy/vantage6-vm/README.md): `make_key.sh`, `install.sh`, `start.sh`, `stop.sh` and `status.sh`. Its README lists the first-time steps in order, the daily commands and what to do when a script reports a problem; every script there prints its options with `--help`.
+The hospital machine's scripts and their order (`make_key.sh`, `install.sh`, `start.sh`, `status.sh`, `stop.sh`): [`deploy/vantage6-vm/README.md`](../../deploy/vantage6-vm/README.md).
 
 Setup notes for vantage6 4.15.2 (stage-1 vantage6 section §3, [ADR-005](../design/decisions.md)):
 

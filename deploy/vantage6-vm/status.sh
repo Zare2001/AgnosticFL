@@ -22,7 +22,7 @@ for s in $V6_BASE_SITES; do
   image="$(docker inspect --format '{{.Config.Image}}' "vantage6-$s-user")"
   if node_connected "$s"; then echo "$s  OK    connected  $image -> $server ($mode)"
   else echo "$s  DISCONNECTED  $image -> $server"; ok=1
-       echo "      see why: bash deploy/vantage6-vm/logs.sh $s"; fi
+       echo "      see why: docker logs --tail 30 vantage6-$s-user"; fi
   task="$(node_last_task "$s")"
   [ -n "$task" ] && echo "      $task"
 done
