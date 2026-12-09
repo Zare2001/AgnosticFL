@@ -126,7 +126,7 @@ def main() -> None:
                 continue
             opened = state["open"].pop(name, None)
             start = opened["start"] if opened else utc
-            proc = subprocess.run(["bash", str(REPO / "deploy" / "nvflare-vm" / "sysmon.sh"), "send", name, start, utc],
+            proc = subprocess.run(["bash", str(REPO / "deploy" / "nvflare-vm" / "experiments" / "sysmon.sh"), "send", name, start, utc],
                                   capture_output=True, text=True, timeout=300)
             hits, counts, trained = scan(opened["offsets"], start, utc) if opened else ([], {}, {})
             rec = {"run": name, "start": start, "end": utc, "bus_end": m["id"], "sysmon_rc": proc.returncode,
