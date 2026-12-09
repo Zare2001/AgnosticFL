@@ -17,6 +17,35 @@ FLHUB_DATA_DIR="${FLHUB_DATA_DIR:-$HOME/flhub-data}"
 NVF_SITES="${NVF_SITES:-$(for s in $SITES; do IFS=: read -r id fw _ <<<"$s"; if [ "$fw" = nvflare ]; then printf '%s ' "$id"; fi; done)}"
 NVF_SITES="${NVF_SITES% }"
 
+# Server of a site's kit ("host:port"), from startup/fed_client.json.
+nvf_target() {
+  python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["servers"][0]["service"]["target"])' \
+    "$NVF_SITES_DIR/$1/startup/fed_client.json"
+}
+# Warns, with the fix, when the kit's server name does not resolve or its port does not answer.
+# Only a warning: the client is started anyway and keeps trying until the server is there.
+nvf_preflight() {
+  local site=$1 target host port
+  target=$(nvf_target "$site" 2>/dev/null) || return 0
+  host=${target%:*}; port=${target##*:}
+  if ! getent ahostsv4 "$host" >/dev/null; then
+    echo "start: warning: $site: the server name '$host' does not resolve; fix: echo \"$FLHUB_CENTRAL_IP $host\" | sudo tee -a /etc/hosts" >&2
+  elif ! timeout 3 bash -c "</dev/tcp/$host/$port" 2>/dev/null; then
+    echo "start: warning: $site: no answer from the NVFlare server $target (server stopped, or a firewall); the client keeps trying" >&2
+  fi
+}
+# What a site without a startup kit must do next (request -> operator signs -> install).
+nvf_kit_hint() {
+  local site=$1
+  if [ -f "$NVF_INCOMING/$site.signed.zip" ]; then
+    echo "next: bash deploy/nvflare-vm/install.sh  (builds the kit from $NVF_INCOMING/$site.signed.zip)"
+  elif [ -f "$NVF_REQ_DIR/$site/$site.key" ]; then
+    echo "next: send $NVF_REQ_DIR/$site/$site.request.zip to the operator, put the answer $site.signed.zip in $NVF_INCOMING, run install.sh"
+  else
+    echo "next: bash deploy/nvflare-vm/request.sh $site"
+  fi
+}
+
 nvf_pid_alive() { [ -f "$1" ] && kill -0 "$(cat "$1")" 2>/dev/null; }
 # exact site check: name nvf-h<N> and a word of the list $2 (no regex, no substring)
 nvf_site_in() {

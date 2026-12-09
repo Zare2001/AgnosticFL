@@ -40,6 +40,6 @@ for kit in "${kits[@]}"; do
   esac
 done
 for site in $NVF_SITES; do
-  [ -d "$NVF_SITES_DIR/$site/startup" ] || echo "install: no kit yet for $site (waiting for the operator)"
+  [ -d "$NVF_SITES_DIR/$site/startup" ] || echo "install: no kit yet for $site; $(nvf_kit_hint "$site")"
 done
 echo "install: OK"

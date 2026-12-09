@@ -136,7 +136,7 @@ fw_stop() {
 fw_status() {
   local target pid conns jobs
   target=$(nvf_target 2>/dev/null || echo "?:?")
-  if ! pid_alive "$WS/pid.fl"; then echo "$SITE: DOWN (no NVFlare client process; server $target)"; return 1; fi
+  if ! pid_alive "$WS/pid.fl"; then echo "$SITE: DOWN (no NVFlare client process; server $target; ./start.sh)"; return 1; fi
   pid=$(cat "$WS/pid.fl")
   command -v ss >/dev/null || { echo "$SITE: up, NVFlare client pid $pid (connection not checked: no ss)"; return 0; }
   conns=$(ss -Htnp state established "( dport = :${target##*:} )" 2>/dev/null | grep -c "pid=$pid," || true)
@@ -144,6 +144,6 @@ fw_status() {
   if [ "$conns" -ge 1 ]; then
     echo "$SITE: up, NVFlare client pid $pid connected to $target, job processes: $jobs"
   else
-    echo "$SITE: NOT CONNECTED (pid $pid, server $target)"; return 1
+    echo "$SITE: NOT CONNECTED (pid $pid, server $target; see $WS/log.txt)"; return 1
   fi
 }
