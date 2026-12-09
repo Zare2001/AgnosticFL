@@ -14,6 +14,7 @@
 #   rotate SITE      make_key.sh SITE --rotate --collab flhub-keytest (central registers it; then
 #                    run: check, install, stop, start)
 #   clean            stop the test nodes; delete their configs, task dirs, logs and test keys
+# Usage: bash deploy/vantage6-vm/keytest.sh keys|install|start|stop|status|check|badnode|rotate SITE|clean
 # Central side (register, adapter on :8822, conformance, clean-up): deploy/central/vantage6/keytest.sh
 case "${1:-}" in -h|--help) sed -n '2,/^[^#]/{/^#/!q;s/^# \{0,1\}//;p}' "$0"; exit 0 ;; esac  # --help prints the header above
 set -euo pipefail
@@ -22,9 +23,8 @@ REPO="$(cd "$(dirname "$0")/../.." && pwd)"
 . "$REPO/deploy/versions.env"
 . "$REPO/deploy/vantage6-vm/common.sh"
 COLLAB=flhub-keytest
-SITES="v6-h3 v6-h4"
-VENV="$HOME/venvs/v6"
-KEYS_DIR="$HOME/flhub-runtime/vantage6/keys"
+SITES="$V6_BASE_SITES"
+KEYS_DIR="$V6_NODE_RT/keys"
 API="http://$FLHUB_CENTRAL_IP:$V6_SERVER_PORT/api"
 log() { echo "[v6-keytest] $*"; }
 node_of() { echo "${1}k"; }
@@ -37,16 +37,9 @@ expect() {  # expect LABEL CODE < key
   local got; got="$(node_login)"
   if [ "$got" = "$2" ]; then log "PASS $1: HTTP $got"; else log "FAIL $1: HTTP $got, expected $2"; return 1; fi
 }
-allowed() { echo "^$(echo "$FLHUB_CENTRAL_IP:$REGISTRY_PORT" | sed 's/\./\\./g')/flhub/v6-train(:[A-Za-z0-9._-]+)?(@sha256:[a-f0-9]{64})?\$"; }
-start_node() {
-  if [ -z "$(docker ps -q --filter "name=^vantage6-$1-user$")" ]; then
-    (cd "$HOME" && "$VENV/bin/v6" node start -n "$1" --user >/dev/null); log "started node $1"
-  fi
-}
-stop_node() {
-  local ids; ids="$(docker ps -q --filter "name=^vantage6-$1-user$")"
-  if [ -n "$ids" ]; then docker stop $ids >/dev/null; log "stopped node $1"; fi
-}
+allowed() { allowed_images "$FLHUB_CENTRAL_IP:$REGISTRY_PORT"; }
+start_node() { if node_start "$1"; then log "started node $1"; fi; }
+stop_node() { if node_stop "$1"; then log "stopped node $1"; fi; }
 
 case "${1:-}" in
   keys)
@@ -66,9 +59,8 @@ case "${1:-}" in
     ok=0
     for s in $SITES; do
       n="$(node_of "$s")"
-      if [ -z "$(docker ps -q --filter "name=^vantage6-$n-user$")" ]; then echo "$n  DOWN"; ok=1; continue; fi
-      last="$(docker logs "vantage6-$n-user" 2>&1 | grep -E 'Connected to the /tasks|Disconnected from the server' | tail -1)"
-      case "$last" in *Connected*) echo "$n  OK    connected" ;; *) echo "$n  DISCONNECTED"; ok=1 ;; esac
+      if ! node_running "$n"; then echo "$n  DOWN"; ok=1; continue; fi
+      if node_connected "$n"; then echo "$n  OK    connected"; else echo "$n  DISCONNECTED"; ok=1; fi
     done
     exit $ok ;;
   check)
@@ -82,7 +74,7 @@ case "${1:-}" in
   badnode)
     n=v6-h3x
     render_node_config "$n" v6-h3 "$(python3 -c 'import uuid; print(uuid.uuid4())')" "http://$FLHUB_CENTRAL_IP" "$(allowed)"
-    (cd "$HOME" && "$VENV/bin/v6" node start -n "$n" --user >/dev/null) || true
+    (cd "$HOME" && "$V6_NODE_VENV/bin/v6" node start -n "$n" --user >/dev/null) || true
     # the node container is auto-removed when it exits: follow its log while it runs (max 60 s)
     nlog="$(mktemp)"
     timeout 60 docker logs -f "vantage6-$n-user" > "$nlog" 2>&1 || true
@@ -108,5 +100,5 @@ case "${1:-}" in
       f="$(keyfile "$s")"; for k in "$f" "$f.old" "$f.registered"; do [ -f "$k" ] && shred -u "$k"; done
     done
     log "test nodes, configs, task dirs and test keys removed (central: deploy/central/vantage6/keytest.sh clean)" ;;
-  *) echo "usage: $0 keys|install|start|stop|status|check|badnode|rotate SITE|clean" >&2; exit 2 ;;
+  *) echo "usage: $0 keys|install|start|stop|status|check|badnode|rotate SITE|clean   (--help for details)" >&2; exit 2 ;;
 esac

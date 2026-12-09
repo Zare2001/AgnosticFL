@@ -13,20 +13,22 @@ set -euo pipefail
 REPO="$(cd "$(dirname "$0")/../.." && pwd)"
 . "$REPO/deploy/topology.env"
 . "$REPO/deploy/versions.env"
-SITES="v6-h3 v6-h4"
-RT="$HOME/flhub-runtime/vantage6"
-VENV="$HOME/venvs/v6"
-DATA_VENV="$HOME/venvs/flhub-data"
 . "$REPO/deploy/vantage6-vm/common.sh"
+SITES="$V6_BASE_SITES"
+RT="$V6_NODE_RT"
+VENV="$V6_NODE_VENV"
+DATA_VENV="$HOME/venvs/flhub-data"
 ISLAND=0
 while [ $# -gt 0 ]; do
   case "$1" in
     --island) ISLAND=1 ;;
-    *) echo "unknown option $1" >&2; exit 2 ;;
+    *) echo "unknown option $1 (see --help)" >&2; exit 2 ;;
   esac
   shift
 done
 log() { echo "[v6-vm-install] $*"; }
+need uv "see https://docs.astral.sh/uv/ (curl -LsSf https://astral.sh/uv/install.sh | sh)"
+need_docker
 command -v envsubst >/dev/null || sudo apt-get install -y -q gettext-base >/dev/null
 mkdir -p "$RT"; chmod 700 "$HOME/flhub-runtime" "$RT"
 
@@ -72,22 +74,34 @@ materialize --variants all --sites $SITES --manifests "$REPO/configs/stage2/part
 
 # --- 4. one standard node config per hospital (`v6 node new` is interactive only), with the
 #        hospital's own confirmed key (make_key.sh; never in git) ---
-ALLOWED="^$(echo "$REGISTRY" | sed 's/\./\\./g')/flhub/v6-train(:[A-Za-z0-9._-]+)?(@sha256:[a-f0-9]{64})?\$"
+ALLOWED="$(allowed_images "$REGISTRY")"
+missing=""
+for s in $SITES; do site_key "$s" >/dev/null || missing="$missing $s"; done
+if [ -n "$missing" ]; then
+  cat >&2 <<EOF
+[v6-vm-install] the node CLI, the node image and the data are ready, but there is no registered node
+API key for:$missing. Per site:
+  1. bash deploy/vantage6-vm/make_key.sh <site>                 # makes the key, sends it encrypted to central
+  2. central registers it (deploy/central/vantage6/register_node.sh) and reports fp=<fingerprint>
+  3. bash deploy/vantage6-vm/make_key.sh <site> --confirm <fp>
+Then run this script again.
+EOF
+  exit 1
+fi
 for s in $SITES; do
-  key="$(site_key "$s")" || exit 1
+  key="$(site_key "$s")"
   render_node_config "$s" "$s" "$key" "$SERVER_URL" "$ALLOWED" "$EXTRA"
   log "node config ~/.config/vantage6/node/$s.yaml -> $SERVER_URL:$V6_SERVER_PORT ($(node_databases "$s" | grep -c label) databases, key $(key_source "$s"))"
 done
 echo "$([ "$ISLAND" = 1 ] && echo island || echo central)" > "$RT/node-mode"
 
 # --- 5. watchdog: re-run start.sh every minute while the nodes are enabled (start.sh/stop.sh) ---
-CRON="* * * * * [ -f $RT/nodes.enabled ] && flock -n $RT/watchdog.lock bash $REPO/deploy/vantage6-vm/start.sh >> $RT/watchdog.log 2>&1"
-others="$(crontab -l 2>/dev/null | grep -v 'deploy/vantage6-vm/start.sh' || true)"
-printf '%s\n%s\n' "$others" "$CRON" | sed '/^$/d' | crontab -
+cron_set 'deploy/vantage6-vm/start.sh' \
+  "* * * * * [ -f $RT/nodes.enabled ] && flock -n $RT/watchdog.lock bash $REPO/deploy/vantage6-vm/start.sh >> $RT/watchdog.log 2>&1"
 log "watchdog cron entry installed (log $RT/watchdog.log)"
 # --- 6. housekeeping: delete finished per-run task folders the nodes never delete (taskdir_gc.sh) ---
-GC="* * * * * flock -n $RT/taskdir_gc.lock bash $REPO/deploy/vantage6-vm/taskdir_gc.sh >> $RT/taskdir_gc.log 2>&1"
-others="$(crontab -l 2>/dev/null | grep -v 'deploy/vantage6-vm/taskdir_gc.sh' || true)"
-printf '%s\n%s\n' "$others" "$GC" | sed '/^$/d' | crontab -
+cron_set 'deploy/vantage6-vm/taskdir_gc.sh' \
+  "* * * * * flock -n $RT/taskdir_gc.lock bash $REPO/deploy/vantage6-vm/taskdir_gc.sh >> $RT/taskdir_gc.log 2>&1"
 log "task-folder GC cron entry installed (log $RT/taskdir_gc.log)"
 log "done; allowed algorithm images: $ALLOWED"
+log "next: bash deploy/vantage6-vm/start.sh && bash deploy/vantage6-vm/status.sh"

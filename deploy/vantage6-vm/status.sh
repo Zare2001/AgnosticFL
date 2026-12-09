@@ -1,22 +1,28 @@
 #!/usr/bin/env bash
-# Health of the vantage6 hospital nodes. Exit 0 = both nodes running and connected to the server.
+# Health of the vantage6 hospital nodes v6-h3 and v6-h4: one line per node (OK, DISCONNECTED or
+# DOWN, with the node image, the server and the last task). Exit 0 = both running and connected.
+# Usage: bash deploy/vantage6-vm/status.sh
 case "${1:-}" in -h|--help) sed -n '2,/^[^#]/{/^#/!q;s/^# \{0,1\}//;p}' "$0"; exit 0 ;; esac  # --help prints the header above
 set -uo pipefail
+REPO="$(cd "$(dirname "$0")/../.." && pwd)"
+. "$REPO/deploy/topology.env"
+. "$REPO/deploy/versions.env"
+. "$REPO/deploy/vantage6-vm/common.sh"
 ok=0
-mode="$(cat "$HOME/flhub-runtime/vantage6/node-mode" 2>/dev/null || echo '?')"
-for s in v6-h3 v6-h4; do
+mode="$(cat "$V6_NODE_RT/node-mode" 2>/dev/null || echo '?')"
+for s in $V6_BASE_SITES; do
   cfg="$HOME/.config/vantage6/node/$s.yaml"
   server="$(grep -E '^(server_url|port):' "$cfg" 2>/dev/null | awk '{print $2}' | paste -sd: -)"
-  if [ -z "$(docker ps -q --filter "name=^vantage6-$s-user$")" ]; then
-    echo "$s  DOWN  container vantage6-$s-user not running ($mode, $server)"; ok=1; continue
+  if ! node_running "$s"; then
+    echo "$s  DOWN  container vantage6-$s-user not running ($mode, $server)"; ok=1
+    if [ ! -f "$cfg" ]; then echo "      no node config: run deploy/vantage6-vm/install.sh"
+    else echo "      start it: bash deploy/vantage6-vm/start.sh"; fi
+    continue
   fi
   image="$(docker inspect --format '{{.Config.Image}}' "vantage6-$s-user")"
-  last="$(docker logs "vantage6-$s-user" 2>&1 | grep -E 'Websocket connection established|Connected to the /tasks|Disconnected from the server' | tail -1)"
-  case "$last" in
-    *Disconnected*|"") echo "$s  DISCONNECTED  $image -> $server"; ok=1 ;;
-    *) echo "$s  OK    connected  $image -> $server ($mode)" ;;
-  esac
-  task="$(docker logs "vantage6-$s-user" 2>&1 | grep -E 'New task has been added' | tail -1 | sed 's/.*task_id=/last task_id=/; s/\x1b\[[0-9;]*m//g' | tr -d '\r')"
+  if node_connected "$s"; then echo "$s  OK    connected  $image -> $server ($mode)"
+  else echo "$s  DISCONNECTED  $image -> $server"; ok=1; fi
+  task="$(node_last_task "$s")"
   [ -n "$task" ] && echo "      $task"
 done
 exit $ok
