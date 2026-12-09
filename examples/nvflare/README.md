@@ -61,6 +61,8 @@ With a real NVFlare server: export the job, then `python examples/nvflare/server
 
 2026-10-14, Ubuntu 24.04 (AMD EPYC-Rome): a fresh clone of branch `examples/library-examples` at `8bb0e64` and a fresh virtual environment with the pins of [`deploy/versions.env`](../../deploy/versions.env); no NVFlare deployment was used.
 
+Run again on 2026-12-09 after the repository was reorganised (4 vCPU virtual machine, same pins): `adapter.py --check` ends with `check: PASS`, `relay_job.py export` writes the job folder, and `run_local.py` ends with `hashes_equal=True ... -> PASS`. The times below are those of the first test machine.
+
 ```bash
 . deploy/versions.env
 uv venv --python "$PYTHON_VERSION" .venv
