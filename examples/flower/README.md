@@ -51,7 +51,9 @@ flower-supernode --insecure --superlink <central-host>:9092 --port 9094 \
 
 ## 3. Server
 
-**Structure.** The hub talks to every framework through an adapter that speaks its protocol (flhub/0.2: discover, dispatch, tasks/get, collect, cancel). [`BaseAdapter`](../../adapters/common/base.py) serves that protocol; a framework that can be driven from outside implements `run_round()` on it directly, as the vantage6 adapter does. Flower cannot: messages to SuperNodes can only be sent from a ServerApp inside a Flower run. The Flower adapter is therefore a [`RelayAdapter`](../../adapters/common/relay.py): `run_round()` queues the round, and a *relay* ServerApp inside the run takes it (`GET /relay/next`), sends one TRAIN message per site and posts every site's result back.
+**Structure.** The hub talks to every framework through an adapter that speaks its protocol (flhub/0.2: discover, dispatch, tasks/get, collect, cancel). [`BaseAdapter`](../../adapters/common/base.py) serves that protocol; a framework that can be driven from outside implements `run_round()` on it directly, as the vantage6 adapter does.
+
+Flower cannot: messages to SuperNodes can only be sent from a ServerApp inside a Flower run. The Flower adapter is therefore a [`RelayAdapter`](../../adapters/common/relay.py): `run_round()` queues the round, and a *relay* ServerApp inside the run takes it (`GET /relay/next`), sends one TRAIN message per site and posts every site's result back.
 
 - [`server/adapter.py`](server/adapter.py) builds the library's `FlowerAdapter` in three steps: `stage_fab()` packs the Flower app and `flhub_core` into one FAB directory and returns its content id (fab id); the adapter serves the protocol and the `/relay/*` routes on one local port; `RelayLauncher` runs `flwr run` whenever no relay is alive and replaces a relay that stops beating.
 - [`server/server_app.py`](server/server_app.py) is the relay ServerApp: `@app.main()` hands the `Grid` to the library's `Relay`. Its docstring lists what one pass of the loop does.
@@ -107,7 +109,9 @@ INV-1 full sim vs /tmp/flhub-flower-example-.../runs/flower-local-latest: hashes
 flower example: PASS
 ```
 
-`run_local.py` started the hub core, a SuperLink, the example adapter and two SuperNodes for the benchmark sites `flw-h5` and `flw-h6`, all on `127.0.0.1` on free ports. The FAB carried the example ServerApp and ClientApp in place of the library's. The orchestrator then trained 3 rounds through Flower (median 7.3 s per round), and `hub.sim` trained the same configuration without a framework. Both ended with the same global model (`sha256:54c4f093...`); test accuracy after 3 rounds is 0.625, the share of the majority class, as in [getting started](../../docs/getting-started.md). Clone, install and both checks took 2 min 6 s with a warm `uv` cache. All processes were stopped and the working directory was removed.
+`run_local.py` started the hub core, a SuperLink, the example adapter and two SuperNodes for the benchmark sites `flw-h5` and `flw-h6`, all on `127.0.0.1` on free ports. The FAB carried the example ServerApp and ClientApp in place of the library's.
+
+The orchestrator then trained 3 rounds through Flower (median 7.3 s per round), and `hub.sim` trained the same configuration without a framework. Both ended with the same global model (`sha256:54c4f093...`); test accuracy after 3 rounds is 0.625, the share of the majority class, as in [getting started](../../docs/getting-started.md). Clone, install and both checks took 2 min 6 s with a warm `uv` cache. All processes were stopped and the working directory was removed.
 
 Flower's simulation engine is not used: its simulated nodes get only `partition-id` and `num-partitions` as node config (`flwr/server/superlink/fleet/vce/vce_api.py`) and it needs Ray, while the hub's relay identifies hospitals by the `site-id` of a real SuperNode.
 
@@ -115,5 +119,5 @@ Flower's simulation engine is not used: its simulated nodes get only `partition-
 
 - [`clients/flower/`](../../clients/flower/): the library's Flower app (ClientApp, record helpers, relay ServerApp)
 - [`adapters/flower/`](../../adapters/flower/): the Flower adapter service
-- [Flower guide](../../docs/frameworks/flower.md): server side (§2), client side (§3), deployment next to an existing federation (§4)
+- [Flower guide](../../docs/frameworks/flower.md): how it works on the server and at a hospital (§2), set-up with your own Flower server (§3)
 - [Client contract](../../docs/client-contract.md): what every hospital-side client must do

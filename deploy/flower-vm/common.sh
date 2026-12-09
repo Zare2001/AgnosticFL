@@ -1,6 +1,7 @@
-# Shared settings for the Flower hospital SuperNodes (flw-h5, flw-h6) on the flower VM.
+# Shared settings for the Flower hospital SuperNodes on the Flower hospital machine.
 # Sourced by install.sh / start.sh / stop.sh / status.sh. Overridable via environment:
-#   FLHUB_SUPERLINK      SuperLink Fleet API (default: central VM 145.38.205.58:9092;
+#   FLHUB_SUPERLINK      SuperLink Fleet API, <host>:<port> (default: FLHUB_CENTRAL_IP and
+#                        FLOWER_FLEET_PORT of deploy/topology.env;
 #                        island mode: 127.0.0.1:9092)
 #   FLHUB_FLOWER_VENV    venv (default ~/venvs/flower)
 #   FLHUB_FLOWER_RUNTIME runtime dir for pids, logs, FLWR_HOME (default ~/flhub-runtime/flower)

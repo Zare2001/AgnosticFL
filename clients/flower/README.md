@@ -10,4 +10,4 @@ A hospital needs only:
 - a Python environment with `flwr`, `torch`, `numpy` and `safetensors` (`flhub_core` comes with the FAB and takes precedence over an installed copy);
 - its data file (`data-path`, else `$FLHUB_DATA_DIR/<site>.csv`).
 
-What each line does, and the checklist for your own Flower client: [docs/frameworks/flower.md §3](../../docs/frameworks/flower.md#3-client-side-what-the-hospital-code-must-contain).
+What each line does, and the checklist for your own Flower client: [docs/frameworks/flower.md §2.2](../../docs/frameworks/flower.md#22-hospital-side).

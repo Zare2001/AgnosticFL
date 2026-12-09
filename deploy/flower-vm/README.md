@@ -1,6 +1,6 @@
 # deploy/flower-vm
 
-The Flower hospital machine of the reference testbed: two simulated hospitals (`flw-h5`, `flw-h6`), each a standard `flower-supernode` that connects out to the operator's SuperLink. Nothing of the hub is installed here; the ClientApp and the training code arrive in the FAB of each run. A real hospital uses a [hospital kit](../hospital-kit/) instead. Background: [Flower guide](../../docs/frameworks/flower.md).
+The Flower hospital machine of the reference testbed: two simulated hospitals, each a standard `flower-supernode` that connects out to the operator's SuperLink. Nothing of the hub is installed here; the ClientApp and the training code arrive in the FAB of each run. A real hospital uses a [hospital kit](../hospital-kit/) instead. Background: [Flower guide](../../docs/frameworks/flower.md).
 
 Run every command from the repository root. Every script prints its usage with `--help`; the settings (environment variables with defaults) are listed at the top of [`common.sh`](common.sh).
 
@@ -14,9 +14,10 @@ Run every command from the repository root. Every script prints its usage with `
 
 ```bash
 bash deploy/flower-vm/install.sh          # environment, site data, watchdog cron entry; safe to repeat
-bash deploy/flower-vm/keygen.sh flw-h5    # with TLS only, once per site
-bash deploy/flower-vm/keygen.sh flw-h6
+bash deploy/flower-vm/keygen.sh <site>    # with TLS only, once per site
 ```
+
+The sites are `flw-h5` and `flw-h6`, the testbed's example names; `FLHUB_FLOWER_NODES="<site>:<local port> ..."` sets others.
 
 `keygen.sh` prints the path and the sha256 of the public key. Send both to the operator, who registers the key (`deploy/central/flower/register_node.sh add <site> <site>.pub --expect-sha256 <hex>`). The private key never leaves this machine.
 
@@ -34,7 +35,7 @@ Starts one supervised SuperNode per site and skips those that already run. It al
 bash deploy/flower-vm/status.sh
 ```
 
-Per site: process, connection to the SuperLink, node id; then the watchdog. Exit 0 and `HEALTHY` only when every site is connected. A line that reports a problem names the log to read (`~/flhub-runtime/flower/logs/supernode-<site>.log`) or the command to run; symptoms with cause and fix are in the [guide §7](../../docs/frameworks/flower.md#7-troubleshooting).
+Per site: process, connection to the SuperLink, node id; then the watchdog. Exit 0 and `HEALTHY` only when every site is connected. A line that reports a problem names the log to read (`~/flhub-runtime/flower/logs/supernode-<site>.log`) or the command to run; symptoms with cause and fix are in the [guide §6](../../docs/frameworks/flower.md#6-troubleshooting).
 
 ## Stop
 
