@@ -6,20 +6,19 @@ Install, start, stop and status scripts of the reference testbed: one central ma
 |---|---|
 | `versions.env` | pinned versions for every machine and image (Python, torch, numpy, frameworks) |
 | `topology.env` | hosts and ports of the reference testbed (a few other scripts here and in `scripts/stage2/` also name its hosts) |
-| `central/` | `install.sh` (hub venv, dataset, Docker registry, hub-core systemd unit), `start.sh`, `stop.sh`, `status.sh` (exit 0 only when every service is up and every base site online) |
-| `central/nvflare/`, `central/vantage6/`, `central/flower/` | the framework server and its adapter on the central machine: `install.sh`, `start.sh`, `stop.sh`, `status.sh`, restart and purge scripts, provisioning (NVFlare), site registration (vantage6), and the native FedAvg baselines (`native/`) |
-| `central/hospital_kits.sh`, `central/rollout.sh`, `central/plugins.sh` | one self-contained kit per hospital (credentials, install/start/stop/status of the framework's standard client); shipping a new `flhub_core` to all three frameworks; your own models and datasets as plugins ([guide](../docs/guide.md) 6.1) |
-| `hospital-kit/` | the scripts inside a kit, per framework (`nvflare.sh`, `vantage6.sh`, `flower.sh`) |
-| `nvflare-vm/`, `vantage6-vm/`, `flower-vm/` | the hospital machines, each with a README: `install.sh`, the credential step (`request.sh`, `make_key.sh`, `keygen.sh`), `start.sh`, `status.sh`, `stop.sh` |
+| [`central/`](central/README.md) | the central machine: hub core, registry, and per framework the server and its adapter (`central/nvflare/`, `central/vantage6/`, `central/flower/`); hospital kits (`hospital_kits.sh`), shipping a new `flhub_core` (`rollout.sh`), your own models and datasets (`plugins.sh`) |
+| [`hospital-kit/`](hospital-kit/README.md) | the scripts inside a kit: install, start, status and stop of the framework's standard client at one hospital |
+| [`nvflare-vm/`](nvflare-vm/README.md), [`vantage6-vm/`](vantage6-vm/README.md), [`flower-vm/`](flower-vm/README.md) | the hospital machines of the testbed: `install.sh`, the credential step (`request.sh`, `make_key.sh`, `keygen.sh`), `start.sh`, `status.sh`, `stop.sh` |
 | `<fw>-vm/experiments/` | not needed to run a federation: the extra sites of the 12-site test (`extra.sh`), fault injection, CPU throttling, link shaping, monitoring, end-state checks, single-machine development setups |
 
-Every script prints what it does, its arguments and its environment variables with `--help`, for example `bash deploy/central/flower/register_node.sh --help`.
+Every folder has a README with the same five sections (prerequisites, install, start, status, stop), and every script prints what it does, its arguments and its environment variables with `--help`.
 
 **Order of a full deployment:**
 
-1. Central machine: `bash deploy/central/install.sh && bash deploy/central/start.sh`, then per framework `bash deploy/central/<fw>/install.sh && bash deploy/central/<fw>/start.sh`.
-2. Hand the hospital credentials to the hospital machines over a secure channel: NVFlare startup kits (Flower on the testbed needs none). vantage6 node API keys go the other way: the hospital makes the key, central registers it. On the testbed this went through the message bus in [`tools/`](../tools/README.md) with client-side encryption.
-3. Hospital machines: `bash deploy/<fw>-vm/install.sh` with the credentials of step 2 (NVFlare: the kit archives as arguments or from `~/flhub-runtime/nvflare/incoming/`; vantage6: each hospital first makes its own node key with `deploy/vantage6-vm/make_key.sh <site>`, which sends it encrypted to central; central registers it with `deploy/central/vantage6/register_node.sh`), then `bash deploy/<fw>-vm/start.sh`.
-4. Check: `bash deploy/central/status.sh` on the central machine (`HEALTHY`) and `bash deploy/<fw>-vm/status.sh` on each hospital machine.
+1. Central machine: install and start, as in [`central/README.md`](central/README.md).
+2. Each hospital machine: `install.sh`, then the credential step of its README. Every hospital makes its own credential (NVFlare certificate request, vantage6 node key, Flower SuperNode key) and sends only what central needs.
+3. Central approves or registers it (`central/nvflare/approve.sh`, `central/vantage6/register_node.sh`, `central/flower/register_node.sh`) and returns the public answer. On the testbed these files travel over the message bus in [`tools/`](../tools/README.md).
+4. Each hospital machine: `start.sh`, then `status.sh`.
+5. Check: `bash deploy/central/status.sh` on the central machine prints `HEALTHY`.
 
-The scripts assume Ubuntu 24.04, `uv`, Docker (central and vantage6 machines), the paths in `topology.env` and run-time state under `~/flhub-runtime/` (never inside the repository). Credentials live in the run-time directories and in `~/.flhub/secrets.env`, never in git.
+The scripts assume Ubuntu (tested on 22.04 and 24.04), `uv`, Docker (central and vantage6 machines), the paths in `topology.env` and run-time state under `~/flhub-runtime/` (never inside the repository). Credentials live in the run-time directories and in `~/.flhub/secrets.env`, never in git.

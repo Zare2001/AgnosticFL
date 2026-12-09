@@ -6,7 +6,7 @@ set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 . "$HERE/common.sh"
 
-command -v uv >/dev/null || { echo "install: uv not found on PATH" >&2; exit 1; }
+command -v uv >/dev/null || { echo "install: uv is not installed. Install it with: curl -LsSf https://astral.sh/uv/install.sh | sh && source \$HOME/.local/bin/env" >&2; exit 1; }
 [ -x "$NVF_VENV/bin/python" ] || uv venv -q --python "$PYTHON_VERSION" "$NVF_VENV"
 PY="$NVF_VENV/bin/python"
 # torch first from the CPU index (flhub_core depends on it), then the rest from PyPI

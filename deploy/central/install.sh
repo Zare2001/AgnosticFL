@@ -4,6 +4,7 @@
 case "${1:-}" in -h|--help) sed -n '2,/^[^#]/{/^#/!q;s/^# \{0,1\}//;p}' "$0"; exit 0 ;; esac  # --help prints the header above
 set -euo pipefail
 . "$(dirname "$0")/common.sh"
+need_uv; need_docker
 mkdir -p "$RUNTIME"/{hubcore,runs,registry,logs}
 
 uv python install "$PYTHON_VERSION"
