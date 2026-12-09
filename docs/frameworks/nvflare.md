@@ -14,16 +14,17 @@ The adapter is a small HTTP service next to the NVFlare server. It keeps one lon
 | Hospital code | [`clients/nvflare/client.py`](../../clients/nvflare/client.py), 48 lines, the standard NVFlare Client API loop |
 | New training code reaches hospitals | as custom code of the next relay job; no step at the hospital |
 
-Measured cost on the reference testbed, from [cost and efficiency](../cost-and-efficiency.md):
+Measured on the reference testbed (four virtual machines with 4 vCPU and 31 GiB RAM each, in one data centre; see [the reference testbed](../deployment.md#the-reference-testbed)). On other hardware or networks the values differ; the causes stay the same. More in [cost and efficiency](../cost-and-efficiency.md).
 
-| | NVFlare |
+| | On the reference testbed |
 |---|---|
-| Adapter code | 604 code lines |
 | Round time against NVFlare's own FedAvg | −6.5 % with a small CNN, +4.1 % with a 45 MiB model |
-| Fixed cost per round, cost per MiB | 2.23 s, 0.021 s/MiB |
+| Fixed time per round, time per MiB | 2.23 s, 0.021 s/MiB |
 | Bytes on the wire ÷ update size | 1.005 to 1.064 |
-| Largest update tested | 512 MiB per hospital |
+| Largest update tested | 512 MiB per hospital; nothing larger was tried on the testbed |
 | Hospital crash: detected, recovered | after 33 s, after 74 s, without manual action |
+
+The adapter has 604 code lines.
 
 ## 2. How it works
 
@@ -180,18 +181,42 @@ Other settings:
 | Largest streamed object, stream timeouts | NVFlare `comm_config.json` (`streaming_max_blob_size`, `streaming_read_timeout`) | 4 GiB, 300 s |
 | Server job store | `local/resources.json` in the server kit | `/tmp/nvflare/jobs-storage`; the repository's provisioning moves it into its runtime directory |
 
-No NVFlare setting had to be changed for updates up to 512 MiB.
+On the reference testbed, no NVFlare setting had to be changed for updates up to 512 MiB, the largest size tried.
 
 ## 5. Limits and known issues
 
-1. A crash of one training process ends the round for every NVFlare site. NVFlare 2.9.0 fails the whole job when one client's job process exits with an error, and there is no setting for it. The keeper submits a new relay job. An exception in `client.py` has the same effect.
-2. A restarted client rejoins only through a restart of the relay job. The keeper restarts the job only while no round is in flight. If rounds follow each other without a pause and the run allows missing sites (`min_sites`), the site stays out until the hub pauses.
-3. A relay-job restart takes every NVFlare site offline for about 15 to 30 s, not only the site that needed it.
-4. A cancelled task is not aborted at the hospital. The hospital finishes its local training, the late result is dropped, and its next task waits until then. This matters for slow sites.
-5. A round takes at least about 2.5 s, because of NVFlare's 2 s task request interval (section 4).
-6. After an abrupt server stop, NVFlare keeps the jobs that were running as `RUNNING` in its job store. The keeper ignores or deletes such entries; other tools that count active jobs must do the same.
-7. NVFlare notices a dead client only after minutes. The adapter's own check sees it within about 1 s, and the site watcher fails the site after 30 s offline.
-8. The relay uses two internal NVFlare interfaces: `BaseModelController._prepare_task`, and a wrapper around the task's result callback to see error replies. Check both when you upgrade NVFlare.
+### Limits of NVFlare 2.9.0
+
+These hold on any hardware. Times in this table are settings in the code, not measurements.
+
+| Limit | Cause | What to do |
+|---|---|---|
+| 1. A crash of one training process ends the round for every NVFlare site | NVFlare fails the whole job when one client's job process exits with an error; there is no setting for it. An exception in `client.py` has the same effect. | Nothing: the keeper submits a new relay job and the hub retries the round. |
+| 2. A restarted client rejoins only through a restart of the relay job | NVFlare does not readmit a client into a running job. The keeper restarts the job only while no round is in flight. | Nothing in most runs. If rounds follow each other without a pause and the run allows missing sites (`min_sites`), the site stays out until the hub pauses. |
+| 3. A relay-job restart takes every NVFlare site offline for a short time | all sites share one relay job | Plan for it, or see the future work linked below (one relay job per hospital). |
+| 4. A cancelled task is not aborted at the hospital | NVFlare ends the task on the server only. The hospital finishes its training, the late result is dropped, and its next task waits until then. | Set deadlines with slow sites in mind. |
+| 5. A round cannot be shorter than the task request interval plus the transfer | the server tells each client to wait `task_request_interval` (default 2 s) before it asks for its next task | Lower the interval in the job settings if latency matters (section 4). |
+| 6. Jobs stay `RUNNING` in the job store after an abrupt server stop | NVFlare does not mark them as ended | Nothing for the hub: the keeper ignores or deletes such entries. Other tools that count active jobs must do the same. |
+| 7. NVFlare lists a dead client as connected for minutes | the server's client list is updated late | Nothing: the adapter asks each client directly, and the site watcher fails a site after 30 s offline (a setting, section 4). |
+| 8. The relay uses two internal NVFlare interfaces | `BaseModelController._prepare_task`, and a wrapper around the task's result callback to see error replies | Check both when you upgrade NVFlare. |
+
+No size limit of NVFlare was reached. Its setting for the largest streamed object is 4 GiB (section 4).
+
+### Measured on the reference testbed
+
+Measured on the reference testbed (four virtual machines with 4 vCPU and 31 GiB RAM each, in one data centre; see [the reference testbed](../deployment.md#the-reference-testbed)). On other hardware or networks the values differ; the causes stay the same.
+
+| What | Value on the testbed | What it depends on |
+|---|---|---|
+| Largest update tested | 512 MiB per hospital and direction, 15.5 s per round; nothing larger was tried | time: network speed and CPU; memory below |
+| Memory at 512 MiB | one hospital training process 2.1 GiB; relay job process on the server 3.7 GiB | update size (several copies are held during a transfer) |
+| Shortest round with a small model | about 2.5 s | the 2 s task request interval (limit 5), plus transfer and training |
+| Sites offline during a relay-job restart (limit 3) | about 15 to 30 s | start time of the NVFlare job process; the keeper's timing settings |
+| Restarted hospital back in training (limit 2) | after about 50 s | the keeper's timing settings; time to start a job |
+| Dead hospital seen by the adapter's own check (limit 7) | within about 1 s | network round trip to the server |
+| Hospital crash during a round | site failed after 33 s, round done 74 s after the crash | the 30 s offline setting; job restart time; training time |
+
+To measure your own values, run the payload-size configurations in [`configs/stage2/e4a/`](../../configs/stage2/e4a/) (see [reproducing results](../reproducing-results.md)) and record memory with [`deploy/nvflare-vm/experiments/sysmon.sh`](../../deploy/nvflare-vm/experiments/sysmon.sh).
 
 Not supported with any framework: secure aggregation, differential privacy and GPUs; see the [support matrix](../support-matrix.md). What would lift the limits above, and the reports for the NVFlare project, are in [limitations and future work](../limitations-and-future-work.md).
 
@@ -206,7 +231,7 @@ Not supported with any framework: secure aggregation, differential privacy and G
 | The exported job has no `custom/client.py` | the export ran in another directory than the script | export in the script's directory ([`job.py`](../../adapters/nvflare/job.py) does, and checks) |
 | `ComponentNotAuthorized` when submitting a job | a server workflow without custom code is held to the kit's class allow-list | ship the workflow as custom code |
 | A stopped hospital is still listed as connected by NVFlare | the server keeps dead clients for minutes | none needed: the adapter's own check reports it offline |
-| A restarted hospital does not train at once | NVFlare does not readmit a client into a running job | none needed: the keeper restarts the relay job between rounds, after about 50 s |
+| A restarted hospital does not train at once | NVFlare does not readmit a client into a running job | none needed: the keeper restarts the relay job between rounds (about 50 s on the reference testbed) |
 | `client_code_version` shows an old `flhub_core` after a new relay job | an installed `flhub_core` wins over the job's copy | remove it from the hospital's Python environment and restart the client |
 | Sites are offline for minutes after a server restart | the job store kept the old relay job as `RUNNING` | none needed: the keeper removes or ignores it and submits a new job |
 | `POST /relay/result` returns 404 in the adapter log | the hub had already dropped the task (cancel or deadline) | expected; the late result is ignored |
