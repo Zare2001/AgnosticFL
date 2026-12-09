@@ -13,7 +13,8 @@ check() {  # check <label> <ok 0|1> <detail>
 utc() { date -u +%FT%TZ; }
 echo "central end state $(utc) at $(git rev-parse --short HEAD)"
 
-iface="$(ip -o route get 145.38.189.142 | sed -n 's/.* dev \([^ ]*\).*/\1/p')"
+. deploy/topology.env
+iface="$(ip -o route get "$FLHUB_NVFLARE_IP" | sed -n 's/.* dev \([^ ]*\).*/\1/p')"
 q="$(/usr/sbin/tc qdisc show dev "$iface" | head -1)"
 echo "$q" | grep -qE "^qdisc (fq_codel|mq|pfifo_fast|noqueue) 0: root"; check "tc $iface" $? "$q"
 t="$(systemctl list-timers --all 'flhub-netem-revert-*' --no-pager --no-legend 2>/dev/null | grep -c flhub-netem-revert)"

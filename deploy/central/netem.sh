@@ -16,6 +16,7 @@ case "${1:-}" in -h|--help) sed -n '2,/^[^#]/{/^#/!q;s/^# \{0,1\}//;p}' "$0"; ex
 set -euo pipefail
 
 PORTS=(8002 7601 5050 9092)
+. "$(dirname "$0")/../topology.env"   # FLHUB_CENTRAL_IP: never shape traffic to this machine itself
 STATE="${FLHUB_RUNTIME:-$HOME/flhub-runtime}/netem-central.state"
 TC=/usr/sbin/tc
 
@@ -71,7 +72,7 @@ apply() {
   local ifc="" p
   for p in "${peers[@]}"; do
     [[ "$p" =~ ^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$ ]] || die "peer '$p' is not an IPv4 address"
-    case "$p" in 127.*|145.38.205.58) die "refusing to shape traffic to $p (local / own address)" ;; esac
+    case "$p" in 127.*|"$FLHUB_CENTRAL_IP") die "refusing to shape traffic to $p (local / own address)" ;; esac
     local pi; pi="$(iface_for "$p")"; [ -n "$pi" ] || die "no route to $p"
     [ -z "$ifc" ] || [ "$ifc" = "$pi" ] || die "peers use different interfaces ($ifc, $pi)"
     ifc="$pi"

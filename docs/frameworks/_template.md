@@ -1,51 +1,33 @@
 # <Framework> guide
 
-Template for a framework guide. Copy it to `docs/frameworks/<framework>.md`, keep the eight sections in this order, and delete these instructions. Every number cites its evidence file under `docs/results/`; use placeholders such as `<central-host>` instead of real addresses.
+Template for a framework guide. Copy it to `docs/frameworks/<framework>.md`, keep these six sections with these titles, and delete these instructions. Aim for 250 lines or fewer. Use plain words instead of experiment labels, placeholders such as `<central-host>` and `<site>` instead of real addresses and names, and link to [cost and efficiency](../cost-and-efficiency.md) and [results](../results/README.md) instead of repeating their numbers.
 
 ## 1. Summary
 
-- Tested framework version and status (tested in stage 1, stage 2, or both).
-- What the adapter does, in two sentences.
-- How new hospital-side code reaches the sites (the rollout channel).
+- The tested framework version, and what the adapter does in two sentences.
+- How new training code reaches the hospitals.
+- At most six key numbers in one table, each with its source.
 
-## 2. Server side: how the adapter maps flhub onto <Framework>
+## 2. How it works
 
-- Components: the adapter service and, if used, the relay job, run or tasks inside the framework server.
-- How one round is executed (from `dispatch` through the framework's messages to the envelopes).
-- Ports, configuration, start, stop and health check.
-- How sites are discovered and identified (`site_id`).
+- The parts on the server side: the adapter and what it runs inside the framework server. Explain each framework term once.
+- One round, step by step, from `dispatch` to the envelopes.
+- What runs at a hospital: walk through `clients/<framework>/` with the essential lines, marking what is the framework's standard pattern and what the [client contract](../client-contract.md) adds.
+- How a site is identified, how it gets its data, and how a new library version reaches it.
 
-## 3. Client side: what the hospital code must contain
+## 3. Set it up with your own <Framework> server
 
-- Walk through the example in `clients/<framework>/` with short quoted snippets (the essential lines only).
-- Mark what is the framework's standard pattern and what is specific to flhub (see [the client contract](../client-contract.md)).
-- How the client gets its data and data variants.
-- Packaging and rollout of new library versions.
-- The hospital-side change ledger: code lines, configuration and operations steps.
+- Requirements, the steps on the server side, the steps at a hospital, the credentials and who makes them, and how to verify the result.
+- One sentence with a link to `deploy/<framework>-vm/README.md` for the reference testbed.
 
-## 4. Deploying next to an existing <Framework> federation
+## 4. Configuration
 
-- Steps on the operator's side and at the hospitals, and the credentials involved.
+- Ports, environment variables and options, as tables.
 
-## 5. Cost and efficiency for <Framework>
+## 5. Limits and known issues
 
-- Lines of code of the adapter and the client.
-- Rollout steps, time and downtime.
-- Overhead against the framework's own FedAvg.
-- Fixed cost per round and cost per MiB (cost model).
-- Bytes on the wire ÷ payload; memory per component; bandwidth efficiency.
-- Scaling to more sites; fault detection and recovery times.
-- Link the figures in `docs/results/figures/`.
+- Measured limits and known failure modes, each with what to do. Future work belongs in [limitations and future work](../limitations-and-future-work.md).
 
-## 6. Limits, known issues and knobs
+## 6. Troubleshooting
 
-- Measured limits, failure modes found, and which knobs are server-side and which hospital-side.
-
-## 7. Troubleshooting
-
-- Problems met during testing, as short entries, one per problem: `- **symptom** Cause: ... Fix: ...` (bold only on the symptom).
-
-## 8. Future work and upstream reports
-
-- What would lift the limits.
-- Draft texts for upstream issues where a framework bug was found (not filed).
+- A table: symptom, cause, fix.

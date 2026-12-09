@@ -48,6 +48,19 @@ MAX_BODY = 200 * 1024 * 1024  # 200 MB request cap (files are base64)
 STATE_DIR = Path(os.environ.get("FLHUB_STATE_DIR", Path.home() / ".flhub"))
 
 
+def default_url():
+    """The bus on the central machine of deploy/topology.env (FLHUB_CENTRAL_IP, AGENTBUS_PORT)."""
+    env = {}
+    try:
+        for line in (Path(__file__).resolve().parents[2] / "deploy" / "topology.env").read_text().splitlines():
+            key, sep, value = line.partition("=")
+            if sep and key.strip().isidentifier():
+                env[key.strip()] = value.split("#")[0].strip()
+    except OSError:
+        pass
+    return f"http://{env.get('FLHUB_CENTRAL_IP', '127.0.0.1')}:{env.get('AGENTBUS_PORT', '7700')}"
+
+
 def now():
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
@@ -211,7 +224,7 @@ def serve(args):
 
 # --------------------------------------------------------------------- client
 def _cfg():
-    url = os.environ.get("AGENTBUS_URL", "http://145.38.205.58:7700").rstrip("/")
+    url = os.environ.get("AGENTBUS_URL", default_url()).rstrip("/")
     token = os.environ.get("AGENTBUS_TOKEN")
     role = os.environ.get("FLHUB_ROLE")
     if not token:

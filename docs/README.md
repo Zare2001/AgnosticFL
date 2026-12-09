@@ -23,3 +23,17 @@ AgnosticFL runs one federated-learning server (the hub) across hospitals that us
 | [Results](results/README.md) | Headline numbers of both test stages, the stage summaries, figures and evidence. |
 
 A new framework guide starts from [frameworks/_template.md](frameworks/_template.md).
+
+## Terms used in these pages
+
+| Term | Meaning |
+|---|---|
+| hub, central | the operator's machine: hub core, orchestrator, the framework servers and their adapters |
+| site, hospital | one participant; the testbed's example sites are `nvf-h1`, `nvf-h2` (NVFlare), `v6-h3`, `v6-h4` (vantage6), `flw-h5`, `flw-h6` (Flower) |
+| adapter | the server-side piece that connects one framework to the hub |
+| envelope | one site's answer for one round: metrics and a reference to its weights |
+| equivalence check, `INV-1` | a real run compared round by round with the framework-free simulation; the program prints it as `INV-1 … hashes_equal=True` |
+| stage 1, stage 2 | the two test campaigns behind the results: first one FedAvg run across the three frameworks, then the larger study |
+| E1 to E7 | the experiments of stage 2, used in the results pages and file names: E1 data heterogeneity, E2 aggregators, E3 model size, E4a update size, E4b bandwidth, E5 number of sites, E6 robustness, E7 comparison with each framework's own FedAvg |
+| ADR-nnn | a numbered record in [design decisions](design/decisions.md) |
+| reference testbed | the four machines the results were measured on; your own addresses go in [`deploy/topology.env`](../deploy/topology.env) |

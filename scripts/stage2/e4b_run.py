@@ -21,8 +21,10 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from campaign import PY, REPO, RUNS, bus, utc  # noqa: E402
 
-PEERS = ["145.38.189.142", "145.38.186.63", "145.38.187.20"]
 ROLES = ["nvflare", "vantage6", "flower"]
+_TOPOLOGY = dict(line.split("#")[0].strip().split("=", 1) for line in (REPO / "deploy" / "topology.env").read_text().splitlines()
+                 if "=" in line and not line.lstrip().startswith("#"))
+PEERS = [_TOPOLOGY[f"FLHUB_{role.upper()}_IP"] for role in ROLES]  # the hospital machines of deploy/topology.env
 MINUTES = {"wan1g": 30, "wan100": 40, "wan20": 75}
 MSG = re.compile(r"^#(\d+) \S+ \[[\w-]+\] (\S+) -> \S+: (.*)$")
 

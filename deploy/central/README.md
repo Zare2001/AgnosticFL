@@ -1,6 +1,6 @@
 # deploy/central
 
-The central machine of the reference testbed: the hub core, the image registry, and per framework the server and its adapter (`nvflare/`, `vantage6/`, `flower/`). Every script answers `--help`. Background: [guide](../../docs/guide.md#3-deploy-the-testbed), [deployment next to an existing framework server](../../docs/deployment.md).
+The central machine of the reference testbed: the hub core, the image registry, and per framework the server and its adapter (`nvflare/`, `vantage6/`, `flower/`). Every script answers `--help`. Background: [guide](../../docs/guide.md#3-deploy-on-your-own-machines), [deployment next to an existing framework server](../../docs/deployment.md).
 
 ## Prerequisites
 
