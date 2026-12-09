@@ -262,6 +262,17 @@ Numbers that the sections above do not carry, from the same test runs ([stage-2 
 | Adapter code lines per file | `service.py` 239, `relay_controller.py` 208, `flare_admin.py` 84, `job.py` 72 |
 | Change of the adapter from protocol 0.1 to 0.2 | +313 −94 lines in four files |
 
+### vantage6
+
+| Measurement | Value |
+|---|---|
+| Time per task from the node log, mean of 50 rounds with the small CNN | 3.3 s from "Starting task" to the start of training, 1.9 s training, 2.3 s from output to result sent |
+| Round time against vantage6's own FedAvg, median (interquartile range) | small CNN: own 8.81 s (8.74–8.88), hub 8.81 s (8.56–9.56); 45 MiB update: own 95.5 s (94.3–98.5), hub 82.1 s (81.1–86.5) |
+| 12-hospital run against 6 | mean CPU of the hospital machine 26.7 % to 42.0 %; overhead per site 6.7 s to 8.2 s; extra nodes online 16 s after the request |
+| Where a site's time goes at a 128 MiB update | result after 467 s: 0.05 s training, 33–38 s in the adapter, about 430 s inside vantage6 |
+| The same at 64 MiB | result after 115 s: 0.03 s training, 13–17 s in the adapter, about 100 s inside vantage6 |
+| Unit tests of the adapter | 225 code lines, 10 tests with a fake client |
+
 ### Flower
 
 - **Where the hub path spends its time, 45 MiB update, per site:** relay preparation 0.12 s, push 0.63 s, store 0.19 s; from push to reply 6.15 s.

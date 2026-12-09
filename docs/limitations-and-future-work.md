@@ -29,7 +29,7 @@ Each finding is described with its cause in the framework guide's section "Limit
 4. After an abrupt server stop, jobs that were running stay `RUNNING` in the job store.
 5. A job's `custom/` folder is appended to `sys.path`, so an installed package shadows the job's copy.
 
-**vantage6 4.15.2** ([guide](frameworks/vantage6.md#6-limits-known-issues-and-knobs)):
+**vantage6 4.15.2** ([guide](frameworks/vantage6.md#5-limits-and-known-issues)):
 
 1. A node drops a finished result when its websocket is down, and trains again after reconnecting.
 2. A node receives each run's full input five times per site and round (the run listing, the responses to its three PATCH requests for start time, status and result, and an extra `GET run/<id>`), and that input is base64-encoded twice, so the network carries 5–9× the payload.
@@ -67,7 +67,7 @@ Not tested with Flower: certificate renewal without a SuperLink restart, signed 
 In order of priority:
 
 1. **Privacy and security.** Secure aggregation between the adapters, so that the hub sees only the aggregate (a protocol extension with masked updates and an aggregation step), and differential privacy at the clients through `flhub_core`. TLS on every link: HTTPS for vantage6, an authenticated registry and images pinned by digest; the NVFlare admin port on loopback; authentication for the hub's own services; separate operators per framework.
-2. **vantage6 at larger models.** A PostgreSQL server database or `share_algorithm_logs: false` at the nodes (both candidates are untested), support for encrypted collaborations in the adapter, and a test with vantage6 5.x.
+2. **vantage6 at larger models.** A PostgreSQL server database or `share_algorithm_logs: false` at the nodes (both candidates are untested), support for encrypted collaborations in the adapter, and a test with vantage6 5.x. Further: a blob store for inputs and results once uploads fit the server's limit; an HTTPS proxy, a registry with TLS and login, and the image pinned by digest; task-folder clean-up inside the node.
 3. **Framework isolation and latency.** One NVFlare relay job per hospital, so that one hospital's failure no longer touches the others; a lower NVFlare `task_request_interval` for small models; a Flower relay that survives a SuperLink restart and a SuperLink database that releases space; for Flower, ClientApp processes that serve more than one message (a Flower change: in 1.39.0 every message starts a fresh `flwr-clientapp`, in both isolation modes, which is most of Flower's 5.5 s floor).
 4. **Methods.** More seeds on the real system; a wider tuning grid, with server learning rates per model size and participation level; longer runs of larger models; federated evaluation at the sites; robust aggregators; client control variates (SCAFFOLD).
 5. **Infrastructure.** Heterogeneous hardware with the tolerance mode, real wide-area links, the hub on a separate host from the framework servers, and a pilot with real hospitals, data-quality checks and a governance model for the hub operator.

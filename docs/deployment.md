@@ -1,6 +1,6 @@
 # Deployment
 
-How to run the hub next to framework servers you already have, and how the reference testbed of the test stages was deployed. The per-framework steps are in the guides' §4: [NVFlare](frameworks/nvflare.md#3-set-it-up-with-your-own-nvflare-server), [vantage6](frameworks/vantage6.md#4-deploying-next-to-an-existing-vantage6-federation), [Flower](frameworks/flower.md#4-deploying-next-to-an-existing-flower-federation).
+How to run the hub next to framework servers you already have, and how the reference testbed of the test stages was deployed. The per-framework steps are in the guides' §4: [NVFlare](frameworks/nvflare.md#3-set-it-up-with-your-own-nvflare-server), [vantage6](frameworks/vantage6.md#3-set-it-up-with-your-own-vantage6-server), [Flower](frameworks/flower.md#4-deploying-next-to-an-existing-flower-federation).
 
 ## Next to an existing framework server
 
