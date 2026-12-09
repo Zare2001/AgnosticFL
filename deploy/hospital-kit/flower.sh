@@ -87,9 +87,9 @@ fw_stop() {
 
 fw_status() {
   local pid node
-  if ! pid_alive "$RUN/supernode.pid"; then echo "$SITE: DOWN (not running)"; return 1; fi
+  if ! pid_alive "$RUN/supernode.pid"; then echo "$SITE: DOWN (not running; ./start.sh)"; return 1; fi
   pid=$(supernode_pid)
-  [ -n "$pid" ] || { echo "$SITE: DOWN (restarting the SuperNode?)"; return 1; }
+  [ -n "$pid" ] || { echo "$SITE: DOWN (restarting the SuperNode? see $RUN/supernode.log)"; return 1; }
   # a refused node (unregistered key) opens the TCP connection and then exits: judge the last start
   if last_start_log | grep -qa "Exit Code"; then
     echo "$SITE: REFUSED by the SuperLink ($(last_start_log | grep -ao 'code: [0-9]*\] [^.]*' | tail -1)); restarting"; return 1
@@ -103,6 +103,6 @@ fw_status() {
   if ss -tnp state established 2>/dev/null | grep "pid=$pid," | grep -q "$CENTRAL_IP\]*:$FLOWER_FLEET_PORT"; then
     echo "$SITE: up, flower-supernode pid $pid connected to $SUPERLINK, ${node:-no node id yet}"
   else
-    echo "$SITE: NOT CONNECTED (pid $pid, SuperLink $SUPERLINK)"; return 1
+    echo "$SITE: NOT CONNECTED (pid $pid, SuperLink $SUPERLINK; see $RUN/supernode.log)"; return 1
   fi
 }

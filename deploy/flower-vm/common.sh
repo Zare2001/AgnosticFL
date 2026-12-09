@@ -22,9 +22,14 @@ FLOWER_CA="${FLOWER_CA:-$RUNTIME/ca.crt}"
 if [ -z "${FLOWER_TLS:-}" ]; then
   if [ -f "$FLOWER_CA" ]; then FLOWER_TLS=1; else FLOWER_TLS=0; fi
 fi
+# Hints that name a command ("next: ...") are printed only for the default node set: island.sh and
+# extra.sh run the same scripts with another runtime dir, where the plain command would not apply.
+if [ -z "${FLHUB_FLOWER_RUNTIME:-}${FLHUB_FLOWER_NODES:-}" ]; then HINTS=1; else HINTS=0; fi
 KEY_DIR="$RUNTIME/keys"           # <site> (private, never leaves this machine) and <site>.pub
 export PATH="$VENV/bin:$PATH"     # flower-superexec / flwr-clientapp are found via PATH
 
+site_log() { echo "$RUNTIME/logs/supernode-$1.log"; }
+known_sites() { local e; for e in $NODES; do printf '%s ' "${e%%:*}"; done; }
 pid_alive() { [ -f "$1" ] && kill -0 "$(cat "$1")" 2>/dev/null; }
 descendants() { local c; for c in $(pgrep -P "$1"); do echo "$c"; descendants "$c"; done; }
 node_port() { local e; for e in $NODES; do [ "${e%%:*}" = "$1" ] && echo "${e##*:}"; done; return 0; }
