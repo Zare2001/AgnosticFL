@@ -1,5 +1,7 @@
 # Stage 1: one FedAvg hub across NVFlare, vantage6 and Flower
 
+> How to read this page: it is a test report. All times and sizes were measured on the [reference testbed](../deployment.md#the-reference-testbed) and depend on its hardware. Labels such as E4a or INV-1 are explained in [terms used in these pages](../README.md#terms-used-in-these-pages).
+
 Stage 1 built the system and tested its central claim: hospitals keep their own federated-learning framework and its standard client, and one hub trains a single model with plain weighted FedAvg across all of them, with the same result as a framework-free FedAvg. This page condenses the stage-1 report; the full original is [`REPORT.md` at tag `stage1-final`](https://github.com/Zare2001/AgnosticFL/blob/stage1-final/REPORT.md). Dates are 2026-10-13.
 
 ## Setup

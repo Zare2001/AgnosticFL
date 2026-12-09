@@ -1,6 +1,6 @@
 # Adding a framework: skeleton adapter and client stub
 
-A runnable starting point for a fourth framework. It has both adapter patterns and the hospital-side round. A toy framework (`toy_framework.py`) stands in for your framework, so the files run on one machine as they are. Both skeletons pass the [conformance suite](../../docs/adding-a-framework.md#the-conformance-suite), and the unchanged orchestrator runs rounds through them that are equal to the framework-free simulation. The guide to the steps around it is [Adding a framework](../../docs/adding-a-framework.md).
+A runnable starting point for a fourth framework. It has both adapter patterns and the hospital-side round. A toy framework (`toy_framework.py`) stands in for your framework, so the files run on one machine as they are. Both skeletons pass the [conformance suite](../../docs/adding-a-framework.md#step-4-pass-the-conformance-suite), and the unchanged orchestrator runs rounds through them that are equal to the framework-free simulation. The guide to the steps around it is [Adding a framework](../../docs/adding-a-framework.md).
 
 | File | What it is | What you change |
 |---|---|---|
@@ -23,10 +23,16 @@ The wrapper around it is your framework's standard client pattern: it receives t
 
 ## Server: the adapter
 
-Choose the pattern by where the round can run ([Adding a framework](../../docs/adding-a-framework.md#baseadapter-or-relayadapter)):
+Choose the pattern by where the round can run ([Adding a framework](../../docs/adding-a-framework.md#step-1-choose-the-adapter-pattern)):
 
-- **Direct pattern** ([`adapter.py`](adapter.py)), when an outside process can send work to the sites through the framework's API, as for vantage6. `BaseAdapter` implements the protocol methods, parameter checks, busy and error codes, deadlines, cancels, the hub-core blobs and the envelopes. You write `site_status()` (which sites are connected) and `run_round()`, which runs in a worker thread: send the weights and the config to each site, then report each site as soon as it is done with `report_site()`, or `report_site_error()` when it failed. Stop waiting for a site once `task.site_cancelled(site)`, and stop the round once `task.terminal`. `on_cancel()` and `on_cancel_sites()` stop the framework's work.
-- **Relay pattern** ([`relay.py`](relay.py)), when only code inside the framework's server can reach the sites, as for NVFlare and Flower. The adapter service is a `RelayAdapter` subclass without hooks. The relay, inside the framework's server, loops: report the connected sites (`report_sites`), long-poll for a job (`next_job`), fetch the model from the hub core (`get_model`), send it to the sites, watch the adapter's view of the job for cancels (`job_status`), and post each site's reply (`post_site_result` with `result()`, which stores the weights as a hub-core blob, or `post_site_error`).
+| | Direct pattern, [`adapter.py`](adapter.py) | Relay pattern, [`relay.py`](relay.py) |
+|---|---|---|
+| Use when | a process outside the framework's server can send work to the sites through the framework's API, as for vantage6 | only code inside the framework's server can reach the sites, as for NVFlare and Flower |
+| The adapter | a `BaseAdapter` subclass; you write `site_status()` (which sites are connected) and `run_round()` | a `RelayAdapter` subclass without your own methods |
+| Where the round runs | in `run_round()`, in a worker thread of the adapter: send weights and configuration to each site, report each site when it is done (`report_site()`, or `report_site_error()`) | in the relay loop inside the framework's server: report the connected sites (`report_sites`), wait for a job (`next_job`), fetch the model (`get_model`), send it to the sites, post each reply (`post_site_result`, or `post_site_error`) |
+| Cancels | stop waiting for a site once `task.site_cancelled(site)` is true; `on_cancel_sites()` for an explicit stop call | watch the adapter's view of the job (`job_status`) and stop every site that is no longer `running` |
+
+In both patterns the base class implements the protocol methods, parameter checks, error codes, deadlines and the storing of models in the hub core.
 
 Both adapters serve the protocol on one port. The orchestrator finds an adapter only through an entry in the run configuration ([`run.yaml`](run.yaml)): a name, the URL and the sites. The hub core is the blob store for the weights; the adapter gets its URL (`--hub`).
 
@@ -39,7 +45,14 @@ export FLHUB_DATA_DIR=/tmp/agnosticfl/data
 bash examples/new-framework/check.sh
 ```
 
-The script starts a temporary hub core, then each skeleton (the relay pattern as two processes, adapter and relay), on free local ports in a temporary directory, and removes everything at the end, also when it is interrupted (Ctrl-C, `timeout`, `kill`, a closed terminal). It runs `pytest tests/conformance` against each skeleton, with the sites `nvf-h1` and `nvf-h2` (benchmark sites, whose partitions the suite trains directly as the reference), a registered site `toy-h7` that is not connected, and a restart command for the adapter. Between the two, the orchestrator runs [`run.yaml`](run.yaml) (three rounds) through the direct skeleton and `hub.sim --compare` checks the run against the framework-free simulation. With `FLHUB_VARIANT=organamnist-dir0.3` the script first builds that partition (downloading OrganAMNIST once) and also runs the data-variant test.
+What the script does:
+
+1. Starts a temporary hub core and each skeleton (the relay pattern as two processes, adapter and relay) on free local ports in a temporary directory.
+2. Runs `pytest tests/conformance` against each skeleton. The sites are `nvf-h1` and `nvf-h2` (benchmark names, because the suite trains their data directly as the reference), plus a registered site `toy-h7` that is not connected, and a restart command for the adapter.
+3. Between the two, runs [`run.yaml`](run.yaml) (three rounds) through the direct skeleton with the orchestrator, and compares the run with the framework-free simulation (`hub.sim --compare`).
+4. Removes everything at the end, also when it is interrupted (Ctrl-C, `timeout`, `kill`, a closed terminal).
+
+With `FLHUB_VARIANT=organamnist-dir0.3` the script first builds that second dataset (downloading OrganAMNIST once) and also runs the test that needs it.
 
 By hand, with the ports of [`run.yaml`](run.yaml):
 
@@ -52,7 +65,7 @@ python -m hub.orchestrator run --config examples/new-framework/run.yaml --runs-d
 
 ## Tested
 
-A fresh clone of `fix/examples-check-cleanup` at `d4065ad` in a fresh virtual environment, installed as in [getting started](../../docs/getting-started.md) (Python 3.11.17, torch 2.14.1+cpu, numpy 2.4.4, `flhub_core` 0.2.0+fe357a1dbec1), Ubuntu 24.04 on AMD EPYC-Rome, 2026-10-14:
+Run again on 2026-12-09 on `central/ergonomics` (`flhub_core` 0.3.0+e41b07637e67, Python 3.11.17, torch 2.14.1+cpu, numpy 2.4.4, Ubuntu 24.04, 4 vCPU): `bash examples/new-framework/check.sh` gave the result of the first row in 43 s, and `python -m pytest` gave 93 passed, 15 skipped. The other rows were measured on 2026-10-14 with `flhub_core` 0.2.0 on the same machine type and were not repeated. `INV-1` in the output is the name of the comparison with the simulation.
 
 | Command | Result |
 |---|---|

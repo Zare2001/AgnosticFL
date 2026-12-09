@@ -1,21 +1,49 @@
 # Adding a framework
 
-A new framework needs three things: an **adapter** on the operator's side that speaks the hub's protocol, a **hospital client** in the framework's standard pattern that calls `flhub_core.train`, and deployment scripts. The orchestrator, the hub core, the aggregators and the protocol do not change; none of them changed for NVFlare, vantage6 or Flower. The **conformance suite** is the admission test. A runnable skeleton of both adapter patterns, with a client stub and a script that runs the conformance suite and three orchestrator rounds against it, is in [`examples/new-framework/`](../examples/new-framework/).
+How to connect a fourth federated-learning framework to the hub. You write three things; the hub itself does not change.
 
-## `BaseAdapter` or `RelayAdapter`
-
-Both live in [`adapters/common/`](../adapters/common/) and implement the protocol ([protocol](protocol.md)) for you: parameter checks, error codes, the hub-core blobs, envelopes, deadlines, cancels and per-site progress.
-
-| | `BaseAdapter` | `RelayAdapter` |
+| You write | Where it goes | Size in the three existing frameworks |
 |---|---|---|
-| Use when | an external client can start work at the sites and fetch the results through the framework's API | the framework's server-side workflow must run *inside* the framework server |
-| Example | vantage6: the adapter is a vantage6 user that creates one task per site and polls its result | NVFlare: a `ModelController` in a long-running job; Flower: a ServerApp in a long-lived run |
-| You write | `site_status()` and `run_round()` in the adapter | a small adapter class, plus the *relay*: a loop inside the framework server that long-polls the adapter with `RelayClient` |
-| Smallest example | [`adapters/mock/service.py`](../adapters/mock/service.py), 100 code lines | [`adapters/flower/service.py`](../adapters/flower/service.py) with [`server_app.py`](../clients/flower/flhub_flower/server_app.py) |
+| an adapter: a small service next to the framework's server that speaks the hub's [protocol](protocol.md) | `adapters/<framework>/` | 290 to 604 code lines |
+| a hospital client: the framework's normal client code around one call to `flhub_core.train` | `clients/<framework>/` | 38 to 75 code lines |
+| deployment scripts and a guide | `deploy/central/<framework>/`, `deploy/<framework>-vm/`, `docs/frameworks/<framework>.md` | see the last section |
 
-## Methods to implement
+The orchestrator, the hub core, the aggregators, the protocol and `flhub_core` stay as they are. None of them changed for NVFlare, vantage6 or Flower. If your framework seems to need a change there, the adapter is the place to solve it.
 
-**`BaseAdapter`** ([`adapters/common/base.py`](../adapters/common/base.py)):
+## Before you start
+
+1. Set up the environment and run the tests as in [getting started](getting-started.md).
+2. Read the [client contract](client-contract.md) (what a hospital client must do) and skim the [protocol](protocol.md) (what an adapter must answer).
+3. Run the skeleton. It contains both adapter patterns on a toy framework and passes every check of this page on one machine in under a minute:
+
+```bash
+export FLHUB_DATA_DIR=/tmp/agnosticfl/data
+bash examples/new-framework/check.sh
+```
+
+Expected: `12 passed, 1 skipped` twice, `"status": "finished"`, and a line ending in `hashes_equal=True ... -> PASS`. The files and what to replace in them are described in [`examples/new-framework/`](../examples/new-framework/README.md).
+
+## Step 1. Choose the adapter pattern
+
+Both patterns are base classes in [`adapters/common/`](../adapters/common/). They implement the protocol for you: parameter checks, error codes, storing models in the hub core, deadlines, cancels and progress per site.
+
+| | `BaseAdapter` (direct) | `RelayAdapter` (relay) |
+|---|---|---|
+| Use when | a program outside the framework's server can start work at the sites and fetch the results through the framework's API | only code that runs inside the framework's server can reach the sites |
+| Existing example | vantage6: the adapter is a vantage6 user that creates one task per site and polls its result | NVFlare: a `ModelController` in a long-running job; Flower: a ServerApp in a long-lived run |
+| You write | two methods, `site_status()` and `run_round()` | a nearly empty adapter class, plus the relay: a loop inside the framework's server that asks the adapter for work |
+| Start from | [`examples/new-framework/adapter.py`](../examples/new-framework/adapter.py) | [`examples/new-framework/relay.py`](../examples/new-framework/relay.py) |
+| Smallest real one | [`adapters/mock/service.py`](../adapters/mock/service.py), 100 code lines | [`adapters/flower/service.py`](../adapters/flower/service.py) with [`server_app.py`](../clients/flower/flhub_flower/server_app.py) |
+
+Choose the direct pattern when you can; it has one process less to keep alive.
+
+## Step 2. Write the adapter
+
+Copy the skeleton file to `adapters/<framework>/service.py` and replace the lines marked `REPLACE` with calls to your framework. Read addresses and credentials from options or environment variables, never from the code.
+
+### Direct pattern
+
+The base class is in [`adapters/common/base.py`](../adapters/common/base.py).
 
 ```python
 class MyAdapter(BaseAdapter):
@@ -35,9 +63,13 @@ class MyAdapter(BaseAdapter):
         return []
 ```
 
-`run_round` should poll `task.cancelled`, `task.site_cancelled(site)` and `task.deadline_exceeded()` while it waits, and stop the framework's work for a cancelled site; `on_cancel_sites(task, sites)` is called right after a per-site cancel. Start the service with `MyAdapter(sites, HubClient(hub_url)).serve(host, port)`.
+- `run_round` waits for the sites. While it waits it must check `task.cancelled`, `task.site_cancelled(site)` and `task.deadline_exceeded()`, and stop the framework's work for a cancelled site.
+- `on_cancel_sites(task, sites)` is called right after a cancel for single sites; use it when the framework needs an explicit stop call.
+- Start the service with `MyAdapter(sites, HubClient(hub_url)).serve(host, port)`.
 
-**`RelayAdapter`** ([`adapters/common/relay.py`](../adapters/common/relay.py)): the adapter class needs little more than its name (optionally its own `site_status()`). In practice the adapter also keeps the relay itself alive: the NVFlare adapter submits, adopts and restarts the relay job through the FLARE API and probes which sites run it (most of its 239-line `service.py`); the Flower adapter launches and relaunches the relay run with `flwr run`. The relay runs inside the framework server:
+### Relay pattern
+
+The base class is in [`adapters/common/relay.py`](../adapters/common/relay.py). The adapter class needs little more than its name. The relay runs inside the framework's server:
 
 ```python
 relay = RelayClient("http://127.0.0.1:<adapter port>")
@@ -54,28 +86,41 @@ while True:
     # while waiting: relay.job_status(job["job_id"])["sites"]; stop and cancel every site not "running"
 ```
 
-`job["config"]` is the dispatch `train_config` plus the round; pass it unchanged to the hospitals.
+- `job["config"]` is the training configuration of the round. Pass it to the hospitals unchanged.
+- The adapter must also keep the relay alive, because the relay is a job of the framework and can end. The NVFlare adapter submits and restarts its relay job through NVFlare's API; the Flower adapter starts its relay run again with `flwr run`. Plan this part early: it is most of the code of both adapters.
 
-## `flhub/0.2` features
+### What the adapter must do for each protocol feature
 
-| Feature | What the adapter must do | Built on |
+| Feature | What the adapter must do | You use |
 |---|---|---|
-| per-site progress and partial collect | report each site when it is done (`report_site`, `post_site_result`) | `BaseAdapter`, relay routes |
-| per-site failure | report a failed site with the framework's error text; the other sites go on | `report_site_error`, `post_site_error` |
-| per-site cancel | stop the framework's work for a cancelled site promptly, or its next round waits behind it | `task.site_cancelled`, `on_cancel_sites`, `job_status` |
-| per-run readiness | list registered but offline sites as `offline`; they must not block a dispatch to the others | `site_status()` |
-| data variants | if the framework, not the client, selects the data, map the dispatch hint `data_variant` (vantage6: a database label) | `task` / job field `data_variant` |
-| large payloads | nothing: blobs are streamed; the adapter base accepts bodies up to 2048 MiB | hub core, `RpcServer` |
+| progress per site, and collecting a round before every site is done | report each site as soon as it is done | `report_site`, `post_site_result` |
+| failure of one site | report the failed site with the framework's own error text; the other sites go on | `report_site_error`, `post_site_error` |
+| cancel of one site | stop the framework's work for that site promptly, or its next round waits behind the old one | `task.site_cancelled`, `on_cancel_sites`, `job_status` |
+| sites that are offline | list them as `offline`; they must not block a round for the others | `site_status()` |
+| a choice of dataset per run | only if the framework, not the client, selects the data: map the field `data_variant` to it (vantage6 maps it to a database label) | `task.data_variant`, `job["data_variant"]` |
+| large models | nothing; models are streamed through the hub core, and the base class accepts request bodies up to 2048 MiB | |
 
-An adapter that reports only at the end (the `flhub/0.1` style) still works, but `min_sites` and deadlines then cannot use its partial results.
+An adapter that reports all sites together at the end still works. A run then cannot continue with part of the sites (`min_sites`) or use a deadline per round.
 
-## The hospital side
+## Step 3. Write the hospital client
 
-Write the client in the framework's standard pattern around one call to `flhub_core.train`, and ship it through the framework's own code channel (job, image, app bundle): see the [client contract](client-contract.md), the three example clients in [`clients/`](../clients/) and their annotated copies in [`examples/`](../examples/README.md). The only hub-specific items at a hospital should be the connection to the framework server, its credentials and the data location.
+Write the client in the framework's standard pattern around one call, and return four things:
 
-## The conformance suite
+```python
+from flhub_core.train import train
 
-[`tests/conformance/`](../tests/conformance/) runs 13 tests against a running adapter:
+new_weights, num_examples, metrics = train(weights, data, config)   # data: the site's own data
+# send back: new_weights, num_examples, metrics and flhub_core.code_version()
+```
+
+- [`examples/new-framework/client.py`](../examples/new-framework/client.py) holds this part as `train_round()`, with `load_data()` to open the site's data file; call both from your framework's client code.
+- Ship `flhub_core` to the hospitals through the framework's own channel for code (a job, an image, an app bundle), so that a new version needs no step at a hospital.
+- At a hospital only three things should be specific to the hub: the connection to the framework's server, its credentials, and the location of the data.
+- The rules are in the [client contract](client-contract.md). The three existing clients are in [`clients/`](../clients/), with annotated copies in [`examples/`](../examples/README.md).
+
+## Step 4. Pass the conformance suite
+
+The conformance suite is the admission test for an adapter. [`tests/conformance/`](../tests/conformance/) runs 13 tests against a running adapter with real sites behind it:
 
 | Test | Checks |
 |---|---|
@@ -89,36 +134,62 @@ Write the client in the framework's standard pattern around one call to `flhub_c
 | offline site does not block | a registered but offline site does not block the others |
 | adapter restart between rounds | the adapter comes back and serves the next round (`--restart-cmd`) |
 | payload-64 echo | 64 MiB per site each way, returned exactly |
-| data-variant round | one round on a stage-2 data variant (`--variant`) |
+| data-variant round | one round on a second dataset and partition (`--variant`) |
+
 
 ```bash
-python -m pytest tests/conformance --adapter http://127.0.0.1:<port> --hub http://127.0.0.1:8800 \
-    --sites <site ids> --restart-cmd "<command that restarts the adapter>" \
-    --variant organamnist-dir0.3 --report conformance-<fw>.json -v -s
+python -m pytest tests/conformance --adapter http://127.0.0.1:<adapter port> --hub http://127.0.0.1:8800 \
+    --sites <site> <site> --restart-cmd "<command that restarts the adapter>" \
+    --variant organamnist-dir0.3 --report conformance-<framework>.json -v -s
 ```
 
-The suite compares every update with local training on the benchmark partitions, so the sites under test must be the benchmark sites (`nvf-h1`, `v6-h3`, `flw-h5`, …) with the data written by `python -m flhub_core.data materialize`: run it on test clients provisioned with those names, not on real hospitals. `python -m pytest tests/conformance --adapter mock` is the self-test of the suite itself.
+Two things to know before you run it:
 
-## Deployment scripts and configuration
+- The suite trains the same data locally and compares. The sites under test must therefore carry benchmark names (`nvf-h1`, `v6-h3`, `flw-h5` and so on; the list is `SITES` in [`deploy/topology.env`](../deploy/topology.env)) and the data written by `python -m flhub_core.data materialize`. Give two test clients of your framework such names. Do not run the suite on real hospitals.
+- `python -m pytest tests/conformance --adapter mock` tests the suite itself, without any framework.
 
-- **Operator side:** `deploy/central/<fw>/{install,start,stop,status}.sh`, where `status.sh` exits 0 only if the framework server and the adapter are up and every base site is online (the convention of the three existing frameworks, [`deploy/`](../deploy/README.md)).
-- **Hospital side:** `deploy/<fw>-vm/{install,start,stop,status}.sh` for the test hospitals.
-- **Run configuration:** add the adapter and its sites to [`configs/stage2/topology.yaml`](../configs/stage2/topology.yaml) (or to the `adapters:` list of a stage-1-style configuration) with a free local port.
+## Step 5. Add deployment scripts and a run configuration
+
+Follow the layout of the existing frameworks ([`deploy/`](../deploy/README.md)), so that the top-level scripts and the status check include the new one.
+
+| What | Files | Rule |
+|---|---|---|
+| Server side | `deploy/central/<framework>/{install,start,stop,status}.sh` | `status.sh` exits 0 only if the framework's server and the adapter are up and every site is online |
+| Test hospitals | `deploy/<framework>-vm/{install,start,stop,status}.sh` and a `README.md` with the five headings of the other folders | |
+| Addresses and ports | [`deploy/topology.env`](../deploy/topology.env): the machine's address, a free adapter port (the existing ones are 8811 to 8813), the framework's own ports | no address or port in a script |
+| Versions | [`deploy/versions.env`](../deploy/versions.env): the pinned version of the framework | |
+| Run configuration | an entry under `adapters:` with a name, the adapter's URL and its sites, as in [`examples/new-framework/run.yaml`](../examples/new-framework/run.yaml); for the experiment configurations, [`configs/stage2/topology.yaml`](../configs/stage2/topology.yaml) | this entry is the only place where the hub learns about the adapter |
+
+## Step 6. Run rounds and compare with the simulation
+
+```bash
+python -m flhub_core.selfcheck                      # at a test hospital: must print the same digest as on the hub
+python -m hub.orchestrator run --config <your config> --rounds 3 --name <framework>-3r
+python -m hub.sim --config <your config> --rounds 3 --compare ~/flhub-runtime/runs/<framework>-3r-latest
+```
+
+The last command trains the same rounds without any framework and compares the final models. It must print `hashes_equal=True ... -> PASS` (the output calls this check `INV-1`). If the hashes differ, the hospital trained something else than the hub expects: check the `flhub_core` version at the hospital, the data files, and that the client passes the configuration unchanged.
+
+## Step 7. Write the guide
+
+Copy [`frameworks/_template.md`](frameworks/_template.md) to `docs/frameworks/<framework>.md` and fill its six sections. Add the framework to the tables in the [support matrix](support-matrix.md), to [`deploy/README.md`](../deploy/README.md) and to the [documentation index](README.md).
 
 ## Checklist
 
-- [ ] Adapter: `BaseAdapter` or `RelayAdapter` subclass (start from [`examples/new-framework/`](../examples/new-framework/)); `site_status()`; per-site reporting, errors and cancels; the framework's own error text in failures.
-- [ ] Relay (if any): long-polls the adapter, sends the configuration unchanged, posts each site's result as it arrives, honours cancels, survives an adapter restart.
-- [ ] Hospital client: the framework's standard pattern, one call to `flhub_core.train`, returns weights, `num_examples`, metrics and `flhub_core.code_version()` ([client contract](client-contract.md)).
-- [ ] Rollout: new `flhub_core` versions reach the hospitals through the framework's code channel, with no hospital step.
+- [ ] Adapter: a `BaseAdapter` or `RelayAdapter` subclass with `site_status()`, a report per site, errors with the framework's own text, and cancels.
+- [ ] Relay, if any: asks the adapter for work, sends the configuration unchanged, posts each site's result as it arrives, obeys cancels, survives a restart of the adapter.
+- [ ] Hospital client: the framework's standard pattern, one call to `flhub_core.train`, returns weights, `num_examples`, metrics and `flhub_core.code_version()`.
+- [ ] New `flhub_core` versions reach the hospitals through the framework's channel for code, with no step at a hospital.
 - [ ] `python -m flhub_core.selfcheck` at a test hospital prints the hub's digest.
 - [ ] Conformance suite: 13 of 13 against a test deployment.
-- [ ] A few rounds with the orchestrator, then `python -m hub.sim --config <config> --compare <run dir>`: `hashes_equal=True`.
-- [ ] Deployment scripts with a `status.sh`; a topology entry; a guide in `docs/frameworks/<fw>.md` from [the template](frameworks/_template.md).
+- [ ] Three rounds with the orchestrator, then `hub.sim --compare`: `hashes_equal=True`.
+- [ ] Unit tests of the adapter with a fake of the framework's API, as in `tests/unit/test_vantage6_adapter.py` (the existing ones are 175 to 275 lines).
+- [ ] Deployment scripts with a `status.sh`, entries in `deploy/topology.env` and `deploy/versions.env`, a run configuration.
+- [ ] A guide from the template, and the framework added to the support matrix.
 
-## Implementation effort of the existing adapters
+## Size of the existing adapters
 
-Code lines are non-blank, non-comment lines ([`scripts/docs/loc.py`](../scripts/docs/loc.py), [loc.md](results/evidence/loc.md)); all three build on the shared adapter base (1,182 lines).
+For planning. Code lines are lines that are neither blank nor comments ([`scripts/docs/loc.py`](../scripts/docs/loc.py), [loc.md](results/evidence/loc.md)). All three adapters build on the shared base in `adapters/common/` (1,182 lines).
 
 | | NVFlare | vantage6 | Flower |
 |---|---|---|---|
@@ -129,4 +200,5 @@ Code lines are non-blank, non-comment lines ([`scripts/docs/loc.py`](../scripts/
 | Testbed deployment, incl. experiment tools | 1,137 | 1,162 (+ 107 configuration) | 940 (+ 27 configuration) |
 | Framework concepts used | 6: server workflow (`ModelController`), `FLModel`, Client API, Job API, FLARE API, provisioning | 10: user, organisation, collaboration, node, task, run, result, database label, algorithm image, node policy (14 distinct client calls) | ServerApp and `Grid` messaging, records (`ArrayRecord`, `ConfigRecord`, `MetricRecord`), ClientApp, `flwr run`, SuperLink and SuperNode options |
 
-Sources: the framework guides ([NVFlare](frameworks/nvflare.md), [vantage6](frameworks/vantage6.md), [Flower](frameworks/flower.md)). Moving the NVFlare adapter from `flhub/0.1` to `flhub/0.2` changed it by +313/−94 lines and its hospital client by 0 lines. More on what each framework costs to run: [cost and efficiency](cost-and-efficiency.md).
+
+Moving the NVFlare adapter from protocol `flhub/0.1` to `flhub/0.2` changed it by +313/−94 lines and its hospital client by 0 lines. What each framework costs to run is in [cost and efficiency](cost-and-efficiency.md).

@@ -18,7 +18,7 @@ The hospitals keep their framework, client and credentials. Everything below hap
    | Flower 1.39 | access to the SuperLink's HTTP API (`flwr run`) through a connection in `$FLWR_HOME/config.toml`; the hub package with numpy and safetensors in the environment from which the SuperLink starts its ServerApps (the relay imports `adapters.common`; `flhub_core` comes with the FAB) | `site-id` (and optionally `data-path`) in the SuperNode's node config; restart it once; the data file |
 
 5. **Configuration.** List each adapter's URL and sites in a topology ([`configs/stage2/topology.yaml`](../configs/stage2/topology.yaml)) and write run configurations that name the sites ([`configs/`](../configs/README.md)).
-6. **Check.** Every adapter's `discover` lists its sites as `online`. Run the conformance suite against test clients provisioned with the benchmark site ids ([adding a framework](adding-a-framework.md#the-conformance-suite)), then a few rounds with the real hospitals: every site's `client_code_version` is in the round records (`rounds/rNNNN.json`), and `strict_code_version: true` rejects updates from other code.
+6. **Check.** Every adapter's `discover` lists its sites as `online`. Run the conformance suite against test clients provisioned with the benchmark site ids ([adding a framework](adding-a-framework.md#step-4-pass-the-conformance-suite)), then a few rounds with the real hospitals: every site's `client_code_version` is in the round records (`rounds/rNNNN.json`), and `strict_code_version: true` rejects updates from other code.
 
 ## Ports
 

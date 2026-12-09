@@ -17,9 +17,11 @@ Easier to read and to use; no change in what the hub, the adapters, `flhub_core`
 
 - The experiment tooling of the hospital folders (fault injection, throttling, link shaping, monitoring, end-state checks, extra sites, single-machine setups) moved to `deploy/<framework>-vm/experiments/`; the top of each folder holds only install, the credential step, start, status and stop.
 - README.md is shorter: what it is, the architecture, the quick start and where to read on. The result and cost tables are in `docs/`.
-- The three framework guides are rewritten to the same six sections (summary, how it works, set it up with your own server, configuration, limits and known issues, troubleshooting) in 214 to 250 lines each, in plain words without experiment labels. Measurements and upstream findings that only the guides carried are now in `docs/cost-and-efficiency.md` (section 11) and `docs/limitations-and-future-work.md`.
+- The three framework guides are rewritten to the same six sections (summary, how it works, set it up with your own server, configuration, limits and known issues, troubleshooting) in 239 to 249 lines each, in plain words without experiment labels. Measurements and upstream findings that only the guides carried are now in `docs/cost-and-efficiency.md` (section 11) and `docs/limitations-and-future-work.md`.
 - No page or script holds the testbed's addresses any more: `deploy/topology.env` is the one place for addresses, ports and hospitals, and `docs/guide.md` section 3 describes a deployment on your own machines with placeholders.
 - `docs/README.md` explains the terms used in the pages.
+- Limits that the software sets on any hardware are kept apart from values measured on the reference testbed, in each framework guide (section 5) and in `docs/support-matrix.md`.
+- `docs/adding-a-framework.md` is a sequence of seven steps with a checklist, from the runnable skeleton in `examples/new-framework/` to the guide.
 
 ### Removed
 

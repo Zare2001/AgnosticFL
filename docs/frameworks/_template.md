@@ -6,7 +6,7 @@ Template for a framework guide. Copy it to `docs/frameworks/<framework>.md`, kee
 
 - The tested framework version, and what the adapter does in two sentences.
 - How new training code reaches the hospitals.
-- At most six key numbers in one table, each with its source.
+- At most six key numbers in one table, each with its source. Label measured values "On the reference testbed".
 
 ## 2. How it works
 
@@ -26,7 +26,9 @@ Template for a framework guide. Copy it to `docs/frameworks/<framework>.md`, kee
 
 ## 5. Limits and known issues
 
-- Measured limits and known failure modes, each with what to do. Future work belongs in [limitations and future work](../limitations-and-future-work.md).
+- A table "Limits of <Framework> <version>" with the columns Limit, Cause, What to do: only what the software does on any hardware.
+- A table "Measured on the reference testbed" with the columns What, Value on the testbed, What it depends on: times, memory and largest sizes. Above it, the sentence that names the testbed's hardware, as in the existing guides.
+- One line on how readers measure their own values. Future work belongs in [limitations and future work](../limitations-and-future-work.md).
 
 ## 6. Troubleshooting
 

@@ -1,5 +1,7 @@
 # Stage 2: full system and performance test
 
+> How to read this page: it is a test report. All times and sizes were measured on the [reference testbed](../deployment.md#the-reference-testbed) and depend on its hardware. Labels such as E4a or INV-1 are explained in [terms used in these pages](../README.md#terms-used-in-these-pages).
+
 Stage 2 tested the stage-1 system under realistic and demanding conditions: non-IID and uneven data, six server aggregators, models up to 11 M parameters, model updates up to 512 MiB, more sites, dropouts, stragglers, partial participation, hub crashes and framework-server restarts, and each framework's own FedAvg as a baseline. It also measured where the time goes. This page condenses the stage-2 report; the full original is [`REPORT_STAGE2.md` at tag `stage2-final`](https://github.com/Zare2001/AgnosticFL/blob/stage2-final/REPORT_STAGE2.md). The campaign ran from 2026-10-13 13:47 UTC to 2026-10-14 about 09:00 UTC; 122 final runs were logged to the W&B project `AgnosticFL-stage2` (69 real, 44 simulated extra seeds, 3 references, 6 native baselines; list in [runs.md](evidence/stage2/runs.md)).
 
 ## Summary
