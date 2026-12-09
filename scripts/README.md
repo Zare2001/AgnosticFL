@@ -4,6 +4,7 @@ Tools around the hub. None of them is needed to run a federation; they check, me
 
 | Path | What |
 |---|---|
+| `setup.sh` | creates `.venv` with the pinned versions of `deploy/versions.env` and installs `flhub_core` and the hub (`--dev` adds pandas); the first step of [getting started](../docs/getting-started.md) |
 | `equivalence_check.py` | compares two run directories round by round (max weight difference, final accuracy); used for the stage-1 runs. For runs written by the stage-2 orchestrator use `python -m hub.sim --compare <run dir>` instead: the script's file pattern also picks up the aggregator-state files of those runs and stops |
 | `sysmon.py` | samples CPU, memory, per-process RSS and network every second from `/proc`, and summarizes a run window (its "MB" are MiB) |
 | `run_final.sh` | runs the six stage-1 final runs online to W&B, then the equivalence check |
