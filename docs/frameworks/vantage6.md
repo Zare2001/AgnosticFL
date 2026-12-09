@@ -15,18 +15,19 @@ The adapter is a small HTTP service next to your vantage6 server. It logs in as 
 | Hospital code | one algorithm package of 38 code lines, [`clients/vantage6/v6_flhub/__init__.py`](../../clients/vantage6/v6_flhub/__init__.py), around the shared training library `flhub_core` |
 | New training code reaches hospitals as | a new tag of the algorithm image; nodes pull it at their next task, with no hospital step and no restart |
 | Correctness | the adapter passes the conformance suite, and every returned model equals local training bit for bit |
-| Main limit | 128 MiB is the largest model delivered; see [section 5](#5-limits-and-known-issues) |
+| Main limit | with the default SQLite database the time per round grows faster than the model size, and very large models are not delivered; see [section 5](#5-limits-and-known-issues) |
 
-Measured cost on the reference testbed, with two hospitals. All numbers, their sources and the comparison with NVFlare and Flower are in [cost and efficiency](../cost-and-efficiency.md).
+Measured on the reference testbed (four virtual machines with 4 vCPU and 31 GiB RAM each, in one data centre; see [the reference testbed](../deployment.md#the-reference-testbed)). On other hardware or networks the values differ; the causes stay the same. All numbers, their sources and the comparison with NVFlare and Flower are in [cost and efficiency](../cost-and-efficiency.md).
 
-| Measure | vantage6 |
+| Measure | On the reference testbed |
 |---|---|
-| Adapter size | 290 code lines |
 | Round time against vantage6's own FedAvg | equal with a small CNN; 14 % faster with a 45 MiB model |
 | Fixed time per round | about 6.3 s |
 | Time per MiB of model | 1.49 s up to 64 MiB, more above |
 | Bytes on the network ÷ model size | 5 to 9 |
-| Largest model delivered | 128 MiB, 468 s per round |
+| Largest model tested that was delivered | 128 MiB, 468 s per round; 256 MiB failed |
+
+The adapter itself is 290 code lines.
 
 ## 2. How it works
 
@@ -181,24 +182,37 @@ Credentials:
 
 ## 5. Limits and known issues
 
-Measured with vantage6 4.15.2 and its default SQLite server database. Numbers and sources: [cost and efficiency](../cost-and-efficiency.md) and [results](../results/README.md).
+Limits of vantage6 4.15.2 with its default SQLite server database. They hold on any hardware.
 
-| Limit | Value | Cause |
+| Limit | Cause | What to do |
 |---|---|---|
-| Largest model delivered | 128 MiB, 468 s per round | the server rewrites the stored task input for every log line |
-| 256 MiB | never delivered; the nodes train the same round again and again | the node loses its result while its connection to the busy server is down |
-| Largest model the server can store | about 536 MiB | SQLite rejects a value over 10⁹ bytes, and a stored input is 1.78 times the model |
-| Time against model size | grows faster than the size: 128 MiB takes 4.1 times as long as 64 MiB | the same rewrites |
-| Bytes on the network | 5 to 9 times the model | a node downloads each task input five times |
-| Fixed time per round | about 6.3 s | image check, container start, task and result round trips |
+| The server cannot store a model over about 536 MiB | SQLite rejects a value over 10⁹ bytes, and a stored task input is 1.78 times the model | use a smaller model; PostgreSQL as server database may lift it (not tested) |
+| The time per round grows faster than the model size | the server saves the whole task row, input included, for every log line of the algorithm | smaller models, or the untested settings of section 4 |
+| A very large model is never delivered | the node loses its result when its connection to the busy server is down at the moment training ends | stay below the size at which your server falls behind |
+| Per site and round the network carries about 8.9 times the model down and 1.8 times up | a node downloads each task input five times, and input and result are 1.78 times the model | plan the bandwidth for it |
+| Every round has a fixed cost | image check, container start, task and result round trips | none; it matters only for very short rounds |
+| The hospital disk grows by about 2.7 times the model per site and round | nodes never delete their task folders | a periodic clean-up, such as [`taskdir_gc.sh`](../../deploy/vantage6-vm/taskdir_gc.sh) |
+
+Measured on the reference testbed (four virtual machines with 4 vCPU and 31 GiB RAM each, in one data centre; see [the reference testbed](../deployment.md#the-reference-testbed)). On other hardware or networks the values differ; the causes stay the same.
+
+| What | Value on the testbed | What it depends on |
+|---|---|---|
+| Largest model tested that was delivered | 128 MiB, 468 s per round | speed of the server's CPU and disk |
+| Model size that failed | 256 MiB: the nodes trained the same round again and again | the same; the cause is the lost result above, so a faster server moves the size, not the failure |
+| Time against model size | 128 MiB took 4.1 times as long as 64 MiB | server CPU and disk, number of log lines |
+| Bytes on the network ÷ model size | 5 to 5.5 up to 64 MiB; 9 at 128 MiB, where requests were repeated | how often the busy server drops a connection |
+| Fixed time per round | about 6.3 s | hospital CPU and disk, image size |
+| Server blocked by log lines at 64 MiB | about 60 s per round | server CPU and disk |
+| Listing 100 stored tasks of a 1.7-million-parameter model | 12 min | server CPU, disk and memory |
+
+To measure your own values, run the payload-size configurations in [`configs/stage2/e4a/`](../../configs/stage2/e4a/) and record memory with [`deploy/vantage6-vm/experiments/sysmon.sh`](../../deploy/vantage6-vm/experiments/sysmon.sh).
 
 Known issues of vantage6 4.15.2 that the adapter works around or that you must plan for:
 
 - A result is lost when the node's websocket is down at the moment training ends. The server hands the open task back and the node trains again.
-- The server saves the whole task row, input included, for every log line of the algorithm. At 64 MiB this blocks the server for about 60 s per round.
-- Listing tasks loads every stored input and result. With 100 stored tasks of a 1.7-million-parameter model the listing took 12 min. The adapter asks for tasks by id and deletes large tasks after each round.
-- Deleting a task that has subtasks leaves the subtasks' data in the database. After vantage6's own FedAvg runs the database file stayed at 1.6 GiB.
-- Nodes never delete their task folders, about 2.7 times the model per site and round. The hospital needs a periodic clean-up, such as [`taskdir_gc.sh`](../../deploy/vantage6-vm/taskdir_gc.sh).
+- The server saves the whole task row, input included, for every log line of the algorithm. With large models this blocks the server.
+- Listing tasks loads every stored input and result, which can take minutes. The adapter asks for tasks by id and deletes large tasks after each round.
+- Deleting a task that has subtasks leaves the subtasks' data in the database. On the reference testbed the database file stayed at 1.6 GiB after vantage6's own FedAvg runs.
 - The server's large result store cannot be used: uploads fail, and with SQLite the server hangs.
 - Only unencrypted collaborations are supported, so the server stores models in plaintext.
 - On the testbed the vantage6 API and the registry use plain HTTP behind a firewall. Use HTTPS and a registry with a login for real data.
@@ -219,7 +233,7 @@ What would lift these limits, and what should be reported to the vantage6 projec
 | Tasks end as `not allowed` or `non-existing Docker image` | the image does not match `allowed_algorithms`, or the node cannot pull it | correct the expression, or add the registry to Docker's `insecure-registries` |
 | Rounds take minutes with a large model, the server is at 100 % CPU, nodes log "Connection error... Retrying" | the log-line rewrites of section 5 | expected; the rounds complete. Use a smaller model or the untested settings of section 4 |
 | A node logs `IncompleteRead` after a status update | the busy server cut the response; the update arrived | nothing |
-| At 256 MiB the nodes train the same round again and again and log "Speaking thread had an exception" | the lost result of section 5 | stay at or below 128 MiB |
+| With a very large model the nodes train the same round again and again and log "Speaking thread had an exception" | the lost result of section 5 | use a smaller model; on the reference testbed 128 MiB worked and 256 MiB did not |
 | A task stays `active` and the node logs `FileNotFoundError .../output` | a clean-up deleted a fresh task folder | age folders by their newest file and skip running tasks, as `taskdir_gc.sh` does |
 | The hospital disk fills up | nodes never delete task folders | a periodic clean-up, such as `taskdir_gc.sh` |
 | Listing tasks takes minutes and the server needs gigabytes of memory | the listing loads all stored data | delete tasks by id; between runs `deploy/central/vantage6/purge.sh --vacuum` |
