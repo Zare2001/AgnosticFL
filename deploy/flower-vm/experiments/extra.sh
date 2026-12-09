@@ -2,12 +2,12 @@
 # E5 extra hospitals flw-h11 and flw-h12 on the flower VM (experiment E5): the same standard
 # flower-supernode, start/stop/status scripts and supervisor as flw-h5/flw-h6, with their own
 # runtime dir, local runtime ports and watchdog cron line. They run only during E5.
-#   bash deploy/flower-vm/extra.sh start|stop|status
+#   bash deploy/flower-vm/experiments/extra.sh start|stop|status
 # Data: organamnist-iid12-<site>.csv in ~/flhub-data (data-path ~/flhub-data/<site>.csv; no
 # stage-1 file exists for them, so a run must set train_config data_variant).
 case "${1:-}" in -h|--help) sed -n '2,/^[^#]/{/^#/!q;s/^# \{0,1\}//;p}' "$0"; exit 0 ;; esac  # --help prints the header above
 set -euo pipefail
-REPO="$(cd "$(dirname "$0")/../.." && pwd)"
+REPO="$(cd "$(dirname "$0")/../../.." && pwd)"
 export FLHUB_FLOWER_RUNTIME="${FLHUB_FLOWER_E5_RUNTIME:-$HOME/flhub-runtime/flower-e5}"
 export FLHUB_FLOWER_NODES="${FLHUB_FLOWER_E5_NODES:-flw-h11:9096 flw-h12:9097}"
 . "$REPO/deploy/flower-vm/common.sh"

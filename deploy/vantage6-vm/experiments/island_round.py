@@ -1,7 +1,7 @@
 """Development helper (island only): dispatch hub rounds to an adapter and report each task's
-outcome and timing, e.g. to exercise deploy/vantage6-vm/inject.sh and straggler.sh.
+outcome and timing, e.g. to exercise deploy/vantage6-vm/experiments/inject.sh and straggler.sh.
 
-    ~/venvs/island/bin/python deploy/vantage6-vm/island_round.py --rounds 3 4 [--sites v6-h3 v6-h4]
+    ~/venvs/island/bin/python deploy/vantage6-vm/experiments/island_round.py --rounds 3 4 [--sites v6-h3 v6-h4]
         [--model payload-64] [--variant organamnist-dir0.3] [--adapter http://127.0.0.1:8812] [--deadline 600]
 """
 

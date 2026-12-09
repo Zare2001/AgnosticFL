@@ -115,4 +115,4 @@ nvf_install_signed() {
 
 # Data provisioning tool: the repo's flhub_core (not a hospital runtime), with the venv's numpy.
 nvf_data() { PYTHONPATH="$REPO/flhub_core/src" FLHUB_DATA_DIR="$FLHUB_DATA_DIR" "$NVF_VENV/bin/python" -m flhub_core.data "$@"; }
-NVF_EXTRA_SITES="${NVF_EXTRA_SITES-nvf-h7 nvf-h8}"  # extra sites of the 12-site run (deploy/nvflare-vm/extra.sh)
+NVF_EXTRA_SITES="${NVF_EXTRA_SITES-nvf-h7 nvf-h8}"  # extra sites of the 12-site run (deploy/nvflare-vm/experiments/extra.sh)

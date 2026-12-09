@@ -1,4 +1,4 @@
-Source: sysmon summaries on the vantage6 VM, `~/flhub-runtime/sysmon/summaries/sysmon-vantage6-s2-e4a-{vantage6,mixed}-<N>mb.json`, written during the runs by `bash deploy/vantage6-vm/sysmon.sh summary <run> <from> <to>` (`scripts/sysmon.py summarize`, 1 s samples); this table reads their fields `system.mem_used_mb_peak`, `system.mem_used_mb_mean`, `system.cpu_mean`, `system.cpu_peak` and `procs.<component>.rss_mb_peak` (read on 2026-10-14).
+Source: sysmon summaries on the vantage6 VM, `~/flhub-runtime/sysmon/summaries/sysmon-vantage6-s2-e4a-{vantage6,mixed}-<N>mb.json`, written during the runs by `bash deploy/vantage6-vm/experiments/sysmon.sh summary <run> <from> <to>` (`scripts/sysmon.py summarize`, 1 s samples); this table reads their fields `system.mem_used_mb_peak`, `system.mem_used_mb_mean`, `system.cpu_mean`, `system.cpu_peak` and `procs.<component>.rss_mb_peak` (read on 2026-10-14).
 
 # E4a: vantage6 VM memory and CPU per payload size
 

@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # E6b straggler on the flower VM: throttle ONE hospital SuperNode's CPU.
-#   bash deploy/flower-vm/straggler.sh prepare <site>     restart it inside its scope, no limit yet
-#   bash deploy/flower-vm/straggler.sh on <site> <cpu%>   e.g. on flw-h5 10
-#   bash deploy/flower-vm/straggler.sh off <site>         remove the limit (no restart)
-#   bash deploy/flower-vm/straggler.sh release <site>     restart the SuperNode normally (end state)
-#   bash deploy/flower-vm/straggler.sh status
+#   bash deploy/flower-vm/experiments/straggler.sh prepare <site>     restart it inside its scope, no limit yet
+#   bash deploy/flower-vm/experiments/straggler.sh on <site> <cpu%>   e.g. on flw-h5 10
+#   bash deploy/flower-vm/experiments/straggler.sh off <site>         remove the limit (no restart)
+#   bash deploy/flower-vm/experiments/straggler.sh release <site>     restart the SuperNode normally (end state)
+#   bash deploy/flower-vm/experiments/straggler.sh status
 # `prepare` (or the first `on`) restarts the site's supervisor (supernode.sh) inside the user systemd
 # scope flhub-straggler-<site>.scope (new SuperNode id; the relay maps it within ~15 s, so do it before
 # the run). Every process of that SuperNode, including each per-message flwr-clientapp, inherits the
@@ -13,7 +13,7 @@
 # The watchdog lock is held while the supervisor is swapped, so the cron watchdog never interferes.
 case "${1:-}" in -h|--help) sed -n '2,/^[^#]/{/^#/!q;s/^# \{0,1\}//;p}' "$0"; exit 0 ;; esac  # --help prints the header above
 set -euo pipefail
-. "$(dirname "$0")/common.sh"
+. "$(dirname "$0")/../common.sh"
 export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
 DIR="$RUNTIME/e6"
 mkdir -p "$DIR"

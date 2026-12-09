@@ -14,11 +14,11 @@
 #   rotate SITE      make_key.sh SITE --rotate --collab flhub-keytest (central registers it; then
 #                    run: check, install, stop, start)
 #   clean            stop the test nodes; delete their configs, task dirs, logs and test keys
-# Usage: bash deploy/vantage6-vm/keytest.sh keys|install|start|stop|status|check|badnode|rotate SITE|clean
+# Usage: bash deploy/vantage6-vm/experiments/keytest.sh keys|install|start|stop|status|check|badnode|rotate SITE|clean
 # Central side (register, adapter on :8822, conformance, clean-up): deploy/central/vantage6/keytest.sh
 case "${1:-}" in -h|--help) sed -n '2,/^[^#]/{/^#/!q;s/^# \{0,1\}//;p}' "$0"; exit 0 ;; esac  # --help prints the header above
 set -euo pipefail
-REPO="$(cd "$(dirname "$0")/../.." && pwd)"
+REPO="$(cd "$(dirname "$0")/../../.." && pwd)"
 . "$REPO/deploy/topology.env"
 . "$REPO/deploy/versions.env"
 . "$REPO/deploy/vantage6-vm/common.sh"

@@ -3,12 +3,12 @@
 
 For every final run it
   - sends the flower VM's sysmon summary of the run window to central with
-    deploy/flower-vm/sysmon.sh summary <name> <start> <end>,
+    deploy/flower-vm/experiments/sysmon.sh summary <name> <start> <end>,
   - scans what the hospital SuperNode logs appended during the run for anomalies (errors,
     tracebacks, reconnects, supervisor restarts) and reports them to central,
   - records the outcome in ~/flhub-runtime/flower/follow/runs.jsonl.
 
-    python3 deploy/flower-vm/run_follow.py [--since BUS_ID]     # runs until killed (nohup)
+    python3 deploy/flower-vm/experiments/run_follow.py [--since BUS_ID]     # runs until killed (nohup)
 
 Reads the bus with `tools/bus log --since` (does not move the inbox cursor). Stdlib only.
 """
@@ -23,7 +23,7 @@ import time
 from datetime import datetime, timezone
 from pathlib import Path
 
-REPO = Path(__file__).resolve().parents[2]
+REPO = Path(__file__).resolve().parents[3]
 BUS = str(REPO / "tools" / "bus")
 STATE_DIR = Path.home() / "flhub-runtime" / "flower" / "follow"
 LOG_GLOBS = [Path.home() / "flhub-runtime" / "flower" / "logs",
@@ -133,7 +133,7 @@ def main() -> None:
                 continue
             opened = state["open"].pop(name, None)
             start = opened["start"] if opened else utc
-            proc = subprocess.run(["bash", str(REPO / "deploy" / "flower-vm" / "sysmon.sh"), "summary", name, start, utc],
+            proc = subprocess.run(["bash", str(REPO / "deploy" / "flower-vm" / "experiments" / "sysmon.sh"), "summary", name, start, utc],
                                   capture_output=True, text=True, timeout=300)
             hits, counts, reconnects = scan(opened["offsets"]) if opened else ([], {}, {})
             rec = {"run": name, "start": start, "end": utc, "bus_end": m["id"], "sysmon_rc": proc.returncode,

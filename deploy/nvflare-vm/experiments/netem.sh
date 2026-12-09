@@ -1,32 +1,30 @@
 #!/usr/bin/env bash
-# E4b network shaping on the flower VM: egress toward central's Flower Fleet API
-# (145.38.205.58:9092) only, i.e. the SuperNode uploads (and the ACKs of downloads). Central
-# shapes the downloads with deploy/central/netem.sh.
-# Usage: bash deploy/flower-vm/netem.sh apply <profile> [--minutes N] | clear | show
-#   profiles: wan1g 1gbit/5ms, wan100 100mbit/20ms, wan20 20mbit/40ms;
-#            test 100mbit/20ms (for a 1-minute check of the set-up)
+# Network shaping on the NVFlare VM (experiment E4b): egress toward central's NVFlare server port
+# only (8002, the hospitals' uploads); central shapes the downloads with deploy/central/netem.sh.
+# Usage: bash deploy/nvflare-vm/experiments/netem.sh apply <profile> [--minutes N] | clear | show
+#   profiles: wan1g 1gbit/5ms, wan100 100mbit/20ms, wan20 20mbit/40ms
 #   --minutes N  planned duration (default 60); the revert timer fires at N + 15 min (max 180)
 # One root prio qdisc: band 1:1 = netem leaf, reached only by the u32 filter (dst central IP and
-# dst port 9092); all other traffic (SSH 22, bus 7700, DNS) goes to band 1:2 untouched.
-# A systemd timer that deletes the root qdisc is scheduled BEFORE the rule is applied; without
-# it the script refuses. Idempotent: apply replaces the rule and the timer, clear removes both.
+# dst port 8002, which also covers the extra clients); all other traffic (SSH, bus 7700, DNS)
+# goes to band 1:2 untouched. A systemd timer that deletes the root qdisc is scheduled BEFORE the
+# rule is applied; without it the script refuses. Idempotent: apply replaces rule and timer.
 case "${1:-}" in -h|--help) sed -n '2,/^[^#]/{/^#/!q;s/^# \{0,1\}//;p}' "$0"; exit 0 ;; esac  # --help prints the header above
 set -euo pipefail
-REPO="$(cd "$(dirname "$0")/../.." && pwd)"
+REPO="$(cd "$(dirname "$0")/../../.." && pwd)"
 . "$REPO/deploy/topology.env"
-PORTS="$FLOWER_FLEET_PORT"
+PORTS="$NVFLARE_FL_PORT"
 PEER="$FLHUB_CENTRAL_IP"
 TC=/usr/sbin/tc
 IFACE="$(ip route get "$PEER" | sed -n 's/.* dev \([^ ]*\).*/\1/p' | head -1)"
 [ -n "$IFACE" ] || { echo "no route to $PEER" >&2; exit 1; }
-log() { echo "[flower-netem] $*"; }
+log() { echo "[nvf-netem] $(date -u +%FT%TZ) $*"; }
 
 profile() {
   case "$1" in
     wan1g) echo "1gbit 5ms" ;;
-    wan100|test) echo "100mbit 20ms" ;;
+    wan100) echo "100mbit 20ms" ;;
     wan20) echo "20mbit 40ms" ;;
-    *) echo "unknown profile $1 (wan1g | wan100 | wan20 | test)" >&2; return 1 ;;
+    *) echo "unknown profile $1 (wan1g | wan100 | wan20)" >&2; return 1 ;;
   esac
 }
 
@@ -45,7 +43,7 @@ clear_rule() {
 show() {
   echo "interface $IFACE (route to $PEER)"
   $TC qdisc show dev "$IFACE"
-  $TC filter show dev "$IFACE" 2>/dev/null | grep -E 'match|flowid' || true
+  $TC -s filter show dev "$IFACE" 2>/dev/null | grep -E 'match|flowid|Sent' || true
   echo "revert timers: $(timers | tr '\n' ' ')"
 }
 

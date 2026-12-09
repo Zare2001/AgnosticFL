@@ -2,10 +2,10 @@
 # End-state check of the vantage6 VM after the stage-2 experiments: no shaping, injection or
 # throttling left, only the base nodes running. Prints each check and exits 0 only if all hold.
 # No changes are made.
-#   bash deploy/vantage6-vm/endstate.sh
+#   bash deploy/vantage6-vm/experiments/endstate.sh
 case "${1:-}" in -h|--help) sed -n '2,/^[^#]/{/^#/!q;s/^# \{0,1\}//;p}' "$0"; exit 0 ;; esac  # --help prints the header above
 set -uo pipefail
-REPO="$(cd "$(dirname "$0")/../.." && pwd)"
+REPO="$(cd "$(dirname "$0")/../../.." && pwd)"
 IFACE="$(ip route get 145.38.205.58 | sed -n 's/.* dev \([^ ]*\).*/\1/p' | head -1)"
 fail=0
 check() {  # check <label> <0|1> <detail>
@@ -16,15 +16,15 @@ q="$(tc qdisc show dev "$IFACE" | head -1)"
 check "tc qdisc ($IFACE)" "$(echo "$q" | grep -q '^qdisc fq_codel 0: root' && echo 0 || echo 1)" "$q"
 t="$(systemctl list-units --all --plain --no-legend 'flhub-netem-revert-*' | wc -l)"
 check "flhub-netem revert timers" "$([ "$t" = 0 ] && echo 0 || echo 1)" "$t units"
-i="$(bash "$REPO/deploy/vantage6-vm/inject.sh" status | tr '\n' ' ')"
+i="$(bash "$REPO/deploy/vantage6-vm/experiments/inject.sh" status | tr '\n' ' ')"
 check "inject.sh" "$(echo "$i" | grep -q 'no injection armed' && echo 0 || echo 1)" "$i"
-s="$(bash "$REPO/deploy/vantage6-vm/straggler.sh" status | tr '\n' ' ')"
+s="$(bash "$REPO/deploy/vantage6-vm/experiments/straggler.sh" status | tr '\n' ' ')"
 check "straggler.sh" "$(echo "$s" | grep -q 'no straggler on' && echo 0 || echo 1)" "$s"
 lim="$(for c in $(docker ps -q --filter label=vantage6-type=algorithm); do docker inspect --format '{{.Name}} {{.HostConfig.NanoCpus}}' "$c"; done | awk '$2 != 0' | wc -l)"
 check "throttled algorithm containers" "$([ "$lim" = 0 ] && echo 0 || echo 1)" "$lim"
 x="$(docker ps --format '{{.Names}}' | grep -cE '^vantage6-v6-h(9|10)-user$')"
 check "E5 extra nodes v6-h9/v6-h10" "$([ "$x" = 0 ] && echo 0 || echo 1)" "$x running"
-c="$(crontab -l 2>/dev/null | grep -c 'deploy/vantage6-vm/extra.sh start')"
+c="$(crontab -l 2>/dev/null | grep -c 'deploy/vantage6-vm/experiments/extra.sh start')"
 check "E5 watchdog cron entry" "$([ "$c" = 0 ] && echo 0 || echo 1)" "$c entries"
 o="$(docker ps --format '{{.Names}}' | grep -cE '^vantage6-(isl-|flhub-operator)')"
 check "island / native nodes" "$([ "$o" = 0 ] && echo 0 || echo 1)" "$o running"

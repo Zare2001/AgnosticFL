@@ -1,23 +1,23 @@
 #!/usr/bin/env bash
-# Network shaping on the NVFlare VM (experiment E4b): egress toward central's NVFlare server port
-# only (8002, the hospitals' uploads); central shapes the downloads with deploy/central/netem.sh.
-# Usage: bash deploy/nvflare-vm/netem.sh apply <profile> [--minutes N] | clear | show
-#   profiles: wan1g 1gbit/5ms, wan100 100mbit/20ms, wan20 20mbit/40ms
+# E4b network shaping on the vantage6 VM: egress toward central's vantage6 ports
+# only (server 7601, registry 5050), i.e. the node uploads. Central shapes the downloads.
+# Usage: bash deploy/vantage6-vm/experiments/netem.sh apply <profile> [--minutes N] | clear | show
+#   profiles (docs/results/stage2.md, E4b): wan1g 1gbit/5ms, wan100 100mbit/20ms, wan20 20mbit/40ms
 #   --minutes N  planned duration (default 60); the revert timer fires at N + 15 min (max 180)
-# One root prio qdisc: band 1:1 = netem leaf, reached only by the u32 filter (dst central IP and
-# dst port 8002, which also covers the extra clients); all other traffic (SSH, bus 7700, DNS)
-# goes to band 1:2 untouched. A systemd timer that deletes the root qdisc is scheduled BEFORE the
-# rule is applied; without it the script refuses. Idempotent: apply replaces rule and timer.
+# One root prio qdisc: band 1:1 = netem leaf, reached only by the u32 filters (dst central IP
+# and dst port 7601/5050); all other traffic (SSH, bus 7700, DNS) goes to band 1:2 untouched.
+# A systemd timer that deletes the root qdisc is scheduled BEFORE the rule is applied; without
+# it the script refuses. Idempotent: apply replaces the rule and the timer, clear removes both.
 case "${1:-}" in -h|--help) sed -n '2,/^[^#]/{/^#/!q;s/^# \{0,1\}//;p}' "$0"; exit 0 ;; esac  # --help prints the header above
 set -euo pipefail
-REPO="$(cd "$(dirname "$0")/../.." && pwd)"
+REPO="$(cd "$(dirname "$0")/../../.." && pwd)"
 . "$REPO/deploy/topology.env"
-PORTS="$NVFLARE_FL_PORT"
+PORTS="$V6_SERVER_PORT $REGISTRY_PORT"
 PEER="$FLHUB_CENTRAL_IP"
 TC=/usr/sbin/tc
 IFACE="$(ip route get "$PEER" | sed -n 's/.* dev \([^ ]*\).*/\1/p' | head -1)"
 [ -n "$IFACE" ] || { echo "no route to $PEER" >&2; exit 1; }
-log() { echo "[nvf-netem] $(date -u +%FT%TZ) $*"; }
+log() { echo "[v6-netem] $*"; }
 
 profile() {
   case "$1" in
@@ -43,7 +43,7 @@ clear_rule() {
 show() {
   echo "interface $IFACE (route to $PEER)"
   $TC qdisc show dev "$IFACE"
-  $TC -s filter show dev "$IFACE" 2>/dev/null | grep -E 'match|flowid|Sent' || true
+  $TC filter show dev "$IFACE" 2>/dev/null | grep -E 'match|flowid' || true
   echo "revert timers: $(timers | tr '\n' ' ')"
 }
 
@@ -68,7 +68,7 @@ case "${1:-}" in
       sudo $TC filter add dev "$IFACE" parent 1: protocol ip prio 1 u32 \
         match ip dst "$PEER/32" match ip dport "$p" 0xffff flowid 1:1
     done
-    log "applied $name ($rate, $delay) on $IFACE: egress to $PEER port $PORTS; revert timer $unit in ${revert} min"
+    log "applied $name ($rate, $delay) on $IFACE: egress to $PEER ports $PORTS; revert timer $unit in ${revert} min"
     show
     ;;
   clear)

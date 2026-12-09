@@ -130,10 +130,9 @@ The hospital side of the testbed has its own scripts (step by step: [`deploy/nvf
 | `start.sh [site ...]` | starts each site with its kit's `startup/start.sh` and `FLHUB_DATA_PATH` set, waits for "Successfully registered client", enables a per-minute cron watchdog |
 | `status.sh [site ...]` | per site: client process alive and connected to the server |
 | `stop.sh [site ...]` | stops sites through the kit's `shutdown.fl` and disables their watchdog |
-| `switch_s2.sh` | the one-time switch to job-shipped `flhub_core` (§3) |
-| `extra.sh install\|start\|stop\|status` | the two extra hospitals of the 12-site run |
+| `experiments/extra.sh install\|start\|stop\|status` | the two extra hospitals of the 12-site run |
 
-The other files in [`deploy/nvflare-vm/`](../../deploy/nvflare-vm/) are experiment tooling and are not needed to run the hub: fault injection (`inject.sh`, `inject_watch.py`), CPU throttling (`straggler.sh`), link shaping (`netem.sh`), monitoring (`sysmon.sh`, `run_follow.py`), the end-state check (`endstate.sh`) and analysis scripts.
+The files in [`deploy/nvflare-vm/experiments/`](../../deploy/nvflare-vm/experiments/) are experiment tooling and are not needed to run the hub: fault injection (`inject.sh`, `inject_watch.py`), CPU throttling (`straggler.sh`), link shaping (`netem.sh`), monitoring (`sysmon.sh`, `run_follow.py`), the end-state check (`endstate.sh`) and analysis scripts.
 
 ## 3. Client side: what the hospital code must contain
 
@@ -194,7 +193,7 @@ The relay rejects a reply that is not `FULL` or has no positive `num_examples` (
 
 | Hospital-side change in stage 2 | NVFlare | Wall time | Downtime |
 |---|---|---|---|
-| (a) code rollout of `flhub_core` 0.2 | once: remove `flhub_core` from the client's Python environment and restart the client ([`switch_s2.sh`](../../deploy/nvflare-vm/switch_s2.sh)); the operator deploys a relay job that ships `custom/flhub_core` | 82.6 s for both sites, including a 12 s data check | 50.3 s per site |
+| (a) code rollout of `flhub_core` 0.2 | once: remove `flhub_core` from the client's Python environment and restart the client (done once on the testbed, 2026-10-13); the operator deploys a relay job that ships `custom/flhub_core` | 82.6 s for both sites, including a 12 s data check | 50.3 s per site |
 | (b) data for the stage-2 data variants | data only: the variant files next to `<site>.csv`, checked against the manifests | 12.9 s | none |
 | (c) configuration for data variants | none: `flhub_core` finds `<variant>-<site>.csv` next to the configured file | - | - |
 | (d) later code updates | none: they arrive with the next relay job | - | - |

@@ -396,28 +396,28 @@ It checks dispatch, collect, cancel, subset rounds, partial collect, offline sit
 
 Each SuperNode has its own `FLWR_HOME` (so two nodes never unpack the same FAB at the same time), its own runtime port (9094, 9095) and a working directory outside the repository. A cron watchdog re-runs the idempotent `start.sh` every minute while the nodes are enabled.
 
-**Everything on one machine.** For development, [`deploy/flower-vm/island.sh`](../../deploy/flower-vm/island.sh) runs the whole Flower path on one VM with its own runtime directory (`~/flhub-runtime/island`), apart from any SuperNodes on that VM that serve another SuperLink: a hub core on `127.0.0.1:8800`, the SuperLink (Fleet API `127.0.0.1:9092`, HTTP API `127.0.0.1:9093`) and the adapter on `127.0.0.1:8813` from the environment `~/venvs/island`, and the SuperNodes `flw-h5` and `flw-h6` from the hospital environment on runtime ports 19094 and 19095:
+**Everything on one machine.** For development, [`deploy/flower-vm/experiments/island.sh`](../../deploy/flower-vm/experiments/island.sh) runs the whole Flower path on one VM with its own runtime directory (`~/flhub-runtime/island`), apart from any SuperNodes on that VM that serve another SuperLink: a hub core on `127.0.0.1:8800`, the SuperLink (Fleet API `127.0.0.1:9092`, HTTP API `127.0.0.1:9093`) and the adapter on `127.0.0.1:8813` from the environment `~/venvs/island`, and the SuperNodes `flw-h5` and `flw-h6` from the hospital environment on runtime ports 19094 and 19095:
 
 ```bash
 bash deploy/flower-vm/install.sh       # hospital environment and site data, once
 FLHUB_FLOWER_VENV=~/venvs/island FLHUB_FLOWER_RUNTIME=~/flhub-runtime/island/server \
     bash deploy/central/flower/install.sh   # hub-side environment, once
-bash deploy/flower-vm/island.sh up
-~/venvs/island/bin/python -m hub.orchestrator run --config deploy/flower-vm/island-3r.yaml
-bash deploy/flower-vm/island.sh down
+bash deploy/flower-vm/experiments/island.sh up
+~/venvs/island/bin/python -m hub.orchestrator run --config deploy/flower-vm/experiments/island-3r.yaml
+bash deploy/flower-vm/experiments/island.sh down
 ```
 
 **Experiment tools.** These scripts produced the stage-2 measurements; running the hub does not need them.
 
 | Script | Purpose |
 |---|---|
-| [`deploy/flower-vm/inject.sh`](../../deploy/flower-vm/inject.sh) | one fault at a given hub round, triggered by the SuperNode log: kill the ClientApp, kill the SuperNode process tree, or send SIGTERM to the SuperNode (its supervisor restarts it); it can also switch a straggler's CPU quota on or off ([ADR-017](../design/decisions.md)) |
-| [`deploy/flower-vm/straggler.sh`](../../deploy/flower-vm/straggler.sh) | a CPU quota for one SuperNode in a user systemd scope, no root needed ([ADR-017](../design/decisions.md)) |
-| [`deploy/flower-vm/extra.sh`](../../deploy/flower-vm/extra.sh) | two more SuperNodes (`flw-h11`, `flw-h12`) for the scaling experiment |
-| [`deploy/flower-vm/netem.sh`](../../deploy/flower-vm/netem.sh) | rate and delay on the traffic to the SuperLink's Fleet API, with a revert timer set first |
-| [`deploy/flower-vm/sysmon.sh`](../../deploy/flower-vm/sysmon.sh), [`run_follow.py`](../../deploy/flower-vm/run_follow.py) | per-site CPU and memory sampling, a summary per run |
-| [`deploy/flower-vm/endstate.sh`](../../deploy/flower-vm/endstate.sh) | checks that the VM is back in its clean state after the experiments |
-| [`deploy/flower-vm/analysis/e4a_breakdown.py`](../../deploy/flower-vm/analysis/e4a_breakdown.py) | the round-time breakdown of §5.3 |
+| [`deploy/flower-vm/experiments/inject.sh`](../../deploy/flower-vm/experiments/inject.sh) | one fault at a given hub round, triggered by the SuperNode log: kill the ClientApp, kill the SuperNode process tree, or send SIGTERM to the SuperNode (its supervisor restarts it); it can also switch a straggler's CPU quota on or off ([ADR-017](../design/decisions.md)) |
+| [`deploy/flower-vm/experiments/straggler.sh`](../../deploy/flower-vm/experiments/straggler.sh) | a CPU quota for one SuperNode in a user systemd scope, no root needed ([ADR-017](../design/decisions.md)) |
+| [`deploy/flower-vm/experiments/extra.sh`](../../deploy/flower-vm/experiments/extra.sh) | two more SuperNodes (`flw-h11`, `flw-h12`) for the scaling experiment |
+| [`deploy/flower-vm/experiments/netem.sh`](../../deploy/flower-vm/experiments/netem.sh) | rate and delay on the traffic to the SuperLink's Fleet API, with a revert timer set first |
+| [`deploy/flower-vm/experiments/sysmon.sh`](../../deploy/flower-vm/experiments/sysmon.sh), [`run_follow.py`](../../deploy/flower-vm/experiments/run_follow.py) | per-site CPU and memory sampling, a summary per run |
+| [`deploy/flower-vm/experiments/endstate.sh`](../../deploy/flower-vm/experiments/endstate.sh) | checks that the VM is back in its clean state after the experiments |
+| [`deploy/flower-vm/experiments/analysis/e4a_breakdown.py`](../../deploy/flower-vm/experiments/analysis/e4a_breakdown.py) | the round-time breakdown of §5.3 |
 | [`deploy/central/flower/restart_server.sh`](../../deploy/central/flower/restart_server.sh) | restarts only the SuperLink (server-restart experiment) |
 | [`deploy/central/flower/native/`](../../deploy/central/flower/native/) | Flower's built-in FedAvg with recording hooks, for the comparison in §5.3 |
 

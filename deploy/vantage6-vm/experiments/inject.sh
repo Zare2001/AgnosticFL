@@ -4,8 +4,8 @@
 # Trigger: the node log line that the algorithm prints when training starts
 #   "[Task <run_id>]: info > site=<site> org=<id> round=<N> n=<examples>"
 # Usage:
-#   bash deploy/vantage6-vm/inject.sh arm <site> <action> --round N [--after S] [--node NAME]
-#   bash deploy/vantage6-vm/inject.sh disarm [<site>] | status
+#   bash deploy/vantage6-vm/experiments/inject.sh arm <site> <action> --round N [--after S] [--node NAME]
+#   bash deploy/vantage6-vm/experiments/inject.sh disarm [<site>] | status
 #   actions: kill       SIGKILL the site's algorithm container of round N (the training process);
 #                       the run ends 'crashed', the node stays up
 #            kill-node  SIGKILL the site's node container; the watchdog cron (start.sh) brings it back
@@ -18,7 +18,7 @@
 # action, node back). The watcher measures the node's recovery for kill-node/restart.
 case "${1:-}" in -h|--help) sed -n '2,/^[^#]/{/^#/!q;s/^# \{0,1\}//;p}' "$0"; exit 0 ;; esac  # --help prints the header above
 set -euo pipefail
-REPO="$(cd "$(dirname "$0")/../.." && pwd)"
+REPO="$(cd "$(dirname "$0")/../../.." && pwd)"
 DIR="$HOME/flhub-runtime/vantage6/e6"
 mkdir -p "$DIR"
 now() { date -u +%Y-%m-%dT%H:%M:%S.%3NZ; }
@@ -33,7 +33,7 @@ connected() {  # last connection line of the node's current container says conne
 }
 start_cmd() {  # how this node is (re)started: the standard start.sh, or the island script
   case "$1" in
-    isl-*) echo "bash $REPO/deploy/vantage6-vm/island.sh nodes" ;;
+    isl-*) echo "bash $REPO/deploy/vantage6-vm/experiments/island.sh nodes" ;;
     *) echo "flock $HOME/flhub-runtime/vantage6/watchdog.lock bash $REPO/deploy/vantage6-vm/start.sh" ;;  # same lock as the cron
   esac
 }
@@ -58,11 +58,11 @@ straggle() {  # straggle <site> <node> <pct> <round> <until>: E6b window from ta
   since="$(date +%s)"
   echo "$(now) armed site=$site node=$node action=straggle:$pct rounds $round..$((until - 1))" >> "$logf"
   wait_line "$node" "$since" "Starting task [0-9]+ - flhub-r$round([^0-9]|\$)" >/dev/null
-  bash "$REPO/deploy/vantage6-vm/straggler.sh" on "$site" "$pct" --node "$node" >> "$logf" 2>&1
+  bash "$REPO/deploy/vantage6-vm/experiments/straggler.sh" on "$site" "$pct" --node "$node" >> "$logf" 2>&1
   echo "$(now) trigger: round $round task arrived, straggler on ($pct %)" >> "$logf"
   announce "straggler-on:$pct $site at $(now) (round $round)"
   wait_line "$node" "$since" "Starting task [0-9]+ - flhub-r$until([^0-9]|\$)" >/dev/null
-  bash "$REPO/deploy/vantage6-vm/straggler.sh" off "$site" >> "$logf" 2>&1
+  bash "$REPO/deploy/vantage6-vm/experiments/straggler.sh" off "$site" >> "$logf" 2>&1
   for c in $(docker ps -q --filter label=vantage6-type=algorithm --filter "label=node=$node"); do
     docker update --cpus 0 "$c" >/dev/null 2>&1 || true   # 0 = no limit
   done

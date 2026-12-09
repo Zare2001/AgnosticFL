@@ -1,6 +1,6 @@
 # E4a — Flower round-time breakdown (stage 2, final runs)
 
-Source: the run directories (`metrics.jsonl`) of the final runs `s2-e4a-flower-<S>mb` (S = 1, 8, 32, 64, 128, 256), copied from the central host to the Flower hospital VM. Command: `python3 -I deploy/flower-vm/analysis/e4a_breakdown.py <directory with the run directories>`. The 512 MiB run of the later sweep extension is not included (its run directory was not copied).
+Source: the run directories (`metrics.jsonl`) of the final runs `s2-e4a-flower-<S>mb` (S = 1, 8, 32, 64, 128, 256), copied from the central host to the Flower hospital VM. Command: `python3 -I deploy/flower-vm/experiments/analysis/e4a_breakdown.py <directory with the run directories>`. The 512 MiB run of the later sweep extension is not included (its run directory was not copied).
 
 Medians over rounds 2–3 and both sites (`flw-h5`, `flw-h6`), in seconds. `MB` in the header is the payload `payload-<S>` in MiB per site and direction. Columns: `round_s` round time; `fanout_s` Flower fan-out (dispatch to the last Flower result); `t_result_s` dispatch to a site's result; the relay's timing metrics `prep_s` (job to model ready), `push_s` (TRAIN message to the SuperLink), `reply_s` (push to reply pulled) and `store_s` (reply to weights in the hub core); `flower_s` = reply − training − data loading (SuperNode download, ClientApp start, upload, pull); `train_s` echo training; `rest_s` = t_result − prep − push − reply − store (adapter and hub-core side outside the relay); `agg_s` hub aggregation; `rounds` number of rounds in the median.
 

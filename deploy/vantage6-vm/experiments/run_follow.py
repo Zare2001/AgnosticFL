@@ -3,13 +3,13 @@
 
 For every final run it
   - sends the vantage6 VM's sysmon summary of the run window to central with
-    deploy/vantage6-vm/sysmon.sh summary <name> <start> <end>,
+    deploy/vantage6-vm/experiments/sysmon.sh summary <name> <start> <end>,
   - counts the rounds each node trained and scans the node logs of the window (docker logs
     --since/--until) for anomalies (errors, tracebacks, crashed runs, disconnects) and reports
     flagged lines or an unhealthy status to central (silent when clean),
   - records the outcome in ~/flhub-runtime/vantage6/follow/runs.jsonl.
 
-    python3 deploy/vantage6-vm/run_follow.py [--since BUS_ID]     # runs until killed (nohup)
+    python3 deploy/vantage6-vm/experiments/run_follow.py [--since BUS_ID]     # runs until killed (nohup)
 
 Reads the bus with `tools/bus log --since` (does not move the inbox cursor). Stdlib only.
 """
@@ -26,7 +26,7 @@ import time
 from datetime import datetime, timezone
 from pathlib import Path
 
-REPO = Path(__file__).resolve().parents[2]
+REPO = Path(__file__).resolve().parents[3]
 BUS = str(REPO / "tools" / "bus")
 STATE_DIR = Path.home() / "flhub-runtime" / "vantage6" / "follow"
 SUMMARIES = Path.home() / "flhub-runtime" / "sysmon" / "summaries"
@@ -122,7 +122,7 @@ def main() -> None:
                 continue
             opened = state["open"].pop(name, None)
             start = opened["start"] if opened else utc
-            proc = subprocess.run(["bash", str(REPO / "deploy" / "vantage6-vm" / "sysmon.sh"), "summary", name, start,
+            proc = subprocess.run(["bash", str(REPO / "deploy" / "vantage6-vm" / "experiments" / "sysmon.sh"), "summary", name, start,
                                    utc], capture_output=True, text=True, timeout=300)
             hits, counts, rounds = scan(start, utc)
             rec = {"run": name, "start": start, "end": utc, "bus_end": m["id"], "sysmon_rc": proc.returncode,

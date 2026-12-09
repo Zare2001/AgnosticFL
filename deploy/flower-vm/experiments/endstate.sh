@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # End state of the flower VM after the stage-2 experiments: checks that every experiment tool is
 # reverted and the base hospitals are healthy; exits 0 only if every item holds.
-#   bash deploy/flower-vm/endstate.sh
+#   bash deploy/flower-vm/experiments/endstate.sh
 case "${1:-}" in -h|--help) sed -n '2,/^[^#]/{/^#/!q;s/^# \{0,1\}//;p}' "$0"; exit 0 ;; esac  # --help prints the header above
 set -uo pipefail
-cd "$(dirname "$0")"
+cd "$(dirname "$0")/.."
 . ./common.sh
 ok=0
 check() {  # check <label> <0|1> <detail>

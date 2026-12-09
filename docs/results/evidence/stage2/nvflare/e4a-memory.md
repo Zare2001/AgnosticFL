@@ -1,6 +1,6 @@
 # NVFlare E4a memory on the NVFlare hospital VM (final runs)
 
-Source: `~/flhub-runtime/sysmon/summaries/s2-e4a-nvflare-<N>mb-nvflare-sysmon.json` on the NVFlare hospital VM (`scripts/sysmon.py summarize` over each run window, started by `deploy/nvflare-vm/sysmon.sh send`); table printed by the command at the end of this file.
+Source: `~/flhub-runtime/sysmon/summaries/s2-e4a-nvflare-<N>mb-nvflare-sysmon.json` on the NVFlare hospital VM (`scripts/sysmon.py summarize` over each run window, started by `deploy/nvflare-vm/experiments/sysmon.sh send`); table printed by the command at the end of this file.
 
 sysmon samples once per second. Its "MB" are MiB (`/proc/meminfo` KiB / 1024; RSS pages × page size / 2^20); GiB = MiB / 1024. *VM* = memory in use on the whole VM: two NVFlare clients and the operating system (MemTotal 31.3 GiB). *Job* = peak RSS of one client's job process, the larger of the two sites. *Client* = peak RSS of the NVFlare client process (`client_train`). Payload `payload-<N>` = N MiB per site and direction.
 

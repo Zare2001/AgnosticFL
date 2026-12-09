@@ -4,7 +4,7 @@
 # applies `docker update --cpus <cpu%/100>` to every algorithm container of that node
 # (labels vantage6-type=algorithm, node=<node>) within 0.2 s of its start, before torch is
 # imported. The node itself and the other site are not touched.
-# Usage: bash deploy/vantage6-vm/straggler.sh on <site> <cpu%> [--node NAME] | off <site> | status
+# Usage: bash deploy/vantage6-vm/experiments/straggler.sh on <site> <cpu%> [--node NAME] | off <site> | status
 #   --node NAME  node name if it differs from the site (island: isl-h3 for v6-h3)
 # Log: ~/flhub-runtime/vantage6/e6/straggler-<site>.log (UTC time, container, applied limit)
 case "${1:-}" in -h|--help) sed -n '2,/^[^#]/{/^#/!q;s/^# \{0,1\}//;p}' "$0"; exit 0 ;; esac  # --help prints the header above

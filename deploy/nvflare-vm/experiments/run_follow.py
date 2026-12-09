@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """Follow central's "RUN start <name> <UTC>" / "RUN end <name> <UTC>" bus messages on the NVFlare VM.
 For every final run it
-  - sends this VM's sysmon summary of the run window to central (deploy/nvflare-vm/sysmon.sh send),
+  - sends this VM's sysmon summary of the run window to central (deploy/nvflare-vm/experiments/sysmon.sh send),
   - scans what the NVFlare client logs (client + job logs of every site) appended during the run:
     rounds trained per site and anomalies (errors, tracebacks, job ends/aborts, lost server),
   - checks status.sh, records the outcome in ~/flhub-runtime/nvflare/follow/runs.jsonl, and reports to
     central only when something is flagged (silent when clean).
 
-    nohup python3 deploy/nvflare-vm/run_follow.py [--since BUS_ID] &     # runs until killed
+    nohup python3 deploy/nvflare-vm/experiments/run_follow.py [--since BUS_ID] &     # runs until killed
 
 Reads the bus with `tools/bus log --since` (does not move the inbox cursor). Stdlib only.
 """
@@ -22,7 +22,7 @@ import time
 from datetime import datetime, timezone
 from pathlib import Path
 
-REPO = Path(__file__).resolve().parents[2]
+REPO = Path(__file__).resolve().parents[3]
 BUS = str(REPO / "tools" / "bus")
 SITES_DIR = Path.home() / "flhub-runtime" / "nvflare" / "sites"
 STATE_DIR = Path.home() / "flhub-runtime" / "nvflare" / "follow"

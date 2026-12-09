@@ -1,8 +1,8 @@
-# Flower island dry run of E7 C1 (deploy/flower-vm/island.sh up): the same config through the hub
-#   python -m hub.orchestrator run --config deploy/flower-vm/island-e7-cnn.yaml
+# Flower island dry run of E7 C1 (deploy/flower-vm/experiments/island.sh up): the same config through the hub
+#   python -m hub.orchestrator run --config deploy/flower-vm/experiments/island-e7-cnn.yaml
 # and natively (Flower's FedAvg, no hub)
 #   FLHUB_FLOWER_VENV=~/venvs/island FLHUB_FLOWER_RUNTIME=~/flhub-runtime/island/server \
-#     bash deploy/central/flower/native/run.sh deploy/flower-vm/island-e7-cnn.yaml <out_dir>
+#     bash deploy/central/flower/native/run.sh deploy/flower-vm/experiments/island-e7-cnn.yaml <out_dir>
 schema: 2
 name: island-e7-flower-cnn
 experiment: E7

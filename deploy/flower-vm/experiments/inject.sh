@@ -4,8 +4,8 @@
 # Trigger: the site's SuperNode log shows "[RUN <id>, ROUND <N>]" followed by "Receiving: train
 # message" (the relay sends hub round N as the Flower message group id).
 # Usage:
-#   bash deploy/flower-vm/inject.sh arm <site> <action> --round N [--after S]
-#   bash deploy/flower-vm/inject.sh disarm [<site>] | status
+#   bash deploy/flower-vm/experiments/inject.sh arm <site> <action> --round N [--after S]
+#   bash deploy/flower-vm/experiments/inject.sh disarm [<site>] | status
 #   actions: kill       SIGKILL the site's ClientApp process (flwr-clientapp, the training process);
 #                       the SuperNode stays up and replies CLIENT_APP_CRASHED once the ClientApp's
 #                       task heartbeat expires
@@ -17,7 +17,7 @@
 # Announces "E6 inject <action> <site> at <UTC>" on the bus as it acts (FLHUB_E6_BUS=0: island tests, no bus).
 case "${1:-}" in -h|--help) sed -n '2,/^[^#]/{/^#/!q;s/^# \{0,1\}//;p}' "$0"; exit 0 ;; esac  # --help prints the header above
 set -euo pipefail
-. "$(dirname "$0")/common.sh"
+. "$(dirname "$0")/../common.sh"
 DIR="$RUNTIME/e6"
 mkdir -p "$DIR"
 now() { date -u +%Y-%m-%dT%H:%M:%S.%2NZ; }
@@ -109,7 +109,7 @@ if os.environ.get("FLHUB_E6_BUS", "1") != "0":  # island tests set FLHUB_E6_BUS=
 t_act = time.monotonic()
 if action.startswith("straggler-"):
     verb = "on" if action.startswith("straggler-on") else "off"
-    args = [f"{repo}/deploy/flower-vm/straggler.sh", verb, site]
+    args = [f"{repo}/deploy/flower-vm/experiments/straggler.sh", verb, site]
     if verb == "on":
         args.append(action.split(":", 1)[1])
     rc = subprocess.run(["bash", *args]).returncode

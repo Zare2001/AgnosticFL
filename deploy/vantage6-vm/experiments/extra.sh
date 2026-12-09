@@ -7,18 +7,18 @@
 #   start                  start both nodes, wait until connected, add their watchdog cron entry
 #   stop                   stop both nodes and remove their watchdog cron entry
 #   status                 exit 0 = both running and connected
-# Usage: bash deploy/vantage6-vm/extra.sh install | start | stop | status
+# Usage: bash deploy/vantage6-vm/experiments/extra.sh install | start | stop | status
 case "${1:-}" in -h|--help) sed -n '2,/^[^#]/{/^#/!q;s/^# \{0,1\}//;p}' "$0"; exit 0 ;; esac  # --help prints the header above
 set -euo pipefail
-REPO="$(cd "$(dirname "$0")/../.." && pwd)"
+REPO="$(cd "$(dirname "$0")/../../.." && pwd)"
 . "$REPO/deploy/topology.env"
 . "$REPO/deploy/versions.env"
 . "$REPO/deploy/vantage6-vm/common.sh"
 SITES="v6-h9 v6-h10"
 RT="$V6_NODE_RT"
 DATA_VENV="$HOME/venvs/flhub-data"
-CRON_MARK='deploy/vantage6-vm/extra.sh start'
-CRON="* * * * * [ -f $RT/extra-nodes.enabled ] && flock -n $RT/watchdog-extra.lock bash $REPO/deploy/vantage6-vm/extra.sh start >> $RT/watchdog-extra.log 2>&1"
+CRON_MARK='deploy/vantage6-vm/experiments/extra.sh start'
+CRON="* * * * * [ -f $RT/extra-nodes.enabled ] && flock -n $RT/watchdog-extra.lock bash $REPO/deploy/vantage6-vm/experiments/extra.sh start >> $RT/watchdog-extra.log 2>&1"
 log() { echo "[v6-vm-extra] $*"; }
 
 case "${1:-}" in
