@@ -14,6 +14,9 @@ authors = [{ name = "Zare Palanciyan" }]
 requires-python = ">=3.11"
 dependencies = []
 
+[project.scripts]
+flhub = "hub.cli:main"
+
 [project.urls]
 Repository = "https://github.com/Zare2001/AgnosticFL"
 Documentation = "https://github.com/Zare2001/AgnosticFL/tree/main/docs"
