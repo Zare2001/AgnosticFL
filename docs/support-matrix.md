@@ -82,7 +82,7 @@ Four virtual machines with 4 vCPU, 31 GiB RAM and a 19 GB disk each, in one data
 |---|---|---|
 | NVFlare | about 2.5 s fixed time per round; largest update tested 512 MiB per site | the request interval; disk and memory |
 | vantage6 | about 6.3 s fixed time per round; 5–9 times the update on the network; 128 MiB updates took 468 s per round and 256 MiB updates were never delivered; time grows faster than the size above 64 MiB | container start time; how fast the server writes its database (disk, CPU); the connection between node and server |
-| Flower | about 5.5 s fixed time per round; the SuperLink database held about 4 times the update; largest update tested 512 MiB per site | process start time (CPU, disk); disk |
+| Flower | about 5.5 s fixed time per round; the SuperLink database held about 4 times the update with two sites; largest update tested 512 MiB per site | process start time (CPU, disk); disk |
 | All | 1024 MiB updates for one framework and 256 MiB for all three together did not fit the 19 GB disks; ResNet-18 ran 20 rounds on CPU only | disk size; no GPU |
 
 Details, causes and knobs: each guide's section "Limits and known issues" ([NVFlare](frameworks/nvflare.md#5-limits-and-known-issues), [vantage6](frameworks/vantage6.md#5-limits-and-known-issues), [Flower](frameworks/flower.md#5-limits-and-known-issues)).
