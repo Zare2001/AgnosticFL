@@ -130,6 +130,7 @@ The hospital side of the testbed has its own scripts (first start, settings and 
 | `start.sh [site ...]` | starts each site with its kit's `startup/start.sh` and `FLHUB_DATA_PATH` set, waits for "Successfully registered client", enables a per-minute cron watchdog |
 | `status.sh [site ...]` | per site: client process alive and connected to the server |
 | `stop.sh [site ...]` | stops sites through the kit's `shutdown.fl` and disables their watchdog |
+| `logs.sh [<site>\|watchdog] [-f]` | the last lines of the client logs |
 | `switch_s2.sh` | the one-time switch to job-shipped `flhub_core` (§3) |
 | `extra.sh install\|start\|stop\|status` | the two extra hospitals of the 12-site run |
 

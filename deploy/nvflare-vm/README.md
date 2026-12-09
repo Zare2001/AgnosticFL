@@ -25,11 +25,12 @@ On the testbed, step 2 went through the message bus in [`tools/`](../../tools/RE
 | `start.sh [site ...]` | starts the sites (default: all base sites) and waits up to 60 s for each registration |
 | `stop.sh [site ...]` | stops the sites and turns their watchdog off |
 | `status.sh [site ...]` | client process, connection to the server, job processes, watchdog, data file |
+| `logs.sh [<site>\|watchdog] [-f]` | the last lines of the client logs; `-f` keeps following one site |
 | `request.sh <site> --force` | a new key and request for a site (for a new certificate) |
 | `extra.sh install\|start\|stop\|status` | the two extra hospitals of the 12-site test (`nvf-h7`, `nvf-h8`) |
 | `switch_s2.sh` | the one-time switch to job-shipped `flhub_core` ([guide](../../docs/frameworks/nvflare.md#3-client-side-what-the-hospital-code-must-contain)) |
 
-Logs of a site: `~/flhub-runtime/nvflare/sites/<site>/log.txt` (client) and `<site>/<job id>/log.txt` (training). Watchdog log: `~/flhub-runtime/nvflare/sites/watchdog.log`.
+Log files of a site: `~/flhub-runtime/nvflare/sites/<site>/log.txt` (client, shown by `logs.sh`) and `<site>/<job id>/log.txt` (training). Watchdog log: `~/flhub-runtime/nvflare/sites/watchdog.log`.
 
 ## Settings
 

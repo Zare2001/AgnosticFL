@@ -19,7 +19,7 @@ for site in "${sites[@]}"; do
   host=${target%:*}; port=${target##*:}
   ip=$(getent ahostsv4 "$host" | awk '{print $1; exit}')
   if ! nvf_pid_alive "$ws/pid.fl"; then
-    echo "$site: DOWN (no client process; server $target)"; ok=0; continue
+    echo "$site: DOWN (no client process; server $target; bash deploy/nvflare-vm/start.sh $site)"; ok=0; continue
   fi
   pid=$(cat "$ws/pid.fl")
   conns=$(ss -Htnp state established "( dport = :$port )" 2>/dev/null | grep -c "pid=$pid," || true)
@@ -28,7 +28,7 @@ for site in "${sites[@]}"; do
     wd=off; [ -e "$ws/.enabled" ] && wd=on
     echo "$site: up (pid $pid, connected to $target = ${ip:-?}, job processes: $jobs, watchdog $wd, data $FLHUB_DATA_DIR/$site.csv)"
   else
-    echo "$site: NOT CONNECTED (pid $pid, server $target = ${ip:-?})"; ok=0
+    echo "$site: NOT CONNECTED (pid $pid, server $target = ${ip:-?}; see bash deploy/nvflare-vm/logs.sh $site)"; ok=0
   fi
 done
 [ "$ok" = 1 ] && echo "status: HEALTHY" || echo "status: NOT HEALTHY"
