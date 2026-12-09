@@ -161,7 +161,7 @@ With TLS the hospitals own their keys, and nothing secret travels.
 
 The SuperLink refuses a SuperNode with an unregistered key, without a key, with `--insecure`, or with another CA. A removed key is never accepted again: a hospital that rotates makes a new key pair, and the operator registers it with `--replace`.
 
-The SuperLink authenticates a key, not a site name. `register_node.sh` therefore records which node id belongs to which site, and the relay accepts a node for a site only with that site's registered node id. Without TLS (`FLOWER_TLS=0`) there is no such check.
+The SuperLink authenticates a key, not a site name. `register_node.sh` therefore records which node id belongs to which site in a file, the adapter gets that file with `--node-map`, and the relay accepts a node for a site only with that site's registered node id. Without TLS (`FLOWER_TLS=0`) there is no such check.
 
 ### 3.4 Verify
 
@@ -195,6 +195,7 @@ Adapter options (`python -m adapters.flower.service --help`):
 | `--hub` | `$FLHUB_HUB_URL` or `http://127.0.0.1:8800` | the hub core |
 | `--app-dir`, `--core-dir` | `clients/flower`, `flhub_core/src/flhub_core` | what goes into the FAB |
 | `--flwr-home`, `--connection` | `~/flhub-runtime/flower/flwr-home`, `flhub` | the `config.toml` and the connection in it |
+| `--node-map` | none | with SuperNode authentication: the file that lists `site node_id key_sha256` per registered hospital (§3.3) |
 
 Script settings. The scripts read addresses and ports from [`deploy/topology.env`](../../deploy/topology.env) (`FLHUB_CENTRAL_IP`, `FLOWER_FLEET_PORT`) and versions from [`deploy/versions.env`](../../deploy/versions.env). Environment variables override them:
 
@@ -225,7 +226,6 @@ Known issues:
 
 - The relay ends when the SuperLink stops, and Flower does not restart a run. The adapter starts a new relay after 20 s and the hub retries the round.
 - A SuperLink without `--database` forgets its SuperNodes at a restart. They then stop themselves, so supervise them; [`supernode.sh`](../../deploy/flower-vm/supernode.sh) restarts one after 10 s.
-- A restarted SuperNode stays listed under its old node id for up to 60 s. The relay's site mapping handles this.
 - A ClientApp that finishes after the round deadline cannot send its reply. The hub has already finished the round without that site.
 - Reclaiming SuperLink database space needs a short SuperLink restart: `bash deploy/central/flower/purge.sh`.
 
