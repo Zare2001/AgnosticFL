@@ -4,12 +4,24 @@ All notable changes to this project. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
-Easier to read and to use; no change in what the hub, the adapters, `flhub_core`, the clients or the protocol do. The hospital-side training code is byte-identical to 0.3.0.
+Easier to read and to use; no change in what the hub, the adapters, `flhub_core`, the clients or the protocol do. The hospital-side training code is byte-identical to 0.3.0 (`flhub_core.code_version()` is unchanged).
 
 ### Added
 
 - `scripts/setup.sh`: the virtual environment with the pinned versions, read from `deploy/versions.env`; the README, the guides and continuous integration use it instead of their own copies of the install commands.
 - `--help` on every script in `deploy/` and `scripts/`: prints the script's header (purpose, arguments, environment variables).
+- One short README per deploy folder (`central`, `hospital-kit`, `nvflare-vm`, `vantage6-vm`, `flower-vm`) with the same five sections: prerequisites, install, start, status, stop.
+- Install, start and status scripts name the fix when a prerequisite is missing (uv, Docker, a kit, a registered key) and print the next step.
+
+### Changed
+
+- The experiment tooling of the hospital folders (fault injection, throttling, link shaping, monitoring, end-state checks, extra sites, single-machine setups) moved to `deploy/<framework>-vm/experiments/`; the top of each folder holds only install, the credential step, start, status and stop.
+- README.md is shorter: what it is, the architecture, the quick start and where to read on. The result and cost tables are in `docs/`.
+- The framework guides link the folder READMEs instead of repeating their script tables.
+
+### Removed
+
+- `deploy/nvflare-vm/switch_s2.sh`, a one-time migration that was done on 2026-10-13.
 
 ## [0.3.0] - 2026-11-02
 
