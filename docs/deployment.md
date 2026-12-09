@@ -67,4 +67,7 @@ A cloud firewall admitted only the four machines on the ports above. Watchdog cr
 
 ## What the deploy scripts do
 
-[`deploy/`](../deploy/README.md) has `install.sh`, `start.sh`, `stop.sh` and `status.sh` per machine and framework; the order of a full deployment is in [`deploy/README.md`](../deploy/README.md), and each guide lists its scripts in detail ([NVFlare](frameworks/nvflare.md) §2.5, [vantage6](frameworks/vantage6.md) §2.5 and §4, [Flower](frameworks/flower.md) §2.7). Purge scripts keep the framework stores from filling the disk between large runs ([cost and efficiency](cost-and-efficiency.md#62-disk)). The other files in the hospital folders are experiment tooling (fault injection, CPU throttling, link shaping, monitoring) and are not needed to run the hub.
+- [`deploy/`](../deploy/README.md) has `install.sh`, `start.sh`, `stop.sh` and `status.sh` per machine and framework. Every folder has a README with the same five sections, and [`deploy/README.md`](../deploy/README.md) gives the order of a full deployment.
+- Your addresses, ports and hospitals go in [`deploy/topology.env`](../deploy/topology.env); the pinned versions are in [`deploy/versions.env`](../deploy/versions.env).
+- Purge scripts keep the framework stores from filling the disk between large runs ([cost and efficiency](cost-and-efficiency.md#62-disk)).
+- The `experiments/` folders of the hospital machines hold test tooling (fault injection, CPU throttling, link shaping, monitoring); they are not needed to run the hub.

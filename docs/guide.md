@@ -348,7 +348,11 @@ The npz holds `train_images`, `train_labels`, `test_images`, `test_labels` (and 
                      image_shape=(1, 28, 28), in_all=False, splits=()),
 ```
 
-Each hospital converts its own images into `~/flhub-data/wards-own-<site>.csv` (any tool; the format above), and the run configuration uses `dataset: wards`, `partition: own`, `eval: {every: 0}`. The hub then has no test set: judge the model by the sites' training metrics in the round records, or evaluate the final model (`~/flhub-runtime/runs/<run>/rounds/`) where a test set is allowed. A vantage6 node offers only the files that exist when it starts: after adding a file, `./stop.sh && ./start.sh` (kit) or `bash deploy/vantage6-vm/install.sh && bash deploy/vantage6-vm/stop.sh && bash deploy/vantage6-vm/start.sh`.
+Each hospital converts its own images into `~/flhub-data/wards-own-<site>.csv` (any tool; the format above), and the run configuration uses `dataset: wards`, `partition: own`, `eval: {every: 0}`.
+
+The hub then has no test set: judge the model by the sites' training metrics in the round records, or evaluate the final model (`~/flhub-runtime/runs/<run>/rounds/`) where a test set is allowed.
+
+A vantage6 node offers only the files that exist when it starts: after adding a file, `./stop.sh && ./start.sh` (kit) or `bash deploy/vantage6-vm/install.sh && bash deploy/vantage6-vm/stop.sh && bash deploy/vantage6-vm/start.sh`.
 
 ### 6.6 Test before anything runs at a hospital
 
@@ -391,7 +395,15 @@ Commit before `rollout.sh`: the vantage6 image tag is the commit (uncommitted ch
 
 ## 7. For hospitals: your kit
 
-The operator sends you `<site>.tgz`. It holds no secret of yours: you make your own credential with `./install.sh`, and your private key never leaves your machine. NVFlare: `./install.sh` makes your key and a certificate request; send the request and the public key hash it prints to the operator, put the signed answer into `nvflare/` and run `./install.sh` again, which checks the operator's root CA fingerprint from `kit.env` and builds your startup kit. vantage6: `./install.sh` makes `credentials/api_key` and prints its fingerprint; send the file once to the operator over a secure channel; the operator registers it (the server keeps only a hash). Flower: the kit holds the operator's CA certificate only; `./install.sh` makes your SuperNode key pair; send only `credentials/node_key.pub` and the sha256 it prints, and compare the CA's sha256 in `kit.env` with the one the operator gives you on a second channel. The kit also holds the address of the operator, pinned versions, and five scripts:
+The operator sends you `<site>.tgz`. It holds no secret of yours: you make your own credential with `./install.sh`, and your private key never leaves your machine.
+
+| Framework | `./install.sh` makes | You send the operator | Then |
+|---|---|---|---|
+| NVFlare | your key and a certificate request | the request and the public key hash it prints | put the signed answer into `nvflare/` and run `./install.sh` again; it checks the operator's root CA fingerprint from `kit.env` and builds your startup kit |
+| vantage6 | `credentials/api_key`, and prints its fingerprint | the file, once, over a secure channel | the operator registers it; the server keeps only a hash |
+| Flower | your SuperNode key pair | only `credentials/node_key.pub` and the sha256 it prints | compare the sha256 of the CA certificate in `kit.env` with the one the operator gives you on a second channel |
+
+The kit also holds the address of the operator, pinned versions, and five scripts:
 
 ```bash
 tar -xzf <site>.tgz && cd flhub-<site>      # where it should live; it stays mode 700
