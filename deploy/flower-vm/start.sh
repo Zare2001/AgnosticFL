@@ -19,7 +19,7 @@ for entry in $NODES; do
     [ "$quiet" = 1 ] || echo "$site: already running (pid $(cat "$pidf"))"
     continue
   fi
-  # stage-1 file <site>.csv, or at least one provisioned data variant <variant>-<site>.csv next to it
+  # base file <site>.csv, or at least one provisioned data variant <variant>-<site>.csv next to it
   have_data=0
   for f in "$DATA_DIR/$site.csv" "$DATA_DIR"/*-"$site".csv; do
     if [ -f "$f" ]; then have_data=1; break; fi

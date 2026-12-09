@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # E4b network shaping on the flower VM: egress toward central's Flower Fleet API
-# (145.38.205.58:9092) only, i.e. the SuperNode uploads (and the ACKs of downloads). Central
+# (FLHUB_CENTRAL_IP and FLOWER_FLEET_PORT of deploy/topology.env) only, i.e. the SuperNode uploads (and the ACKs of downloads). Central
 # shapes the downloads with deploy/central/netem.sh.
 # Usage: bash deploy/flower-vm/experiments/netem.sh apply <profile> [--minutes N] | clear | show
 #   profiles: wan1g 1gbit/5ms, wan100 100mbit/20ms, wan20 20mbit/40ms;
