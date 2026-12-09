@@ -28,7 +28,7 @@ You can run step 4 before the keys are registered: it prepares everything else a
 | Stop the nodes and keep them down | `bash deploy/vantage6-vm/stop.sh` |
 | Offer new data files of a site | put `<variant>-<site>.csv` into `~/flhub-data/`, then `install.sh`, `stop.sh`, `start.sh` |
 | Replace a node key | `make_key.sh <site> --rotate`, steps 2 and 3 above, then `install.sh`, `stop.sh`, `start.sh` |
-| Read a node's log | `docker logs --tail 50 vantage6-<site>-user` |
+| Read a node's log | `bash deploy/vantage6-vm/logs.sh <site>` (add `-f` to follow; `logs.sh watchdog` for the watchdog) |
 
 A watchdog (a cron entry of `install.sh`) runs `start.sh` every minute while the nodes are enabled, so a node that exits comes back by itself. `stop.sh` disables it; `start.sh` enables it again.
 
@@ -38,7 +38,7 @@ A watchdog (a cron entry of `install.sh`) runs `start.sh` every minute while the
 |---|---|
 | `make_key.sh` | make, send, rotate and confirm a site's node API key |
 | `install.sh` | install the node CLI and image, write the demo data and the node configurations, add the watchdog and the task-folder clean-up; `--island` points the nodes at a server on this machine |
-| `start.sh`, `stop.sh`, `status.sh` | run the two nodes |
+| `start.sh`, `stop.sh`, `status.sh`, `logs.sh` | run the two nodes and read their logs |
 | `taskdir_gc.sh` | delete finished task folders, which vantage6 4.15.2 nodes never delete (run every minute by cron) |
 | `common.sh`, `node.template.yaml` | shared settings and helpers; the node configuration template |
 | `extra.sh` | the two extra hospitals `v6-h9` and `v6-h10` of the 12-site test: `install`, `start`, `stop`, `status` |
@@ -66,7 +66,7 @@ A watchdog (a cron entry of `install.sh`) runs `start.sh` every minute while the
 | `no node API key for <site>` | steps 1 to 3 above |
 | `<key> is not confirmed as registered` | step 3 above, with the fingerprint central reported |
 | `not installed yet` or `no node config for <site>` | `bash deploy/vantage6-vm/install.sh` |
-| `node <site> not connected` | read the log lines the script prints; check the server address and port, the firewall, and that central registered this key |
+| `node <site> not connected` | read the log lines the script prints (more: `logs.sh <site>`); check the server address and port, the firewall, and that central registered this key |
 | `status.sh` shows `DOWN` | `bash deploy/vantage6-vm/start.sh` |
 
 More cases: [troubleshooting in the vantage6 guide](../../docs/frameworks/vantage6.md#7-troubleshooting) and [in the guide](../../docs/guide.md).
