@@ -10,6 +10,9 @@
 # rule is applied; without it the script refuses. Idempotent: apply replaces rule and timer.
 case "${1:-}" in -h|--help) sed -n '2,/^[^#]/{/^#/!q;s/^# \{0,1\}//;p}' "$0"; exit 0 ;; esac  # --help prints the header above
 set -euo pipefail
+for a in "$@"; do
+  case "$a" in -h|--help) awk 'NR == 1 {next} /^#/ {sub(/^# ?/, ""); print; next} {exit}' "$0"; exit 0 ;; esac
+done
 REPO="$(cd "$(dirname "$0")/../.." && pwd)"
 . "$REPO/deploy/topology.env"
 PORTS="$NVFLARE_FL_PORT"

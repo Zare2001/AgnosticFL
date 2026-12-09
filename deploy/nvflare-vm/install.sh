@@ -13,6 +13,7 @@ case "${1:-}" in -h|--help) sed -n '2,/^[^#]/{/^#/!q;s/^# \{0,1\}//;p}' "$0"; ex
 set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 . "$HERE/common.sh"
+nvf_help "$@"
 
 command -v uv >/dev/null || { echo "install: uv not found on PATH" >&2; exit 1; }
 [ -x "$NVF_VENV/bin/python" ] || uv venv -q --python "$PYTHON_VERSION" "$NVF_VENV"
@@ -40,6 +41,6 @@ for kit in "${kits[@]}"; do
   esac
 done
 for site in $NVF_SITES; do
-  [ -d "$NVF_SITES_DIR/$site/startup" ] || echo "install: no kit yet for $site (waiting for the operator)"
+  [ -d "$NVF_SITES_DIR/$site/startup" ] || echo "install: no kit yet for $site; $(nvf_kit_hint "$site")"
 done
 echo "install: OK"

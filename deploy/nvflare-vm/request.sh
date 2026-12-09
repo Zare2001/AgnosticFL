@@ -12,6 +12,7 @@ case "${1:-}" in -h|--help) sed -n '2,/^[^#]/{/^#/!q;s/^# \{0,1\}//;p}' "$0"; ex
 set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 . "$HERE/common.sh"
+nvf_help "$@"
 site="${1:-}"; force="${2:-}"
 [ -n "$site" ] || { sed -n '2,10p' "$0" >&2; exit 2; }
 nvf_site_in "$site" "$NVF_SITES $NVF_EXTRA_SITES" || { echo "request: unknown site $site (expected one of: $NVF_SITES $NVF_EXTRA_SITES)" >&2; exit 1; }

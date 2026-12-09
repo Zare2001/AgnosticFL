@@ -6,6 +6,7 @@ case "${1:-}" in -h|--help) sed -n '2,/^[^#]/{/^#/!q;s/^# \{0,1\}//;p}' "$0"; ex
 set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 . "$HERE/common.sh"
+nvf_help "$@"
 sites=("$@"); [ ${#sites[@]} -eq 0 ] && read -ra sites <<<"$NVF_SITES"
 mkdir -p "$NVF_SITES_DIR"
 exec 9>"$NVF_SITES_DIR/.start.lock"  # no watchdog start while we stop

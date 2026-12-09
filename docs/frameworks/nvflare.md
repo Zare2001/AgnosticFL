@@ -121,7 +121,7 @@ python -m adapters.nvflare.service --admin-kit <admin kit dir> --job-dir <jobs d
 
 `GET /relay/status` on the adapter shows the relay's liveness, the relay job id and the job each client runs. The adapter's keeper and site status have unit tests against a fake FLARE API: [`tests/unit/test_nvflare_adapter.py`](../../tests/unit/test_nvflare_adapter.py) (12 tests; skipped where `nvflare` is not installed).
 
-The hospital side of the testbed has its own scripts:
+The hospital side of the testbed has its own scripts (first start, settings and `--help`: [`deploy/nvflare-vm/README.md`](../../deploy/nvflare-vm/README.md)):
 
 | Script (`deploy/nvflare-vm/`) | What it does |
 |---|---|

@@ -17,6 +17,27 @@ FLHUB_DATA_DIR="${FLHUB_DATA_DIR:-$HOME/flhub-data}"
 NVF_SITES="${NVF_SITES:-$(for s in $SITES; do IFS=: read -r id fw _ <<<"$s"; if [ "$fw" = nvflare ]; then printf '%s ' "$id"; fi; done)}"
 NVF_SITES="${NVF_SITES% }"
 
+# -h or --help anywhere on the command line: print the calling script's header comment, exit 0.
+nvf_help() {
+  local a
+  for a in "$@"; do
+    case "$a" in
+      -h|--help) awk 'NR == 1 {next} /^#/ {sub(/^# ?/, ""); print; next} {exit}' "$0"; exit 0 ;;
+    esac
+  done
+}
+# What a site without a startup kit must do next (request -> operator signs -> install).
+nvf_kit_hint() {
+  local site=$1
+  if [ -f "$NVF_INCOMING/$site.signed.zip" ]; then
+    echo "next: bash deploy/nvflare-vm/install.sh  (builds the kit from $NVF_INCOMING/$site.signed.zip)"
+  elif [ -f "$NVF_REQ_DIR/$site/$site.key" ]; then
+    echo "next: send $NVF_REQ_DIR/$site/$site.request.zip to the operator, put the answer $site.signed.zip in $NVF_INCOMING, run install.sh"
+  else
+    echo "next: bash deploy/nvflare-vm/request.sh $site"
+  fi
+}
+
 nvf_pid_alive() { [ -f "$1" ] && kill -0 "$(cat "$1")" 2>/dev/null; }
 # exact site check: name nvf-h<N> and a word of the list $2 (no regex, no substring)
 nvf_site_in() {

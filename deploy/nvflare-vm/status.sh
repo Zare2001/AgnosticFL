@@ -5,13 +5,14 @@ case "${1:-}" in -h|--help) sed -n '2,/^[^#]/{/^#/!q;s/^# \{0,1\}//;p}' "$0"; ex
 set -uo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 . "$HERE/common.sh"
+nvf_help "$@"
 sites=("$@"); [ ${#sites[@]} -eq 0 ] && read -ra sites <<<"$NVF_SITES"
 ok=1
 
 for site in "${sites[@]}"; do
   ws="$NVF_SITES_DIR/$site"
   if [ ! -f "$ws/startup/fed_client.json" ]; then
-    echo "$site: NO KIT ($ws)"; ok=0; continue
+    echo "$site: NO KIT ($ws); $(nvf_kit_hint "$site")"; ok=0; continue
   fi
   target=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["servers"][0]["service"]["target"])' \
     "$ws/startup/fed_client.json")

@@ -7,6 +7,7 @@ case "${1:-}" in -h|--help) sed -n '2,/^[^#]/{/^#/!q;s/^# \{0,1\}//;p}' "$0"; ex
 set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 . "$HERE/common.sh"
+nvf_help "$@"
 export PATH="$NVF_VENV/bin:$PATH"
 watchdog=0
 if [ "${1:-}" = --watchdog ]; then watchdog=1; shift; fi
@@ -25,7 +26,7 @@ started=()
 
 for site in "${sites[@]}"; do
   ws="$NVF_SITES_DIR/$site"
-  [ -d "$ws/startup" ] || { echo "start: no startup kit for $site in $ws (request.sh, then install.sh <site>.signed.zip)" >&2; exit 1; }
+  [ -d "$ws/startup" ] || { echo "start: no startup kit for $site in $ws; $(nvf_kit_hint "$site")" >&2; exit 1; }
   [ "$watchdog" = 1 ] || touch "$ws/.enabled"
   if nvf_pid_alive "$ws/daemon_pid.fl"; then
     [ "$watchdog" = 1 ] || echo "start: $site already running"
