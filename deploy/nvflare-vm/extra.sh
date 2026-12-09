@@ -9,7 +9,6 @@ case "${1:-}" in -h|--help) sed -n '2,/^[^#]/{/^#/!q;s/^# \{0,1\}//;p}' "$0"; ex
 set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 . "$HERE/common.sh"
-nvf_help "$@"
 read -ra extra <<<"$NVF_EXTRA_SITES"
 case "${1:-status}" in
   install)

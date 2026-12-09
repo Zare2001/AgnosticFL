@@ -6,10 +6,10 @@
 # <site> is any site with a kit on this machine (nvf-h1, nvf-h2, nvf-h7, ...). For one site it also
 # names the log of the site's newest job (<site>/<job id>/log.txt), where the training prints.
 # FLHUB_LOG_LINES=<n> changes the number of lines.
+case "${1:-}" in -h|--help) sed -n '2,/^[^#]/{/^#/!q;s/^# \{0,1\}//;p}' "$0"; exit 0 ;; esac  # --help prints the header above
 set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 . "$HERE/common.sh"
-nvf_help "$@"
 site="${1:-}"; follow="${2:-}"
 if [ -z "$site" ]; then
   for s in $NVF_SITES; do

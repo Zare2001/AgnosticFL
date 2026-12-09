@@ -6,7 +6,6 @@ case "${1:-}" in -h|--help) sed -n '2,/^[^#]/{/^#/!q;s/^# \{0,1\}//;p}' "$0"; ex
 set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 . "$HERE/common.sh"
-nvf_help "$@"
 DIR="${SYSMON_DIR:-$HOME/flhub-runtime/sysmon}"
 procs=("island=flhub-island/(server|sites|hubcore)" "inject=inject_watch\.py")  # pattern must not match its own text
 for s in nvf-h1 nvf-h2 nvf-h7 nvf-h8; do

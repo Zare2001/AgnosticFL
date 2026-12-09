@@ -17,14 +17,22 @@ FLHUB_DATA_DIR="${FLHUB_DATA_DIR:-$HOME/flhub-data}"
 NVF_SITES="${NVF_SITES:-$(for s in $SITES; do IFS=: read -r id fw _ <<<"$s"; if [ "$fw" = nvflare ]; then printf '%s ' "$id"; fi; done)}"
 NVF_SITES="${NVF_SITES% }"
 
-# -h or --help anywhere on the command line: print the calling script's header comment, exit 0.
-nvf_help() {
-  local a
-  for a in "$@"; do
-    case "$a" in
-      -h|--help) awk 'NR == 1 {next} /^#/ {sub(/^# ?/, ""); print; next} {exit}' "$0"; exit 0 ;;
-    esac
-  done
+# Server of a site's kit ("host:port"), from startup/fed_client.json.
+nvf_target() {
+  python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["servers"][0]["service"]["target"])' \
+    "$NVF_SITES_DIR/$1/startup/fed_client.json"
+}
+# Warns, with the fix, when the kit's server name does not resolve or its port does not answer.
+# Only a warning: the client is started anyway and keeps trying until the server is there.
+nvf_preflight() {
+  local site=$1 target host port
+  target=$(nvf_target "$site" 2>/dev/null) || return 0
+  host=${target%:*}; port=${target##*:}
+  if ! getent ahostsv4 "$host" >/dev/null; then
+    echo "start: warning: $site: the server name '$host' does not resolve; fix: echo \"$FLHUB_CENTRAL_IP $host\" | sudo tee -a /etc/hosts" >&2
+  elif ! timeout 3 bash -c "</dev/tcp/$host/$port" 2>/dev/null; then
+    echo "start: warning: $site: no answer from the NVFlare server $target (server stopped, or a firewall); the client keeps trying" >&2
+  fi
 }
 # What a site without a startup kit must do next (request -> operator signs -> install).
 nvf_kit_hint() {

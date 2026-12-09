@@ -7,7 +7,6 @@ case "${1:-}" in -h|--help) sed -n '2,/^[^#]/{/^#/!q;s/^# \{0,1\}//;p}' "$0"; ex
 set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 . "$HERE/common.sh"
-nvf_help "$@"
 export PATH="$NVF_VENV/bin:$PATH"
 watchdog=0
 if [ "${1:-}" = --watchdog ]; then watchdog=1; shift; fi
@@ -32,6 +31,7 @@ for site in "${sites[@]}"; do
     [ "$watchdog" = 1 ] || echo "start: $site already running"
     continue
   fi
+  [ "$watchdog" = 1 ] || nvf_preflight "$site"
   rm -f "$ws/shutdown.fl"
   lines=0
   if [ -f "$ws/log.txt" ]; then lines=$(wc -l < "$ws/log.txt"); fi
@@ -53,7 +53,7 @@ for site in "${started[@]}"; do
   if registered; then
     echo "start: $site registered with the NVFlare server"
   else
-    echo "start: $site not registered after 60 s; see $ws/log.txt" >&2
+    echo "start: $site not registered after 60 s; see $ws/log.txt (bash deploy/nvflare-vm/logs.sh $site)" >&2
     exit 1
   fi
 done
