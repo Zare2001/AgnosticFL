@@ -53,7 +53,7 @@ for site in "${started[@]}"; do
   if registered; then
     echo "start: $site registered with the NVFlare server"
   else
-    echo "start: $site not registered after 60 s; see $ws/log.txt (bash deploy/nvflare-vm/logs.sh $site)" >&2
+    echo "start: $site not registered after 60 s; see $ws/log.txt" >&2
     exit 1
   fi
 done

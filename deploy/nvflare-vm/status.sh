@@ -26,7 +26,7 @@ for site in "${sites[@]}"; do
     wd=off; [ -e "$ws/.enabled" ] && wd=on
     echo "$site: up (pid $pid, connected to $target = ${ip:-?}, job processes: $jobs, watchdog $wd, data $FLHUB_DATA_DIR/$site.csv)"
   else
-    echo "$site: NOT CONNECTED (pid $pid, server $target = ${ip:-?}; see bash deploy/nvflare-vm/logs.sh $site)"; ok=0
+    echo "$site: NOT CONNECTED (pid $pid, server $target = ${ip:-?}; see $ws/log.txt)"; ok=0
   fi
 done
 [ "$ok" = 1 ] && echo "status: HEALTHY" || echo "status: NOT HEALTHY"

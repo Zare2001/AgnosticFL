@@ -121,7 +121,7 @@ python -m adapters.nvflare.service --admin-kit <admin kit dir> --job-dir <jobs d
 
 `GET /relay/status` on the adapter shows the relay's liveness, the relay job id and the job each client runs. The adapter's keeper and site status have unit tests against a fake FLARE API: [`tests/unit/test_nvflare_adapter.py`](../../tests/unit/test_nvflare_adapter.py) (12 tests; skipped where `nvflare` is not installed).
 
-The hospital side of the testbed has its own scripts (first start, settings and `--help`: [`deploy/nvflare-vm/README.md`](../../deploy/nvflare-vm/README.md)):
+The hospital side of the testbed has its own scripts (step by step: [`deploy/nvflare-vm/README.md`](../../deploy/nvflare-vm/README.md)):
 
 | Script (`deploy/nvflare-vm/`) | What it does |
 |---|---|
@@ -130,7 +130,6 @@ The hospital side of the testbed has its own scripts (first start, settings and 
 | `start.sh [site ...]` | starts each site with its kit's `startup/start.sh` and `FLHUB_DATA_PATH` set, waits for "Successfully registered client", enables a per-minute cron watchdog |
 | `status.sh [site ...]` | per site: client process alive and connected to the server |
 | `stop.sh [site ...]` | stops sites through the kit's `shutdown.fl` and disables their watchdog |
-| `logs.sh [<site>\|watchdog] [-f]` | the last lines of the client logs |
 | `switch_s2.sh` | the one-time switch to job-shipped `flhub_core` (§3) |
 | `extra.sh install\|start\|stop\|status` | the two extra hospitals of the 12-site run |
 
