@@ -37,7 +37,7 @@ A cron watchdog restarts started sites every minute until `stop.sh`. `start.sh` 
 bash deploy/nvflare-vm/status.sh [site ...]  # one line per site; exit 0 and "status: HEALTHY" when all are connected
 ```
 
-Logs: `~/flhub-runtime/nvflare/sites/<site>/log.txt` (client), `<site>/<job id>/log.txt` (training) and `sites/watchdog.log`. Known problems: [troubleshooting](../../docs/frameworks/nvflare.md#7-troubleshooting).
+Logs: `~/flhub-runtime/nvflare/sites/<site>/log.txt` (client), `<site>/<job id>/log.txt` (training) and `sites/watchdog.log`. Known problems: [troubleshooting](../../docs/frameworks/nvflare.md#6-troubleshooting).
 
 ## Stop
 
