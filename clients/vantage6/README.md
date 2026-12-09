@@ -12,4 +12,4 @@ Build from the repository root (pins in `deploy/versions.env`):
     docker build -f clients/vantage6/Dockerfile --build-arg TORCH_VERSION=2.14.1 --build-arg NUMPY_VERSION=2.4.4 \
       --build-arg SAFETENSORS_VERSION=0.8.0 --build-arg VANTAGE6_VERSION=4.15.2 -t <registry-host>:5050/flhub/v6-train:<tag> .
 
-What the client must contain: [the vantage6 guide, "What the hospital runs"](../../docs/frameworks/vantage6.md#what-the-hospital-runs). How a new version reaches the hospitals: [section 3](../../docs/frameworks/vantage6.md#3-set-it-up-with-your-own-vantage6-server) there.
+What the client must contain and how new versions reach the hospitals: [the vantage6 guide](../../docs/frameworks/vantage6.md), §3.
