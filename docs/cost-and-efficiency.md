@@ -248,11 +248,19 @@ Numbers that the sections above do not carry, from the same test runs ([stage-2 
 
 ### NVFlare
 
-- **Memory on the central machine:** relay job 585 MiB, adapter 163 MiB and hub core 44 MiB at a 45 MiB update; adapter 167 MiB and hub core 47 MiB at 512 MiB. The NVFlare client process at a hospital takes 89 to 96 MiB by itself.
-- **Round time on a single host by update size:** 5–6 s at 128 MiB, 9–10 s at 256 MiB, 16–17 s at 512 MiB, 32.8 s at 1024 MiB.
-- **Recovery after a hospital crash:** the client process is back after 3.0 s and back in a relay job after 55.6 s; with `min_sites` the site takes part again 97.2 s after the kill. Extra sites are online 62 s after the request.
-- **NVFlare's own FedAvg against the hub:** the weights differ by 6.3e-04 after round 2 and 0.68 after round 20, because NVFlare aggregates in a different numeric order; mean accuracy of the last five rounds 63.5 % with NVFlare's FedAvg and 66.8 % through the hub.
-- **Adapter code lines by file:** service 239, relay controller 208, admin client 84, job 72; the move from protocol 0.1 to 0.2 changed +313 −94 lines.
+| Measurement | Value |
+|---|---|
+| Memory on the server host with a 45 MiB update | relay job process 585 MiB, adapter 163 MiB, hub core 44 MiB |
+| Memory on the server host with a 512 MiB update | relay job process 3.69 GiB, adapter 167 MiB, hub core 47 MiB |
+| Memory of the NVFlare client process itself, without the training process | 89 to 96 MiB |
+| Round time on a single host with NVFlare's default settings | 128 MiB: 5 to 6 s; 256 MiB: 9 to 10 s; 512 MiB: 16 to 17 s; 1024 MiB: 32.8 s |
+| Hospital crash, all sites required | client process back after 3.0 s, back in a relay job after 55.6 s |
+| Hospital crash, missing sites allowed (`min_sites`) | site back 97.2 s after the kill, after sitting out 4 rounds |
+| Extra hospitals of the 12-hospital run | online 62 s after the request |
+| Weight difference between NVFlare's own FedAvg and the hub (small CNN) | 2.98e-08 after round 1, 6.3e-04 after round 2, 0.68 after round 20; cause: float32 sum in arrival order against float64 sum in fixed order |
+| Accuracy, mean of the last five rounds of that comparison | NVFlare's own FedAvg 63.5 %, hub 66.8 % |
+| Adapter code lines per file | `service.py` 239, `relay_controller.py` 208, `flare_admin.py` 84, `job.py` 72 |
+| Change of the adapter from protocol 0.1 to 0.2 | +313 −94 lines in four files |
 
 ### Flower
 

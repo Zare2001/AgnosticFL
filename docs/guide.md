@@ -79,6 +79,8 @@ The hospitals are the `SITES` line of that file, one entry `<site>:<framework>:<
 | vantage6 | the `vantage6` entries of `SITES`, plus the extra sites | `SITES`; then `deploy/central/vantage6/register_node.sh` per site |
 | Flower | `SITES_FLOWER` in `deploy/central/flower/common.sh` | the environment variable `FLHUB_FLOWER_SITES` |
 
+Site names: the NVFlare and vantage6 deploy scripts accept names of the testbed's pattern only, `nvf-h<N>` and `v6-h<N>` with a number `N`; the Flower scripts accept any name on their list. Hospitals with other names connect through the manual steps of each framework guide (section 3 there).
+
 A run uses the sites that its configuration lists under each adapter ([section 4](#4-train-across-the-frameworks)); `participation: {min_sites: N}` sets how many must answer for a round to count.
 
 **Run `deploy/central/*` only on central** and `deploy/<framework>-vm/*` only on that framework's hospital machine. Every block below names its machine; check the prompt before you paste.
