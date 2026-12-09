@@ -121,16 +121,7 @@ python -m adapters.nvflare.service --admin-kit <admin kit dir> --job-dir <jobs d
 
 `GET /relay/status` on the adapter shows the relay's liveness, the relay job id and the job each client runs. The adapter's keeper and site status have unit tests against a fake FLARE API: [`tests/unit/test_nvflare_adapter.py`](../../tests/unit/test_nvflare_adapter.py) (12 tests; skipped where `nvflare` is not installed).
 
-The hospital side of the testbed has its own scripts (step by step: [`deploy/nvflare-vm/README.md`](../../deploy/nvflare-vm/README.md)):
-
-| Script (`deploy/nvflare-vm/`) | What it does |
-|---|---|
-| `request.sh <site> [--force]` | makes the site's private key and `<site>.request.zip` in `~/flhub-runtime/nvflare/requests/<site>/` (mode 700) and prints the public key hash to send with it; the key never leaves the machine |
-| `install.sh [<site>.signed.zip ...]` | Python environment (`nvflare`, torch, numpy, safetensors; removes an installed `flhub_core`), sha256-verified data files, and each site's kit, built here with `nvflare package` from the operator's signed zip, the site's own key and the root CA fingerprint (`NVF_CA_FINGERPRINT` or `~/flhub-runtime/nvflare/rootCA.fingerprint`) |
-| `start.sh [site ...]` | starts each site with its kit's `startup/start.sh` and `FLHUB_DATA_PATH` set, waits for "Successfully registered client", enables a per-minute cron watchdog |
-| `status.sh [site ...]` | per site: client process alive and connected to the server |
-| `stop.sh [site ...]` | stops sites through the kit's `shutdown.fl` and disables their watchdog |
-| `experiments/extra.sh install\|start\|stop\|status` | the two extra hospitals of the 12-site run |
+The hospital side of the testbed has its own scripts, `request.sh`, `install.sh`, `start.sh`, `status.sh` and `stop.sh`; the steps are in [`deploy/nvflare-vm/README.md`](../../deploy/nvflare-vm/README.md), and each script answers `--help`. `experiments/extra.sh` runs the two extra hospitals of the 12-site run.
 
 The files in [`deploy/nvflare-vm/experiments/`](../../deploy/nvflare-vm/experiments/) are experiment tooling and are not needed to run the hub: fault injection (`inject.sh`, `inject_watch.py`), CPU throttling (`straggler.sh`), link shaping (`netem.sh`), monitoring (`sysmon.sh`, `run_follow.py`), the end-state check (`endstate.sh`) and analysis scripts.
 
