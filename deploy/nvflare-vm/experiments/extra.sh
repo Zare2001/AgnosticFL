@@ -28,8 +28,8 @@ case "${1:-status}" in
     nvf_data materialize --variants organamnist-iid12 --sites "${extra[@]}" --out "$FLHUB_DATA_DIR" \
       --manifests "$REPO/configs/stage2/partitions" | sed 's/^/extra: data /'
     ;;
-  start) bash "$HERE/start.sh" "${extra[@]}" ;;
-  stop) bash "$HERE/stop.sh" "${extra[@]}" ;;
-  status) bash "$HERE/status.sh" "${extra[@]}" ;;
+  start) bash "$HERE/../start.sh" "${extra[@]}" ;;
+  stop) bash "$HERE/../stop.sh" "${extra[@]}" ;;
+  status) bash "$HERE/../status.sh" "${extra[@]}" ;;
   *) echo "usage: $0 {install [<site>.signed.zip ...]|start|stop|status}" >&2; exit 2 ;;
 esac

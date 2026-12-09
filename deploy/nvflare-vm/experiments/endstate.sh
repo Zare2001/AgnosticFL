@@ -24,7 +24,7 @@ w=$(pgrep -fc "inject_watch\.py" || true); [ "${w:-0}" = 0 ]; check $? "no injec
 for x in $NVF_EXTRA_SITES; do
   if nvf_pid_alive "$NVF_SITES_DIR/$x/daemon_pid.fl" || [ -e "$NVF_SITES_DIR/$x/.enabled" ]; then check 1 "extra site $x stopped"; else check 0 "extra site $x stopped"; fi
 done
-h=$(bash "$HERE/status.sh" 2>&1); echo "$h" | sed 's/^/   /'
+h=$(bash "$HERE/../status.sh" 2>&1); echo "$h" | sed 's/^/   /'
 [ "$(echo "$h" | tail -1)" = "status: HEALTHY" ]; check $? "base hospitals connected (status.sh HEALTHY)"
 free_gb=$(df -BG --output=avail / | tail -1 | tr -dc 0-9); echo "   / free ${free_gb} GB"
 [ "$free_gb" -ge 3 ]; check $? "disk >= 3 GB free"
