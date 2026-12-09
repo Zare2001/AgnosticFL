@@ -35,5 +35,7 @@ A new framework guide starts from [frameworks/_template.md](frameworks/_template
 | equivalence check, `INV-1` | a real run compared round by round with the framework-free simulation; the program prints it as `INV-1 … hashes_equal=True` |
 | stage 1, stage 2 | the two test campaigns behind the results: first one FedAvg run across the three frameworks, then the larger study |
 | E1 to E7 | the experiments of stage 2, used in the results pages and file names: E1 data heterogeneity, E2 aggregators, E3 model size, E4a update size, E4b bandwidth, E5 number of sites, E6 robustness, E7 comparison with each framework's own FedAvg |
+| relay | the hub's piece that runs inside the NVFlare server (a job) or the Flower SuperLink (a ServerApp) and passes models between the framework and the adapter |
+| FAB | Flower App Bundle: the package of a Flower app that the SuperLink sends to the SuperNodes |
 | ADR-nnn | a numbered record in [design decisions](design/decisions.md) |
 | reference testbed | the four machines the results were measured on; your own addresses go in [`deploy/topology.env`](../deploy/topology.env) |

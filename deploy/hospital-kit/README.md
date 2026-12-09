@@ -4,7 +4,7 @@ The scripts inside a hospital kit. The operator builds one archive per hospital 
 
 ## Prerequisites
 
-- Linux x86_64 with bash and curl, and outbound TCP to the operator on the framework's port; vantage6 needs Docker usable without `sudo`.
+- Linux x86_64 with bash and curl, and outbound TCP to the operator on the framework's port; vantage6 needs Docker usable without `sudo`. `install.sh` asks for `sudo` once: NVFlare for a line in `/etc/hosts`, vantage6 for Docker's registry setting.
 - The kit archive from the operator: `tar -xzf <site>.tgz && cd flhub-<site>`.
 
 ## Install

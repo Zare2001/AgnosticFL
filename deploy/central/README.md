@@ -34,7 +34,7 @@ Then train: `python -m hub.orchestrator run --config configs/final.yaml` with `~
 ## Status
 
 ```bash
-bash deploy/central/status.sh              # every service and site; exit 0 and "HEALTHY" when all are up
+bash deploy/central/status.sh              # every service and site; exit 0 and "HEALTHY" when all are up (the optional message bus counts)
 ```
 
 Each framework folder has its own `status.sh`. Run-time state and logs are under `~/flhub-runtime/`; the hub core logs to `journalctl -u flhub-hubcore`. Known problems: [troubleshooting](../../docs/guide.md#8-troubleshooting).

@@ -26,6 +26,19 @@ python -m flhub_core.selfcheck                      # determinism check: compare
 - Changes to an adapter must pass the conformance suite against a running deployment of that framework: `python -m pytest tests/conformance --adapter http://127.0.0.1:<port> -v -s` (see the framework guide for the sites it accepts).
 - Changes to the orchestrator or an aggregator must keep runs equal to the simulation: `python -m hub.sim --config <config> --compare <run dir>` must report `hashes_equal=True`.
 
+## Check that everything still works
+
+| Where | Command | Expected |
+|---|---|---|
+| any machine | `bash scripts/setup.sh --dev && source .venv/bin/activate` | the environment with the pinned versions |
+| any machine | `python -m flhub_core.selfcheck` | the digest in [getting started](docs/getting-started.md) |
+| any machine | `python -m pytest` | all pass (some are skipped without the frameworks' packages) |
+| any machine | `python -m pytest tests/conformance --adapter mock` | 12 passed, 1 skipped |
+| any machine | `bash examples/new-framework/check.sh` | twice 12 passed, and `hashes_equal=True` |
+| any machine | `python scripts/docs/check_links.py` | 0 problems |
+| a deployment, on central | `bash deploy/central/status.sh` | every service and site up |
+| a deployment, on central | three rounds per framework, then `python -m hub.sim --config <config> --compare <run dir>` | `hashes_equal=True` |
+
 ## Adding a framework or an aggregator
 
 - New framework adapter: [docs/adding-a-framework.md](docs/adding-a-framework.md). The orchestrator, the hub core and the protocol must not need changes; the conformance suite is the admission test.

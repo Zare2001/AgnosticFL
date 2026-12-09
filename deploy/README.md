@@ -5,7 +5,7 @@ Install, start, stop and status scripts of the reference testbed: one central ma
 | Path | What |
 |---|---|
 | `versions.env` | pinned versions for every machine and image (Python, torch, numpy, frameworks) |
-| `topology.env` | hosts and ports of the reference testbed (a few other scripts here and in `scripts/stage2/` also name its hosts) |
+| `topology.env` | the addresses, ports and hospitals of your deployment; it ships with the reference testbed's values, replace them with yours |
 | [`central/`](central/README.md) | the central machine: hub core, registry, and per framework the server and its adapter (`central/nvflare/`, `central/vantage6/`, `central/flower/`); hospital kits (`hospital_kits.sh`), shipping a new `flhub_core` (`rollout.sh`), your own models and datasets (`plugins.sh`) |
 | [`hospital-kit/`](hospital-kit/README.md) | the scripts inside a kit: install, start, status and stop of the framework's standard client at one hospital |
 | [`nvflare-vm/`](nvflare-vm/README.md), [`vantage6-vm/`](vantage6-vm/README.md), [`flower-vm/`](flower-vm/README.md) | the hospital machines of the testbed: `install.sh`, the credential step (`request.sh`, `make_key.sh`, `keygen.sh`), `start.sh`, `status.sh`, `stop.sh` |
@@ -16,7 +16,7 @@ Every folder has a README with the same five sections (prerequisites, install, s
 **Order of a full deployment:**
 
 1. Central machine: install and start, as in [`central/README.md`](central/README.md).
-2. Each hospital machine: `install.sh`, then the credential step of its README. Every hospital makes its own credential (NVFlare certificate request, vantage6 node key, Flower SuperNode key) and sends only what central needs.
+2. Each hospital machine: `install.sh` and the credential step, in the order of its README. Every hospital makes its own credential (NVFlare certificate request, vantage6 node key, Flower SuperNode key) and sends only what central needs.
 3. Central approves or registers it (`central/nvflare/approve.sh`, `central/vantage6/register_node.sh`, `central/flower/register_node.sh`) and returns the public answer. On the testbed these files travel over the message bus in [`tools/`](../tools/README.md).
 4. Each hospital machine: `start.sh`, then `status.sh`.
 5. Check: `bash deploy/central/status.sh` on the central machine prints `HEALTHY`.

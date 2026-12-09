@@ -1,6 +1,6 @@
 # Guide: deploy AgnosticFL and bring your own algorithm
 
-For three readers: the **operator** who runs the hub, the **hospitals** that join it with their own framework, and whoever **develops a model or training method** for the federation. It collects what was learned while setting up the four-VM testbed on SURF Research Cloud and while moving NVFlare's hello-pt example onto all three frameworks. Background: [architecture](architecture.md), [client contract](client-contract.md), [hello-pt](hello-pt.md).
+For three readers: the **operator** who runs the hub, the **hospitals** that join it with their own framework, and whoever **develops a model or training method** for the federation. It collects what was learned while setting up the four-machine reference testbed and while moving NVFlare's hello-pt example onto all three frameworks. Background: [architecture](architecture.md), [client contract](client-contract.md), [hello-pt](hello-pt.md).
 
 The main idea: every hospital trains with the same library, `flhub_core` (model, data loading, training loop). The framework a hospital runs (NVFlare, vantage6 or Flower) only carries weights to and from the hub. So a new algorithm is a change to `flhub_core`, made once, and it reaches every hospital through each framework's own code channel; the hospitals install nothing of the hub.
 
@@ -81,11 +81,15 @@ The hospitals are the `SITES` line of that file, one entry `<site>:<framework>:<
 
 Site names: the NVFlare and vantage6 deploy scripts accept names of the testbed's pattern only, `nvf-h<N>` and `v6-h<N>` with a number `N`; the Flower scripts accept any name on their list. Hospitals with other names connect through the manual steps of each framework guide (section 3 there).
 
+The run side needs the names too: `configs/stage2/topology.yaml` lists which adapter serves which site, and `configs/final.yaml` lists its sites itself.
+
 A run uses the sites that its configuration lists under each adapter ([section 4](#4-train-across-the-frameworks)); `participation: {min_sites: N}` sets how many must answer for a round to count.
 
 **Run `deploy/central/*` only on central** and `deploy/<framework>-vm/*` only on that framework's hospital machine. Every block below names its machine; check the prompt before you paste.
 
 ### 3.2 Prerequisites
+
+Ubuntu 22.04 or 24.04 with `sudo` rights on every machine.
 
 On every machine: `curl -LsSf https://astral.sh/uv/install.sh | sh && source $HOME/.local/bin/env`, and a clone of the repository in `~/AgnosticFL`.
 
@@ -135,7 +139,7 @@ bash deploy/central/flower/install.sh && bash deploy/central/flower/tls.sh && ba
 bash deploy/central/status.sh
 ```
 
-`status.sh` reports every service; until hospitals connect their sites are offline. The **message bus** line (port 7700) always shows FAIL unless you run the bus; it is optional (requests, public keys and certificates can also go by `scp -3` or e-mail; a vantage6 node key needs a secure channel) and can be ignored. The extra sites `nvf-h7`, `nvf-h8`, `v6-h9`, `v6-h10`, `flw-h11`, `flw-h12` belong to the 12-site test and stay offline.
+`status.sh` reports every service; until hospitals connect their sites are offline. The message bus line (port 7700) shows FAIL unless you run the bus, and `status.sh` then ends with UNHEALTHY and a non-zero exit code; in that case read the lines of the services and sites. The bus it is optional (requests, public keys and certificates can also go by `scp -3` or e-mail; a vantage6 node key needs a secure channel) and can be ignored. The extra sites `nvf-h7`, `nvf-h8`, `v6-h9`, `v6-h10`, `flw-h11`, `flw-h12` belong to the 12-site test and stay offline.
 
 Central creates no hospital credential. It prints two public fingerprints that the hospitals check: the NVFlare root CA (`~/flhub-runtime/nvflare/server/rootCA.fingerprint`) and the sha256 of the Flower CA certificate (`~/flhub-runtime/flower/tls/ca.crt`, printed by `tls.sh`). Until each hospital's own credential is approved or registered ([3.5](#35-hospitals)), no hospital connects. `bash deploy/central/nvflare/check_keys.sh` proves that no NVFlare hospital private key is on central.
 
@@ -182,7 +186,7 @@ Confirm each hash or fingerprint on a second channel (for example by phone): it 
 | Machine | Commands |
 |---|---|
 | NVFlare machine | `bash deploy/nvflare-vm/request.sh nvf-h1` (and `nvf-h2`): send each `requests/<site>/<site>.request.zip` with its printed hash to central, which runs `deploy/central/nvflare/approve.sh <zip> --expect-pubkey <hash>` and returns `<site>.signed.zip` into `~/flhub-runtime/nvflare/incoming/`; write the root CA fingerprint central publishes to `~/flhub-runtime/nvflare/rootCA.fingerprint`; then `bash deploy/nvflare-vm/install.sh && bash deploy/nvflare-vm/start.sh && bash deploy/nvflare-vm/status.sh` |
-| vantage6 machine | `bash deploy/vantage6-vm/make_key.sh v6-h3` (and `v6-h4`): each sends its key encrypted to central and prints `fp=...`; on central, for each: `tools/bus get <id> -o <file> && bash deploy/central/vantage6/register_node.sh <site> <file> --fingerprint <fp>`; back here: `bash deploy/vantage6-vm/make_key.sh <site> --confirm <fp>`; then `bash deploy/vantage6-vm/install.sh && bash deploy/vantage6-vm/start.sh && bash deploy/vantage6-vm/status.sh` |
+| vantage6 machine | `bash deploy/vantage6-vm/make_key.sh v6-h3` (and `v6-h4`): each sends its key encrypted to central and prints `fp=...`; on central, for each: `tools/bus get <id> -o <file> && bash deploy/central/vantage6/register_node.sh <site> <file> --fingerprint <fp>`; back here: `bash deploy/vantage6-vm/make_key.sh <site> --confirm <fp>`; then `bash deploy/vantage6-vm/install.sh && bash deploy/vantage6-vm/start.sh && bash deploy/vantage6-vm/status.sh`. Without the message bus ([`tools/`](../tools/README.md)): `make_key.sh <site> --no-send`, then give `~/flhub-runtime/vantage6/keys/<site>.key` to the operator over a secure channel. |
 | Flower machine | `bash deploy/flower-vm/install.sh`; once per site `bash deploy/flower-vm/keygen.sh flw-h5` (and `flw-h6`): send each `~/flhub-runtime/flower/keys/<site>.pub` with its printed sha256 to central, which runs `register_node.sh add` (above); copy the CA certificate from your laptop: `scp -3 <user>@<central-ip>:flhub-runtime/flower/tls/ca.crt <user>@<flower-ip>:flhub-runtime/flower/ca.crt` and compare its `sha256sum` with what `tls.sh` printed; then `bash deploy/flower-vm/start.sh`, `sleep 30; bash deploy/flower-vm/status.sh` (the scripts use TLS and the site's key as soon as `~/flhub-runtime/flower/ca.crt` exists) |
 
 To switch from B to A, stop B first (`bash deploy/<framework>-vm/stop.sh`, which also disables its watchdog).
@@ -358,8 +362,8 @@ A vantage6 node offers only the files that exist when it starts: after adding a 
 
 ### 6.6 Test before anything runs at a hospital
 
-1. **Unit test** next to [`tests/unit/test_hello_pt.py`](../tests/unit/test_hello_pt.py): shapes, parameter count, deterministic training. `python -m pytest`; `python -m flhub_core.selfcheck` must keep its digest unless you changed what it checks.
-2. **Your data, one site, no federation** (a hospital can do this on its own machine):
+1. Unit test next to [`tests/unit/test_hello_pt.py`](../tests/unit/test_hello_pt.py): shapes, parameter count, deterministic training. `python -m pytest`; `python -m flhub_core.selfcheck` must keep its digest unless you changed what it checks.
+2. Your data, one site, no federation (a hospital can do this on its own machine):
 
    ```python
    from flhub_core.data import load_site
@@ -372,8 +376,8 @@ A vantage6 node offers only the files that exist when it starts: after adding a 
    print(n, metrics)      # train_loss, train_acc, train_time_s, ...
    ```
 
-3. **The federation without frameworks**: `python -m hub.sim --config my-run.yaml --runs-dir /tmp/runs` (all sites in one process; it downloads the public dataset and splits it in memory, so public datasets only).
-4. **Each framework on one machine**: the three `run_local.py` examples of [section 2](#2-try-everything-on-one-machine) run the library's framework code paths with the default configuration.
+3. The federation without frameworks: `python -m hub.sim --config my-run.yaml --runs-dir /tmp/runs` (all sites in one process; it downloads the public dataset and splits it in memory, so public datasets only).
+4. Each framework on one machine: the three `run_local.py` examples of [section 2](#2-try-everything-on-one-machine) run the library's framework code paths with the default configuration.
 
 ### 6.7 Ship it
 
