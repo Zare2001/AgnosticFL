@@ -385,7 +385,7 @@ It checks dispatch, collect, cancel, subset rounds, partial collect, offline sit
 
 ### 4.6 The reference testbed
 
-[`deploy/central/flower/`](../../deploy/central/flower/) runs the server side (§2.7). [`deploy/flower-vm/`](../../deploy/flower-vm/) runs two hospitals on one VM:
+[`deploy/central/flower/`](../../deploy/central/flower/) runs the server side (§2.7). [`deploy/flower-vm/`](../../deploy/flower-vm/) runs two hospitals on one VM ([README](../../deploy/flower-vm/README.md); every script prints its usage with `--help`):
 
 | Command | What it does |
 |---|---|
