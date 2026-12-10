@@ -17,7 +17,7 @@ bash deploy/flower-vm/install.sh          # environment, site data, watchdog cro
 bash deploy/flower-vm/keygen.sh <site>    # with TLS only, once per site
 ```
 
-The sites are `flw-h5` and `flw-h6`, the testbed's example names; `FLHUB_FLOWER_NODES="<site>:<local port> ..."` sets others.
+The sites are the `flower` sites of `SITES` in `deploy/topology.env` (on the testbed `flw-h5` and `flw-h6`), with local ports from 9094 up; `FLHUB_FLOWER_NODES="<site>:<local port> ..."` sets others. A site name has lowercase letters, digits and hyphens only. For a site that is not one of the benchmark sites, put its data in `~/flhub-data/<site>.csv`.
 
 `keygen.sh` prints the path and the sha256 of the public key. Send both to the operator, who registers the key (`deploy/central/flower/register_node.sh add <site> <site>.pub --expect-sha256 <hex>`). The private key never leaves this machine.
 

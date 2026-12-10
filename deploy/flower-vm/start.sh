@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Start both hospital SuperNodes (standard flower-supernode) against the SuperLink (idempotent).
+# Start the hospital SuperNodes (standard flower-supernode) against the SuperLink (idempotent).
 # The only hub-specific settings are the SuperLink address and the node config (site id, data file).
 #   bash deploy/flower-vm/start.sh                              # central SuperLink
 #   FLHUB_SUPERLINK=127.0.0.1:9092 bash deploy/flower-vm/start.sh   # island SuperLink
@@ -20,12 +20,9 @@ for entry in $NODES; do
     continue
   fi
   # base file <site>.csv, or at least one provisioned data variant <variant>-<site>.csv next to it
-  have_data=0
-  for f in "$DATA_DIR/$site.csv" "$DATA_DIR"/*-"$site".csv; do
-    if [ -f "$f" ]; then have_data=1; break; fi
-  done
-  [ "$have_data" = 1 ] || { echo "$site: no data in $DATA_DIR (<site>.csv or <variant>-<site>.csv);" \
-      "bash deploy/flower-vm/install.sh makes the benchmark files" >&2; exit 1; }
+  [[ "$site" =~ $SITE_RULE ]] || { echo "$site: a site name has lowercase letters, digits and hyphens only ($SITE_RULE)" >&2; exit 2; }
+  has_data "$site" || { echo "$site: no data in $DATA_DIR (<site>.csv or <variant>-<site>.csv);" \
+      "$(data_hint "$site")" >&2; exit 1; }
   if [ "$FLOWER_TLS" = 1 ]; then
     [ -f "$FLOWER_CA" ] || { echo "$site: FLOWER_TLS=1 but no CA certificate $FLOWER_CA (from central)" >&2; exit 1; }
     [ -f "$KEY_DIR/$site" ] || { echo "$site: FLOWER_TLS=1 but no key $KEY_DIR/$site (bash deploy/flower-vm/keygen.sh $site)" >&2; exit 1; }
