@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Health of the hospital SuperNodes: process alive and a TCP connection to the SuperLink.
-# Exit 0 only if both SuperNodes are healthy. (Authoritative view: the adapter's discover.)
+# Exit 0 only if every SuperNode is healthy. (Authoritative view: the adapter's discover.)
 case "${1:-}" in -h|--help) sed -n '2,/^[^#]/{/^#/!q;s/^# \{0,1\}//;p}' "$0"; exit 0 ;; esac  # --help prints the header above
 set -uo pipefail
 . "$(dirname "$0")/common.sh"
@@ -12,6 +12,7 @@ for entry in $NODES; do
   pidf="$RUNTIME/run/supernode-$site.pid"
   if ! pid_alive "$pidf"; then
     hint=""; [ "$HINTS" = 1 ] && hint="; start: bash deploy/flower-vm/start.sh"
+    has_data "$site" || hint="; no data: $(data_hint "$site")"
     echo "$site: DOWN (not running$hint)"; ok=1; continue
   fi
   pid="$(pgrep -P "$(cat "$pidf")" | head -1)"   # flower-supernode under supernode.sh
