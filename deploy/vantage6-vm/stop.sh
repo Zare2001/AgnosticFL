@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Stop the vantage6 nodes v6-h3 and v6-h4 (idempotent) and disable their watchdog, so that they
+# Stop the vantage6 nodes of this VM (idempotent) and disable their watchdog, so that they
 # stay down until the next start.sh.
 # Usage: bash deploy/vantage6-vm/stop.sh
 case "${1:-}" in -h|--help) sed -n '2,/^[^#]/{/^#/!q;s/^# \{0,1\}//;p}' "$0"; exit 0 ;; esac  # --help prints the header above

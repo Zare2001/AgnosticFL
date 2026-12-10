@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Start the vantage6 nodes v6-h3 and v6-h4 (standard `v6 node start`) and wait until both are
+# Start the vantage6 nodes of this VM (topology.env; testbed v6-h3, v6-h4) and wait until all are
 # connected to the server. Idempotent: running nodes are left alone. Needs install.sh first.
 # Also marks the nodes as enabled for the watchdog cron entry (install.sh) that re-runs this
 # script every minute, so a node that exits (Docker restart, crash) comes back; stop.sh clears it.
@@ -15,6 +15,7 @@ log() { echo "[v6-vm-start] $*"; }
 touch "$V6_NODE_RT/nodes.enabled"
 for s in $V6_BASE_SITES; do
   [ -f "$HOME/.config/vantage6/node/$s.yaml" ] || { echo "no node config for $s: run deploy/vantage6-vm/install.sh" >&2; exit 1; }
+  site_has_data "$s" || { no_data_hint "$s" >&2; exit 1; }
   if node_start "$s"; then log "started node $s"; fi
 done
 for s in $V6_BASE_SITES; do

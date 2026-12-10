@@ -140,7 +140,9 @@ New training code needs no hospital step: build and push a new tag, set `V6_ALGO
 
 The admission test for an adapter is the conformance suite. It compares every returned model with local training on the same data, so it needs two test organisations with the project's benchmark data. See [adding a framework](../adding-a-framework.md).
 
-The reference testbed does all of the above with scripts. The central side is in [`deploy/central/README.md`](../../deploy/central/README.md) and the hospital side in [`deploy/vantage6-vm/README.md`](../../deploy/vantage6-vm/README.md). Its site names `v6-h3` and `v6-h4` are examples. The adapter accepts any organisation name in `--sites`; the testbed's key script accepts only names of the form `v6-h<N>`, so with other names follow the steps above by hand. A single hospital can use a [hospital kit](../guide.md) instead.
+The reference testbed does all of the above with scripts. The central side is in [`deploy/central/README.md`](../../deploy/central/README.md) and the hospital side in [`deploy/vantage6-vm/README.md`](../../deploy/vantage6-vm/README.md). Its site names `v6-h3` and `v6-h4` are examples.
+
+The adapter accepts any organisation name in `--sites`. The scripts accept any name of lowercase letters, digits and hyphens that is a vantage6 site of `SITES` in [`deploy/topology.env`](../../deploy/topology.env); a site that is not one of the benchmark sites brings its own data file, `~/flhub-data/<site>.csv`. A single hospital can use a [hospital kit](../guide.md) instead.
 
 ## 4. Configuration
 
