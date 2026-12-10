@@ -70,7 +70,7 @@ The run directory is `/tmp/agnosticfl/runs/mock-3r-<UTC time>`, with the symlink
 python -m hub.sim --config configs/mock-3r.yaml --runs-dir /tmp/agnosticfl/runs --compare /tmp/agnosticfl/runs/mock-3r-latest
 ```
 
-`hub.sim` runs the same configuration in one process: the same `flhub_core.train`, the same aggregator, the same participants. With `--compare` it checks the real run against the simulation round by round (the equivalence check, INV-1) and prints:
+`hub.sim` runs the same configuration in one process: the same `flhub_core.train`, the same aggregator, the same participants. With `--compare` it checks the real run against the simulation round by round (the equivalence check; the output calls it `INV-1`) and prints:
 
 ```
 INV-1 full sim vs /tmp/agnosticfl/runs/mock-3r-latest: hashes_equal=True max_abs_diff=0.000e+00 -> PASS
@@ -99,5 +99,5 @@ rm -rf /tmp/agnosticfl
 
 - Use an existing federation. Pick the guide for your framework: [NVFlare](frameworks/nvflare.md), [vantage6](frameworks/vantage6.md) or [Flower](frameworks/flower.md). Each guide covers the server-side adapter, the code a hospital runs, and deployment next to an existing framework server; [Deployment](deployment.md) covers the shared parts.
 - Understand the system. [Architecture](architecture.md) explains one round step by step, [Protocol](protocol.md) is the contract between the orchestrator and the adapters, and [Client contract](client-contract.md) is what every hospital-side client must do.
-- Configure runs. Stage-1 configurations (`configs/final.yaml`, `configs/mock-3r.yaml`) list their adapters inline. Stage-2 configurations (`configs/stage2/`) add data partitions, models, aggregators and participation policies, and map sites to adapters through `configs/stage2/topology.yaml`; see [Reproducing results](reproducing-results.md) and [Aggregators](aggregators.md).
+- Configure runs. The first study's configurations (`configs/final.yaml`, `configs/mock-3r.yaml`) list their adapters inline. The larger study's configurations (`configs/stage2/`) add data partitions, models, aggregators and participation policies, and map sites to adapters through `configs/stage2/topology.yaml`; see [Reproducing results](reproducing-results.md) and [Aggregators](aggregators.md).
 - Add a framework. See [Adding a framework](adding-a-framework.md).

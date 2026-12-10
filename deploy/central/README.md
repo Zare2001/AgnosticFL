@@ -18,7 +18,7 @@ bash deploy/central/vantage6/install.sh    # vantage6 server, algorithm image in
 bash deploy/central/flower/install.sh && bash deploy/central/flower/tls.sh   # Flower environment, CA and SuperLink certificate
 ```
 
-To add a hospital, give it an entry `<site>:<framework>:<data partition>` in `SITES` of [`../topology.env`](../topology.env). A site name is lowercase letters, digits and hyphens, at most 63 characters (for example `st-mary-1`); scripts refuse names that are not listed there.
+To add a hospital, give it an entry `<site>:<framework>:<data partition>` in `SITES` of [`../topology.env`](../topology.env). A site name is lowercase letters, digits and hyphens, at most 63 characters (for example `st-mary-1`); scripts refuse names that are not listed there. A running framework keeps its old list: afterwards run `stop.sh` and `start.sh` of NVFlare or Flower, or `install.sh` and `start.sh` of vantage6 ([guide, section 3.1](../../docs/guide.md#31-machines)). Then build the hospital's kit and add the site to the run configuration (`configs/stage2/topology.yaml`).
 
 Central makes no hospital credential. Each hospital makes its own and central only approves or registers it: `nvflare/approve.sh`, `vantage6/register_node.sh`, `flower/register_node.sh`. One kit per hospital: `hospital_kits.sh` ([`../hospital-kit/`](../hospital-kit/README.md)).
 

@@ -152,7 +152,7 @@ python -m pytest tests/conformance --adapter http://127.0.0.1:<adapter port> --h
 
 Two things to know before you run it:
 
-- The suite trains the same data locally and compares. The sites under test must therefore carry benchmark names (`nvf-h1`, `v6-h3`, `flw-h5` and so on; the list is `SITES` in [`deploy/topology.env`](../deploy/topology.env)) and the data written by `python -m flhub_core.data materialize`. Give two test clients of your framework such names. Do not run the suite on real hospitals.
+- The suite trains the same data locally and compares. The sites under test must therefore carry benchmark names (the [benchmark sites](README.md#terms-used-in-these-pages): `nvf-h1` to `flw-h6` and the extra sites `nvf-h7` to `flw-h12`, listed in [`data.py`](../flhub_core/src/flhub_core/data.py) and [`partition.py`](../flhub_core/src/flhub_core/partition.py)) and the data written by `python -m flhub_core.data materialize`. Give two test clients of your framework such names. Do not run the suite on real hospitals.
 - `python -m pytest tests/conformance --adapter mock` tests the suite itself, without any framework.
 
 ## Step 5. Add deployment scripts and a run configuration

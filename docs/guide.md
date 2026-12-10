@@ -26,7 +26,7 @@ The main idea: every hospital trains with the same library, `flhub_core` (model,
 | framework server | NVFlare server, vantage6 server, Flower SuperLink, unchanged | central |
 | hospital client | the framework's standard client: NVFlare client, vantage6 node, Flower SuperNode | hospitals |
 | `flhub_core` | the shared training code; the only code that must be identical everywhere | shipped to the hospitals by each framework |
-| site | one hospital's id: `nvf-h1`, `nvf-h2` (NVFlare), `v6-h3`, `v6-h4` (vantage6), `flw-h5`, `flw-h6` (Flower) | |
+| site | one hospital's id, a free name (section 3.1); the testbed's are `nvf-h1`, `nvf-h2` (NVFlare), `v6-h3`, `v6-h4` (vantage6), `flw-h5`, `flw-h6` (Flower) | |
 | data variant | `<dataset>-<partition>`, e.g. `cifar10-iid`; a hospital holds it as `<variant>-<site>.csv` | hospitals |
 | kit | one archive per hospital: its credentials plus install/start/stop/status scripts | made on central |
 
@@ -77,9 +77,11 @@ The hospitals are the `SITES` line of that file, one entry `<site>:<framework>:<
 |---|---|---|
 | NVFlare | the `nvflare` entries of `SITES`, plus `NVF_EXTRA_SITES` | `SITES`, or the environment variable `NVF_SITES` |
 | vantage6 | the `vantage6` entries of `SITES`, plus `V6_EXTRA_SITES` | `SITES`; then `deploy/central/vantage6/register_node.sh` per site |
-| Flower | the `flower` entries of `SITES`, plus `flw-h11 flw-h12` | `SITES`, or the environment variable `FLHUB_FLOWER_SITES` |
+| Flower | the `flower` entries of `SITES`, plus `FLOWER_EXTRA_SITES` | `SITES`, or the environment variable `FLHUB_FLOWER_SITES` |
 
-Site names are free: lowercase letters, digits and hyphens, at most 63 characters (for example `st-mary-1`). NVFlare puts the name in the hospital's certificate as its organisation, with `_` for `-`; the testbed's `nvf-h<N>` keep `hospital<N>`. Only the testbed's names have demo data: for any other name, put the hospital's own file in `<data dir>/<site>.csv` (format in [client contract](client-contract.md)); the install scripts say so.
+Site names are free: lowercase letters, digits and hyphens, at most 63 characters (for example `st-mary-1`). NVFlare puts the name in the hospital's certificate as its organisation, with `_` for `-`; the testbed's `nvf-h<N>` keep `hospital<N>`. Only the testbed's names have demo data. For any other name, put the hospital's own files in its data directory (`~/flhub-data`): `<variant>-<site>.csv` for each data variant the runs use (for example `cifar10-iid-st-mary-1.csv`), and `<site>.csv` only for runs that name no variant (`configs/final.yaml`). The format is in the [client contract](client-contract.md); the install scripts say which file is missing.
+
+A framework that is already running keeps its old site list. After changing `SITES` on central, run `stop.sh` and then `start.sh` in `deploy/central/nvflare/` or `deploy/central/flower/`; for vantage6 run `install.sh` (it writes the adapter's site list) and then `start.sh` in `deploy/central/vantage6/`. Hospital kits (section 7) are built for the sites of `SITES`; a name only in an extra list gets a kit only if it starts with `nvf-`, `v6-` or `flw-`.
 
 The run side needs the names too: `configs/stage2/topology.yaml` lists which adapter serves which site, and `configs/final.yaml` lists its sites itself.
 
@@ -139,7 +141,7 @@ bash deploy/central/flower/install.sh && bash deploy/central/flower/tls.sh && ba
 bash deploy/central/status.sh
 ```
 
-`status.sh` reports every service; until hospitals connect their sites are offline. The message bus line (port 7700) shows FAIL unless you run the bus, and `status.sh` then ends with UNHEALTHY and a non-zero exit code; in that case read the lines of the services and sites. The bus it is optional (requests, public keys and certificates can also go by `scp -3` or e-mail; a vantage6 node key needs a secure channel) and can be ignored. The extra sites `nvf-h7`, `nvf-h8`, `v6-h9`, `v6-h10`, `flw-h11`, `flw-h12` belong to the 12-site test and stay offline.
+`status.sh` reports every service; until hospitals connect their sites are offline. The message bus line (port 7700) shows FAIL unless you run the bus, and `status.sh` then ends with UNHEALTHY and a non-zero exit code; in that case read the lines of the services and sites. The bus is optional (requests, public keys and certificates can also go by `scp -3` or e-mail; a vantage6 node key needs a secure channel) and can be ignored. The extra sites `nvf-h7`, `nvf-h8`, `v6-h9`, `v6-h10`, `flw-h11`, `flw-h12` belong to the 12-site test and stay offline.
 
 Central creates no hospital credential. It prints two public fingerprints that the hospitals check: the NVFlare root CA (`~/flhub-runtime/nvflare/server/rootCA.fingerprint`) and the sha256 of the Flower CA certificate (`~/flhub-runtime/flower/tls/ca.crt`, printed by `tls.sh`). Until each hospital's own credential is approved or registered ([3.5](#35-hospitals)), no hospital connects. `bash deploy/central/nvflare/check_keys.sh` proves that no NVFlare hospital private key is on central.
 
@@ -185,13 +187,13 @@ Confirm each hash or fingerprint on a second channel (for example by phone): it 
 
 | Machine | Commands |
 |---|---|
-| NVFlare machine | `bash deploy/nvflare-vm/request.sh nvf-h1` (and `nvf-h2`): send each `requests/<site>/<site>.request.zip` with its printed hash to central, which runs `deploy/central/nvflare/approve.sh <zip> --expect-pubkey <hash>` and returns `<site>.signed.zip` into `~/flhub-runtime/nvflare/incoming/`; write the root CA fingerprint central publishes to `~/flhub-runtime/nvflare/rootCA.fingerprint`; then `bash deploy/nvflare-vm/install.sh && bash deploy/nvflare-vm/start.sh && bash deploy/nvflare-vm/status.sh` |
+| NVFlare machine | `bash deploy/nvflare-vm/install.sh` (Python environment and data; it stops at the missing startup kits); `bash deploy/nvflare-vm/request.sh nvf-h1` (and `nvf-h2`): send each `requests/<site>/<site>.request.zip` with its printed hash to central, which runs `deploy/central/nvflare/approve.sh <zip> --expect-pubkey <hash>` and returns `<site>.signed.zip` into `~/flhub-runtime/nvflare/incoming/`; write the root CA fingerprint central publishes to `~/flhub-runtime/nvflare/rootCA.fingerprint`; then `bash deploy/nvflare-vm/install.sh && bash deploy/nvflare-vm/start.sh && bash deploy/nvflare-vm/status.sh` |
 | vantage6 machine | `bash deploy/vantage6-vm/make_key.sh v6-h3` (and `v6-h4`): each sends its key encrypted to central and prints `fp=...`; on central, for each: `tools/bus get <id> -o <file> && bash deploy/central/vantage6/register_node.sh <site> <file> --fingerprint <fp>`; back here: `bash deploy/vantage6-vm/make_key.sh <site> --confirm <fp>`; then `bash deploy/vantage6-vm/install.sh && bash deploy/vantage6-vm/start.sh && bash deploy/vantage6-vm/status.sh`. Without the message bus ([`tools/`](../tools/README.md)): `make_key.sh <site> --no-send`, then give `~/flhub-runtime/vantage6/keys/<site>.key` to the operator over a secure channel. |
 | Flower machine | `bash deploy/flower-vm/install.sh`; once per site `bash deploy/flower-vm/keygen.sh flw-h5` (and `flw-h6`): send each `~/flhub-runtime/flower/keys/<site>.pub` with its printed sha256 to central, which runs `register_node.sh add` (above); copy the CA certificate from your laptop: `scp -3 <user>@<central-ip>:flhub-runtime/flower/tls/ca.crt <user>@<flower-ip>:flhub-runtime/flower/ca.crt` and compare its `sha256sum` with what `tls.sh` printed; then `bash deploy/flower-vm/start.sh`, `sleep 30; bash deploy/flower-vm/status.sh` (the scripts use TLS and the site's key as soon as `~/flhub-runtime/flower/ca.crt` exists) |
 
 To switch from B to A, stop B first (`bash deploy/<framework>-vm/stop.sh`, which also disables its watchdog).
 
-When `bash deploy/central/status.sh` lists all six base sites online, the federation is ready.
+When `bash deploy/central/status.sh` lists every site of `SITES` online, the federation is ready.
 
 ## 4. Train across the frameworks
 

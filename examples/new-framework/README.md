@@ -72,7 +72,7 @@ Run again on 2026-12-09 on `central/ergonomics` (`flhub_core` 0.3.0+e41b07637e67
 | `bash examples/new-framework/check.sh` | direct skeleton: 12 passed, 1 skipped (the data-variant test); orchestrator `"status": "finished"`, `"final/test_acc": 0.625` after three rounds; `INV-1 full sim vs …/toy-3r-latest: hashes_equal=True max_abs_diff=0.000e+00 -> PASS`; relay skeleton: 12 passed, 1 skipped; 44 s including the first PneumoniaMNIST download; afterwards no process of the run is left |
 | `FLHUB_VARIANT=organamnist-dir0.3 bash examples/new-framework/check.sh` | both skeletons 13 passed; orchestrator and INV-1 as above; 50 s with OrganAMNIST already downloaded (the download, 38 MB, took most of 11 min in another run); no process left |
 | The script interrupted 12 s after its start, during the direct skeleton's conformance run: `timeout 12`, SIGHUP to the script, Ctrl-C (SIGINT to its process group), SIGTERM to its process group, SIGTERM to the script (`kill`) | exit 124, 129, 130, 143 and 143 (in this order); the script ends at once, after Ctrl-C within 1.2 s; 5, 30 and 90 s later no process of the run and no temporary directory is left |
-| `python -m pytest`; `python -m pytest tests/conformance --adapter mock` | 79 passed, 16 skipped; 12 passed, 1 skipped, as in getting started (the examples add no tests to the default run) |
+| `python -m pytest`; `python -m pytest tests/conformance --adapter mock` | 93 passed, 15 skipped (2026-12-09); 12 passed, 1 skipped, as in getting started (the examples add no tests to the default run) |
 
 ## From the skeleton to an adapter
 

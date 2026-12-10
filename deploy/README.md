@@ -19,6 +19,6 @@ Every folder has a README with the same five sections (prerequisites, install, s
 2. Each hospital machine: `install.sh` and the credential step, in the order of its README. Every hospital makes its own credential (NVFlare certificate request, vantage6 node key, Flower SuperNode key) and sends only what central needs.
 3. Central approves or registers it (`central/nvflare/approve.sh`, `central/vantage6/register_node.sh`, `central/flower/register_node.sh`) and returns the public answer. On the testbed these files travel over the message bus in [`tools/`](../tools/README.md).
 4. Each hospital machine: `start.sh`, then `status.sh`.
-5. Check: `bash deploy/central/status.sh` on the central machine prints `HEALTHY`.
+5. Check: `bash deploy/central/status.sh` on the central machine prints `HEALTHY`. The message bus counts in that check; without the bus it prints `UNHEALTHY`, and the lines of the other services tell whether they are up ([guide, section 3.4](../docs/guide.md#34-central)).
 
 The scripts assume Ubuntu (tested on 22.04 and 24.04), `uv`, Docker (central and vantage6 machines), the paths in `topology.env` and run-time state under `~/flhub-runtime/` (never inside the repository). Credentials live in the run-time directories and in `~/.flhub/secrets.env`, never in git.

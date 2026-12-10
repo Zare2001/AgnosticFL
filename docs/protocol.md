@@ -1,6 +1,6 @@
 # flhub/0.2: adapter protocol
 
-Status: flhub/0.1 is fixed since 2026-10-13; flhub/0.2 adds optional fields only ([section 7](#7-flhub02-backward-compatible-extensions); decision record ADR-008). Reference implementation: `adapters/common/` (server side) and `adapters/common/rpcclient.py` (orchestrator side).
+Status: flhub/0.1 is fixed since 2026-10-13; flhub/0.2 adds optional fields only ([section 7](#7-flhub02-backward-compatible-extensions); see the [design decisions](design/decisions.md)). Reference implementation: `adapters/common/` (server side) and `adapters/common/rpcclient.py` (orchestrator side).
 
 The translation layer between the framework-free orchestrator and one framework: one small, versioned protocol; each framework gets an adapter that speaks it; the orchestrator never contains framework code. Changes need a decision record ([design/decisions.md](design/decisions.md)) and a version bump (`flhub/0.2`).
 
@@ -99,7 +99,7 @@ Weights blobs are `safetensors` files of float32 tensors keyed by the `flhub_cor
 
 The cells describe the adapters as implemented for the tested versions; the framework guides ([NVFlare](frameworks/nvflare.md), [vantage6](frameworks/vantage6.md), [Flower](frameworks/flower.md)) have the details.
 
-**Relay pattern** (NVFlare, Flower; internal to an adapter, not part of the protocol): the framework's server-side workflow runs inside the framework server and long-polls its adapter (`GET /relay/next`, `POST /relay/result`, `/relay/progress`, `/relay/sites` (the relay reports which sites are online; without it no round starts), `/relay/shutdown`, `GET /relay/status`; flhub/0.2 adds `POST /relay/site_result`, `POST /relay/site_error` and `GET /relay/job`, section 7); weights travel as hub-core blob refs. The Flower adapter adds `POST /relay/beat`, a liveness beat of its relay run (decision record ADR-016). Implemented once in `adapters/common/relay.py` (`RelayAdapter`, `RelayClient`).
+**Relay pattern** (NVFlare, Flower; internal to an adapter, not part of the protocol): the framework's server-side workflow runs inside the framework server and long-polls its adapter (`GET /relay/next`, `POST /relay/result`, `/relay/progress`, `/relay/sites` (the relay reports which sites are online; without it no round starts), `/relay/shutdown`, `GET /relay/status`; flhub/0.2 adds `POST /relay/site_result`, `POST /relay/site_error` and `GET /relay/job`, section 7); weights travel as hub-core blob refs. The Flower adapter adds `POST /relay/beat`, a liveness beat of its relay run ([design decisions](design/decisions.md)). Implemented once in `adapters/common/relay.py` (`RelayAdapter`, `RelayClient`).
 
 ## 6. Adding a new framework
 

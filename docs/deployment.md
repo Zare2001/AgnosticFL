@@ -50,7 +50,7 @@ The hub adds no credentials at the hospitals. Keep the operator's credentials in
 - `GET /health` on the hub core and on every adapter answers `{"ok": true, ...}` when the service is up.
 - `discover` (JSON-RPC) lists every site of an adapter with `online`, `offline` or `unknown`; a run needs only its own sites online.
 - The relays report their liveness at `GET /relay/status` on their adapter.
-- On the testbed, `bash deploy/central/status.sh` checks all of this and exits 0 only if every service is up and every base site online (`HEALTHY`); each hospital machine has its own `status.sh`.
+- On the testbed, `bash deploy/central/status.sh` checks all of this and exits 0 only if every service, the optional message bus included, is up and every site of `SITES` online (`HEALTHY`); without the bus read the other lines; each hospital machine has its own `status.sh`.
 
 ## The reference testbed
 

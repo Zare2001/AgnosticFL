@@ -37,7 +37,7 @@ Each finding is described with its cause in the framework guide's section "Limit
 4. Task listings load every stored input and result; deleting a task with subtasks orphans their runs.
 5. Nodes never delete their task folders.
 6. The large-result store is not usable (1 MiB upload chunks against uWSGI's 1 MiB limit).
-7. The command-line tool has formatting bugs on Python 3.11 (worked around, ADR-005 in [design/decisions.md](design/decisions.md)).
+7. The command-line tool has formatting bugs on Python 3.11 (worked around, see [design decisions](design/decisions.md)).
 
 **Flower 1.39.0** ([guide](frameworks/flower.md#5-limits-and-known-issues)):
 
@@ -97,5 +97,5 @@ What would lift the NVFlare limits:
 - One relay job per hospital isolates sites: a crash or restart at one hospital no longer touches the others, at the cost of one server job process per site.
 - Rejoining a running job would remove the adapter's job restart between rounds. This needs NVFlare support.
 - A lower `task_request_interval` helps where latency matters and models are small.
-- `ScriptRunner(..., launch_external_process=True)` would make the job's `flhub_core` win over an installed copy, so a rollout would need no hospital step. It was not used because it adds a pipe hop to every model transfer ([design decisions](design/decisions.md), ADR-018).
+- `ScriptRunner(..., launch_external_process=True)` would make the job's `flhub_core` win over an installed copy, so a rollout would need no hospital step. It was not used because it adds a pipe hop to every model transfer ([design decisions](design/decisions.md)).
 - Hardening: bind the admin port to loopback (`admin_host` in `fed_server.json`), give the custom-code permission only to a dedicated submitter role, and ship the hospital code as a signed package instead of job custom code.
