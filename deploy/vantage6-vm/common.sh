@@ -23,7 +23,7 @@ site_has_data() {
   compgen -G "$V6_DATA_DIR/*-$1.csv" >/dev/null
 }
 # no_data_hint SITE: what to do for a site without data files
-no_data_hint() { echo "$1: not a benchmark site; put its data in $V6_DATA_DIR/$1.csv"; }
+no_data_hint() { echo "$1: not a benchmark site; put its data in $V6_DATA_DIR: <variant>-$1.csv per data variant the runs use, $1.csv for runs without a variant"; }
 
 # need CMD HINT: stop with a readable message when a required program is missing
 need() {
