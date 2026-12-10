@@ -134,7 +134,7 @@ The hub reuses an NVFlare 2.9 project as it is: the server, its provisioning and
 
 The conformance suite (`pytest tests/conformance --adapter http://127.0.0.1:8811`) compares every returned update with local training on the project's benchmark data. It tests the adapter with test clients that carry the benchmark site names, not your real hospitals.
 
-If you have no NVFlare server yet, the repository's scripts build a complete one. [`deploy/central/README.md`](../../deploy/central/README.md) covers the server host and [`deploy/nvflare-vm/README.md`](../../deploy/nvflare-vm/README.md) a hospital machine. They take host addresses and ports from [`deploy/topology.env`](../../deploy/topology.env) (`FLHUB_CENTRAL_IP`, `FLHUB_CENTRAL_HOSTNAME`, `NVFLARE_FL_PORT`, `SITES`), so set your own values there. A single hospital can also use a self-contained kit: [`deploy/hospital-kit/README.md`](../../deploy/hospital-kit/README.md).
+If you have no NVFlare server yet, the repository's scripts build a complete one. [`deploy/central/README.md`](../../deploy/central/README.md) covers the server host and [`deploy/nvflare-vm/README.md`](../../deploy/nvflare-vm/README.md) a hospital machine. They take host addresses and ports from [`deploy/topology.env`](../../deploy/topology.env) (`FLHUB_CENTRAL_IP`, `FLHUB_CENTRAL_HOSTNAME`, `NVFLARE_FL_PORT`, `SITES`), so set your own values there. A site name may use lowercase letters, digits and `-`; its NVFlare organisation is the name with `-` replaced by `_`. A single hospital can also use a self-contained kit: [`deploy/hospital-kit/README.md`](../../deploy/hospital-kit/README.md).
 
 Credentials in those scripts follow NVFlare's distributed provisioning (`nvflare cert` and `nvflare package`):
 
