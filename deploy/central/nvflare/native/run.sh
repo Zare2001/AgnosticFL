@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# E7 native baseline on central: NVFlare's built-in FedAvg on the run's NVFlare hospitals, no hub.
+# Native baseline (experiment E7) on central: NVFlare's built-in FedAvg on the run's NVFlare hospitals, no hub.
 #   bash deploy/central/nvflare/native/run.sh configs/stage2/e7/s2-e7-nvflare-hub-<cnn|payload>.yaml <out_dir>
 # The hub config of the matching E7 hub run; the native run is named s2-e7-nvflare-native-<cnn|payload>.
 # Runs next to the (idle) relay job: the NVFlare server schedules up to 4 jobs and the hospitals
@@ -7,6 +7,7 @@
 # (clients/nvflare/client.py + flhub_core of this checkout); see adapters/nvflare/native.py.
 # Output in <out_dir>: native_config.json, init.safetensors, rounds/rNNNN{.json,.safetensors}
 # (+ client weights rNNNN-<site>.safetensors unless payload-*), metrics.jsonl, summary.json, native_job.json.
+case "${1:-}" in -h|--help) sed -n '2,/^[^#]/{/^#/!q;s/^# \{0,1\}//;p}' "$0"; exit 0 ;; esac  # --help prints the header above
 set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 . "$HERE/../common.sh"

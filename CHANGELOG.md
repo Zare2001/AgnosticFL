@@ -2,6 +2,33 @@
 
 All notable changes to this project. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow [Semantic Versioning](https://semver.org/). The protocol has its own version (`flhub/0.1`, `flhub/0.2`, see [docs/protocol.md](docs/protocol.md)).
 
+## [Unreleased]
+
+Easier to read and to use; no change in what the hub, the adapters, `flhub_core`, the clients or the protocol do. The hospital-side training code is byte-identical to 0.3.0 (`flhub_core.code_version()` is unchanged).
+
+### Added
+
+- `scripts/setup.sh`: the virtual environment with the pinned versions, read from `deploy/versions.env`; the README, the guides and continuous integration use it instead of their own copies of the install commands.
+- `--help` on every script in `deploy/` and `scripts/`: prints the script's header (purpose, arguments, environment variables).
+- One short README per deploy folder (`central`, `hospital-kit`, `nvflare-vm`, `vantage6-vm`, `flower-vm`) with the same five sections: prerequisites, install, start, status, stop.
+- Install, start and status scripts name the fix when a prerequisite is missing (uv, Docker, a kit, a registered key) and print the next step.
+
+### Changed
+
+- The experiment tooling of the hospital folders (fault injection, throttling, link shaping, monitoring, end-state checks, extra sites, single-machine setups) moved to `deploy/<framework>-vm/experiments/`; the top of each folder holds only install, the credential step, start, status and stop.
+- README.md is shorter: what it is, the architecture, the quick start and where to read on. The result and cost tables are in `docs/`.
+- The three framework guides are rewritten to the same six sections (summary, how it works, set it up with your own server, configuration, limits and known issues, troubleshooting) in 239 to 249 lines each, in plain words without experiment labels. Measurements and upstream findings that only the guides carried are now in `docs/cost-and-efficiency.md` (section 11) and `docs/limitations-and-future-work.md`.
+- No page or script holds the testbed's addresses any more: `deploy/topology.env` is the one place for addresses, ports and hospitals, and `docs/guide.md` section 3 describes a deployment on your own machines with placeholders.
+- `docs/README.md` explains the terms used in the pages.
+- Limits that the software sets on any hardware are kept apart from values measured on the reference testbed, in each framework guide (section 5) and in `docs/support-matrix.md`.
+- Hospital names are free in every deploy script and kit: lowercase letters, digits and hyphens, at most 63 characters, as long as the site is listed in `SITES` of `deploy/topology.env` (or in an extra-site list). Before, the NVFlare and vantage6 scripts accepted only `nvf-h<N>` and `v6-h<N>`. NVFlare certificates carry the name as organisation (`-` as `_`); `nvf-h<N>` keep `hospital<N>`, so issued certificates stay valid. The vantage6 and Flower server scripts take their site lists from `deploy/topology.env` instead of fixed lists.
+- Experiment labels (stage 1, stage 2, E1 to E7, RQ, INV) are replaced by plain words in the shared pages and the decision records; they stay in file names, folders and program output.
+- `docs/adding-a-framework.md` is a sequence of seven steps with a checklist, from the runnable skeleton in `examples/new-framework/` to the guide.
+
+### Removed
+
+- `deploy/nvflare-vm/switch_s2.sh`, a one-time migration that was done on 2026-10-13.
+
 ## [0.3.0] - 2026-11-02
 
 NVFlare's hello-pt example on every framework, and a self-contained kit per hospital.
@@ -66,11 +93,11 @@ The second test stage (full system and performance test) and the restructure of 
 - Adapters moved to `flhub/0.2`: NVFlare sends one task per site from its relay job; vantage6 creates one task per site and round and selects data variants by database label; Flower's relay posts a liveness beat and is relaunched when it is lost.
 - The orchestrator writes a run directory only; runs are uploaded to W&B after their equivalence check passed (`scripts/stage2/finalize_run.py`).
 - New `flhub_core` versions reach the hospitals through each framework's own channel: NVFlare job custom code, a vantage6 algorithm image tag, the Flower FAB.
-- Repository layout: the protocol moved to `docs/protocol.md`, the decision records to `docs/design/decisions.md`, results and evidence to `docs/results/`. The full stage reports and the material of the automated build are kept on branch `archive/agentic-build` and at the tags `stage1-final` and `stage2-final`.
+- Repository layout: the protocol moved to `docs/protocol.md`, the decision records to `docs/design/decisions.md`, results and evidence to `docs/results/`. The full stage reports and the planning documents are kept on branch `archive/agentic-build` and at the tags `stage1-final` and `stage2-final`.
 
 ## [0.1.0] - 2026-10-13
 
-The first test stage: one FedAvg hub across NVFlare, vantage6 and Flower.
+The first study stage: one FedAvg hub across NVFlare, vantage6 and Flower.
 
 ### Added
 

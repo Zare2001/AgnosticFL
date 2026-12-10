@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
-# End-state evidence on central for the stage-2 DoD (PLAN.md stage 2 §9.8). Read-only checks:
+# End-state evidence on central after stage 2. Read-only checks:
 # no tc rules, no netem revert timers, no experiment processes, E5 extra sites offline, >= 3 GB free,
 # hub core up and the six base sites online in all three adapters.
 #   bash scripts/stage2/endstate_central.sh        (exit 0 only if every check passes)
+case "${1:-}" in -h|--help) sed -n '2,/^[^#]/{/^#/!q;s/^# \{0,1\}//;p}' "$0"; exit 0 ;; esac  # --help prints the header above
 set -uo pipefail
 cd "$(dirname "$0")/../.."
 fail=0
@@ -12,7 +13,8 @@ check() {  # check <label> <ok 0|1> <detail>
 utc() { date -u +%FT%TZ; }
 echo "central end state $(utc) at $(git rev-parse --short HEAD)"
 
-iface="$(ip -o route get 145.38.189.142 | sed -n 's/.* dev \([^ ]*\).*/\1/p')"
+. deploy/topology.env
+iface="$(ip -o route get "$FLHUB_NVFLARE_IP" | sed -n 's/.* dev \([^ ]*\).*/\1/p')"
 q="$(/usr/sbin/tc qdisc show dev "$iface" | head -1)"
 echo "$q" | grep -qE "^qdisc (fq_codel|mq|pfifo_fast|noqueue) 0: root"; check "tc $iface" $? "$q"
 t="$(systemctl list-timers --all 'flhub-netem-revert-*' --no-pager --no-legend 2>/dev/null | grep -c flhub-netem-revert)"

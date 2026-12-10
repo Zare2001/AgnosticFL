@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Reclaim the Flower SuperLink's disk between E4a payload runs (PLAN.md §7). With --database the
+# Reclaim the Flower SuperLink's disk between payload-sweep runs. With --database the
 # SuperLink keeps message objects (the weights, in 5 MiB chunks) in SQLite; they are deleted once
 # delivered, but SQLite keeps the freed pages and the WAL file, so the DB stays at its peak size
 # (about 3 x payload x sites per round). This script stops the adapter and the SuperLink, checkpoints
@@ -7,6 +7,7 @@
 # both again and waits until the relay is back and the base sites are online.
 #   bash deploy/central/flower/purge.sh            # offline purge (refuses while a round is in flight)
 #   bash deploy/central/flower/purge.sh --online   # WAL checkpoint only, nothing restarted
+case "${1:-}" in -h|--help) sed -n '2,/^[^#]/{/^#/!q;s/^# \{0,1\}//;p}' "$0"; exit 0 ;; esac  # --help prints the header above
 set -euo pipefail
 . "$(dirname "$0")/common.sh"
 DB="$RUNTIME/superlink.db"

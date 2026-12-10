@@ -11,19 +11,21 @@
 #      works; a login with the site's old central-made key (if central still has it) gets 401
 # The key file is deleted (shred -u) on exit, also when a step fails.
 # Usage: bash deploy/central/vantage6/register_node.sh SITE KEYFILE [--collab NAME] [--fingerprint FP]
-#   SITE      a vantage6 site of deploy/topology.env or an extra site (v6-h9 v6-h10)
+#   SITE      a vantage6 site of deploy/topology.env or of V6_EXTRA_SITES (default v6-h9 v6-h10);
+#             any name of lowercase letters, digits and hyphens
 #   KEYFILE   from `tools/bus get <id> -o KEYFILE` (the hospital sent it with --secret)
 #   --collab  flhub (default) or flhub-keytest: the side-by-side test collaboration, created if
 #             missing with hub-operator as member. One node per organisation and collaboration, so a
 #             site has a second, separate node there; the live adapter (flhub) does not see it.
 #   --fingerprint  the fp=<12 hex> from the hospital's bus message: refused if it differs
+case "${1:-}" in -h|--help) sed -n '2,/^[^#]/{/^#/!q;s/^# \{0,1\}//;p}' "$0"; exit 0 ;; esac  # --help prints the header above
 set -euo pipefail
 REPO="$(cd "$(dirname "$0")/../../.." && pwd)"
 . "$REPO/deploy/topology.env"
 NAME=flhub
 RT="${V6_RT:-$HOME/flhub-runtime/vantage6}"
 VENV="${V6_VENV:-$HOME/venvs/v6}"
-EXTRA_SITES="v6-h9 v6-h10"
+EXTRA_SITES="${V6_EXTRA_SITES-v6-h9 v6-h10}"
 SITE="${1:?usage: register_node.sh SITE KEYFILE [--collab NAME] [--fingerprint FP]}"
 KEYFILE="${2:?usage: register_node.sh SITE KEYFILE [--collab NAME] [--fingerprint FP]}"
 shift 2
@@ -42,6 +44,7 @@ die() { echo "[v6-register] REFUSED: $*" >&2; exit 1; }
 
 # --- 1. checks ---
 [ -f "$KEYFILE" ] || die "no key file $KEYFILE"
+[[ "$SITE" =~ ^[a-z0-9][a-z0-9-]{0,62}$ ]] || die "site name $SITE: use lowercase letters, digits and hyphens (at most 63)"
 allowed="$(for s in $SITES; do case "$s" in *:vantage6:*) echo "${s%%:*}" ;; esac; done) $EXTRA_SITES"
 case " $(echo $allowed) " in *" $SITE "*) ;; *) die "site $SITE is not allowed (allowed: $(echo $allowed))" ;; esac
 case "$COLLAB" in flhub|flhub-keytest) ;; *) die "collaboration $COLLAB: only flhub or flhub-keytest" ;; esac
@@ -54,8 +57,8 @@ SERVER_URL="$(grep '^V6_SERVER_URL=' "$RT/adapter.env" | cut -d= -f2-)"
 API="$SERVER_URL:$V6_SERVER_PORT/api"
 CONTAINER="$(docker ps -q --filter "label=vantage6-type=server" --filter "label=name=$NAME")"
 [ -n "$CONTAINER" ] || die "the vantage6 server container is not running"
-# the site's old central-made key, for the 401 check (install.sh before this change, add_sites.sh);
-# it belongs to the flhub node only
+# for the 401 check: a key that central generated for this site, if an installation from before
+# hospitals made their own keys left one in $RT; it belongs to the flhub node only
 var="V6_API_KEY_$(echo "$SITE" | tr 'a-z-' 'A-Z_')"
 OLD_KEY=""
 [ "$COLLAB" != flhub ] || OLD_KEY="$(grep -h "^$var=" "$RT/secrets.env" "$RT/v6-nodes-extra.env" 2>/dev/null | head -1 | cut -d= -f2- || true)"
@@ -119,7 +122,7 @@ log "node login with the new key: HTTP 200"
 if [ -n "$OLD_KEY" ] && [ "$OLD_KEY" != "$KEY" ]; then
   code="$(printf '%s' "$OLD_KEY" | node_login)"
   [ "$code" = 401 ] || die "node login with the old central-made key: HTTP $code, expected 401"
-  log "node login with the old central-made key: HTTP 401 (delete it: switch-over step 5)"
+  log "node login with the old central-made key: HTTP 401 (delete it from $RT)"
 fi
 V6_ROOT_PASSWORD="$pw" "$VENV/bin/python" - "$SERVER_URL" "$V6_SERVER_PORT" "$SITE" "$COLLAB" <<'PY'
 import logging, os, sys

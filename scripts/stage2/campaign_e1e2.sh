@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
-# E1 then E2 real runs, one at a time (EXPERIMENTS.md §Order step 3). After each real run its
+# E1 then E2 real runs, one at a time. After each real run its
 # seed-2027/2028 sims are queued; postproc.py runs them (nice 19, <= 2 workers) once the real run
 # passed INV-1 and was finalized. The E1 references are queued first.
 #   nohup bash scripts/stage2/campaign_e1e2.sh [e1|e2|all] > ~/flhub-runtime/runs/stage2/logs/campaign_e1e2.log 2>&1 &
+case "${1:-}" in -h|--help) sed -n '2,/^[^#]/{/^#/!q;s/^# \{0,1\}//;p}' "$0"; exit 0 ;; esac  # --help prints the header above
 set -uo pipefail
 cd "$(dirname "$0")/../.."
 PY="${PY:-$HOME/venvs/hub/bin/python}"

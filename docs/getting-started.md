@@ -16,13 +16,11 @@ Run all commands below in **one shell session**: later steps use the exported va
 ```bash
 git clone https://github.com/Zare2001/AgnosticFL.git
 cd AgnosticFL
-uv venv --python 3.11.17 .venv
-uv pip install --python .venv/bin/python "torch==2.14.1+cpu" --index-url https://download.pytorch.org/whl/cpu
-uv pip install --python .venv/bin/python numpy==2.4.4 safetensors==0.8.0 pyyaml==6.0.3 pytest -e ./flhub_core -e .
+bash scripts/setup.sh
 . .venv/bin/activate
 ```
 
-These are the versions used in all tests (`deploy/versions.env`). The hub packages (`hub`, `adapters`) have no third-party dependencies of their own; `flhub_core` needs torch, numpy and safetensors, and the orchestrator reads YAML configurations.
+[`scripts/setup.sh`](../scripts/setup.sh) creates `.venv` with the versions used in all tests, read from [`deploy/versions.env`](../deploy/versions.env); `--dev` adds pandas. The hub packages (`hub`, `adapters`) have no third-party dependencies of their own; `flhub_core` needs torch, numpy and safetensors, and the orchestrator reads YAML configurations.
 
 Check that training is deterministic on this machine:
 
@@ -54,7 +52,7 @@ Each health check prints one JSON line with `"ok": true` once the service answer
 python -m hub.orchestrator run --config configs/mock-3r.yaml --runs-dir /tmp/agnosticfl/runs
 ```
 
-The orchestrator discovers the six sites of the adapter and runs three rounds of weighted FedAvg. Each round stores the global model, dispatches it, collects and validates one envelope per site, aggregates, evaluates on the central test split and writes a checkpoint. At the end it prints a JSON summary with `"status": "finished"`. After three rounds the test accuracy is still 0.625, the share of the majority class; the full 30-round configuration reaches 0.865 ([stage-1 results](results/stage1.md)).
+The orchestrator discovers the six sites of the adapter and runs three rounds of weighted FedAvg. Each round stores the global model, dispatches it, collects and validates one envelope per site, aggregates, evaluates on the central test split and writes a checkpoint. At the end it prints a JSON summary with `"status": "finished"`. After three rounds the test accuracy is still 0.625, the share of the majority class; the full 30-round configuration reaches 0.865 ([first-study results](results/stage1.md)).
 
 The run directory is `/tmp/agnosticfl/runs/mock-3r-<UTC time>`, with the symlink `mock-3r-latest`:
 
@@ -72,13 +70,13 @@ The run directory is `/tmp/agnosticfl/runs/mock-3r-<UTC time>`, with the symlink
 python -m hub.sim --config configs/mock-3r.yaml --runs-dir /tmp/agnosticfl/runs --compare /tmp/agnosticfl/runs/mock-3r-latest
 ```
 
-`hub.sim` runs the same configuration in one process: the same `flhub_core.train`, the same aggregator, the same participants. With `--compare` it checks the real run against the simulation round by round (the equivalence check, INV-1) and prints:
+`hub.sim` runs the same configuration in one process: the same `flhub_core.train`, the same aggregator, the same participants. With `--compare` it checks the real run against the simulation round by round (the equivalence check; the output calls it `INV-1`) and prints:
 
 ```
 INV-1 full sim vs /tmp/agnosticfl/runs/mock-3r-latest: hashes_equal=True max_abs_diff=0.000e+00 -> PASS
 ```
 
-`hashes_equal=True` means that the global weights after every round are byte-identical. All 69 real runs of stage 2 passed this check, as did the stage-1 30-round run across NVFlare, vantage6 and Flower ([results](results/README.md)).
+`hashes_equal=True` means that the global weights after every round are byte-identical. All 69 real runs of the larger study passed this check, as did the first study's 30-round run across NVFlare, vantage6 and Flower ([results](results/README.md)).
 
 ## Run the tests
 
@@ -87,7 +85,7 @@ python -m pytest
 python -m pytest tests/conformance --adapter mock
 ```
 
-- The first command runs the unit tests: `79 passed, 16 skipped`. The skipped tests are the conformance suite (13; it needs `--adapter`), two framework test modules that need the NVFlare or Flower packages (`tests/unit/test_nvflare_adapter.py`, `tests/flower/test_flower_relay.py`), and one `flhub_core` test that needs pandas (a site given as a pandas DataFrame, as vantage6 passes it). With pandas installed: `80 passed, 15 skipped`.
+- The first command runs the unit tests: `91 passed, 17 skipped`. The skipped tests are the conformance suite (13; it needs `--adapter`), two framework test modules that need the NVFlare or Flower packages (`tests/unit/test_nvflare_adapter.py`, `tests/flower/test_flower_relay.py`), and one `flhub_core` test that needs pandas (a site given as a pandas DataFrame, as vantage6 passes it). With pandas installed (`bash scripts/setup.sh --dev`): `93 passed, 15 skipped`.
 - The second runs the **adapter conformance suite** against an in-process hub core and mock adapter on free ports: `12 passed, 1 skipped`. The skipped data-variant test also needs `--variant organamnist-dir0.3`, which downloads the 38 MB OrganAMNIST file. A new adapter must pass the same suite; see [Adding a framework](adding-a-framework.md).
 
 ## Stop and clean up
@@ -99,7 +97,7 @@ rm -rf /tmp/agnosticfl
 
 ## Next: a real framework
 
-- **Use an existing federation.** Pick the guide for your framework: [NVFlare](frameworks/nvflare.md), [vantage6](frameworks/vantage6.md) or [Flower](frameworks/flower.md). Each guide covers the server-side adapter, the code a hospital runs, and deployment next to an existing framework server; [Deployment](deployment.md) covers the shared parts.
-- **Understand the system.** [Architecture](architecture.md) explains one round step by step, [Protocol](protocol.md) is the contract between the orchestrator and the adapters, and [Client contract](client-contract.md) is what every hospital-side client must do.
-- **Configure runs.** Stage-1 configurations (`configs/final.yaml`, `configs/mock-3r.yaml`) list their adapters inline. Stage-2 configurations (`configs/stage2/`) add data partitions, models, aggregators and participation policies, and map sites to adapters through `configs/stage2/topology.yaml`; see [Reproducing results](reproducing-results.md) and [Aggregators](aggregators.md).
-- **Add a framework.** See [Adding a framework](adding-a-framework.md).
+- Use an existing federation. Pick the guide for your framework: [NVFlare](frameworks/nvflare.md), [vantage6](frameworks/vantage6.md) or [Flower](frameworks/flower.md). Each guide covers the server-side adapter, the code a hospital runs, and deployment next to an existing framework server; [Deployment](deployment.md) covers the shared parts.
+- Understand the system. [Architecture](architecture.md) explains one round step by step, [Protocol](protocol.md) is the contract between the orchestrator and the adapters, and [Client contract](client-contract.md) is what every hospital-side client must do.
+- Configure runs. The first study's configurations (`configs/final.yaml`, `configs/mock-3r.yaml`) list their adapters inline. The larger study's configurations (`configs/stage2/`) add data partitions, models, aggregators and participation policies, and map sites to adapters through `configs/stage2/topology.yaml`; see [Reproducing results](reproducing-results.md) and [Aggregators](aggregators.md).
+- Add a framework. See [Adding a framework](adding-a-framework.md).

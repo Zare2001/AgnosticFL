@@ -7,6 +7,7 @@
 # (3x32x32 images, channel-first R, G, B planes, integer pixels 0-255) or label,x0..x783 (1x28x28).
 # The data tool is a copy of the operator's flhub_core, used here with numpy only; it is not
 # installed into the client.
+case "${1:-}" in -h|--help) sed -n '2,/^[^#]/{/^#/!q;s/^# \{0,1\}//;p}' "$0"; exit 0 ;; esac  # --help prints the header above
 . "$(dirname "$0")/lib.sh"
 variants=("$@")
 [ ${#variants[@]} -gt 0 ] || read -ra variants <<<"$DEMO_VARIANTS"
@@ -19,6 +20,8 @@ mkdir -p "$DATA_DIR"
 for v in "${variants[@]}"; do
   verify=()
   if [ -f "$KIT/manifests/$v.json" ]; then
+    grep -q "\"$SITE\"" "$KIT/manifests/$v.json" \
+      || die "$SITE is not a site of the demo data $v; put this hospital's own file in $DATA_DIR/$v-$SITE.csv (format above)"
     verify=(--manifests "$KIT/manifests")
   else
     log "warning: the kit has no manifest for $v; the file is written without the sha256 check"

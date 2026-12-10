@@ -7,11 +7,12 @@
 # membership of flhub, node). The import holds only hub-operator (users root, hub-adapter) and its
 # node record (never started).
 # Usage: bash deploy/central/vantage6/install.sh [--island] [--reimport] [--skip-image]
-#   --island      P1 island on a framework VM: run a local registry on 127.0.0.1:5050 and
+#   --island      development setup on a framework VM: run a local registry on 127.0.0.1:5050 and
 #                 let the nodes pull localhost:5050/... (central: the registry is run by central)
 #   --reimport    wipe the vantage6 server database and import the entities again
 #   --skip-image  do not build/push the algorithm image
 # Outputs: ~/flhub-runtime/vantage6/{secrets.env, adapter.env}
+case "${1:-}" in -h|--help) sed -n '2,/^[^#]/{/^#/!q;s/^# \{0,1\}//;p}' "$0"; exit 0 ;; esac  # --help prints the header above
 set -euo pipefail
 REPO="$(cd "$(dirname "$0")/../../.." && pwd)"
 . "$REPO/deploy/topology.env"
@@ -30,9 +31,13 @@ VENV="${V6_VENV:-$HOME/venvs/v6}"
 DB_DIR="$HOME/.local/share/vantage6/server/$NAME"
 . "$REPO/deploy/central/vantage6/common.sh"
 SERVER_HOST="$([ "$V6_SERVER_BIND" = 0.0.0.0 ] && echo 127.0.0.1 || echo "$V6_SERVER_BIND")"
-V6_BASE_SITES="v6-h3 v6-h4"
-V6_EXTRA_SITES="${V6_EXTRA_SITES-v6-h9 v6-h10}"   # E5 sites: registered (register_node.sh), offline outside E5
+V6_BASE_SITES="$(for s in $SITES; do IFS=: read -r id fw _ <<<"$s"; [ "$fw" = vantage6 ] && printf '%s ' "$id"; done)"   # the vantage6 sites of deploy/topology.env SITES
+V6_BASE_SITES="${V6_BASE_SITES% }"
+V6_EXTRA_SITES="${V6_EXTRA_SITES-v6-h9 v6-h10}"   # served but may stay offline; default: the extra sites of the 12-site test
 log() { echo "[v6-install] $*"; }
+command -v uv >/dev/null || { echo "install: uv is not installed. Install it with: curl -LsSf https://astral.sh/uv/install.sh | sh && source \$HOME/.local/bin/env" >&2; exit 1; }
+command -v docker >/dev/null || { echo "install: Docker is not installed. Install it with: sudo apt-get update && sudo apt-get install -y docker.io && sudo usermod -aG docker \$USER, then log out and in again" >&2; exit 1; }
+docker ps >/dev/null 2>&1 || { echo "install: this user cannot use Docker. Run: sudo usermod -aG docker \$USER, then log out and in again" >&2; exit 1; }
 command -v envsubst >/dev/null || sudo apt-get install -y -q gettext-base >/dev/null
 
 # --- 1. venv: vantage6 CLI + client, flhub_core and the hub package (adapters.common) ---
@@ -64,7 +69,7 @@ render_server_config
 docker pull -q "$V6_SERVER_IMAGE" >/dev/null
 log "server config $CFG (image $V6_SERVER_IMAGE)"
 
-# --- 4. entities import (once). `v6 server import` loses the DB on Python 3.11 (ADR-005),
+# --- 4. entities import (once). `v6 server import` loses the DB on Python 3.11 (docs/design/decisions.md, ADR-005),
 #        so run the server image's own import command with VANTAGE6_DB_URI set. ---
 server_container() { docker ps -q --filter "label=vantage6-type=server" --filter "label=name=$NAME"; }
 if [ "$REIMPORT" = 1 ] || [ ! -f "$RT/.imported" ]; then

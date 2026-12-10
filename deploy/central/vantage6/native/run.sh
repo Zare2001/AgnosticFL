@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# E7 native FedAvg for vantage6 on central (EXPERIMENTS.md E7):
+# E7 native FedAvg for vantage6 on central (docs/results/stage2.md, E7):
 #  1. native image = the hub's algorithm image (adapter.env) + v6_native, tagged <hub tag>-native
 #     in the same repository (the hospitals' image policy admits it) and pushed to the registry;
 #  2. the node of organisation hub-operator (the hub's own collaboration member) is started next to
@@ -8,6 +8,7 @@
 #  4. the hub-operator node is stopped again (also on failure).
 # Usage: bash deploy/central/vantage6/native/run.sh <hub config.yaml> <out_dir> [--rounds N]
 #   e.g. configs/stage2/e7/s2-e7-vantage6-hub-cnn.yaml ~/flhub-runtime/runs/s2-e7-vantage6-native-cnn
+case "${1:-}" in -h|--help) sed -n '2,/^[^#]/{/^#/!q;s/^# \{0,1\}//;p}' "$0"; exit 0 ;; esac  # --help prints the header above
 set -euo pipefail
 REPO="$(cd "$(dirname "$0")/../../../.." && pwd)"
 . "$REPO/deploy/topology.env"

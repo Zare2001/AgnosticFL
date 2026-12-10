@@ -27,9 +27,9 @@ python -m flhub_core.data manifests --variants cifar10-iid --out configs/stage2/
 python -m hub.sim --config configs/hello-pt.yaml --runs-dir /tmp/hello-pt-runs
 ```
 
-## On the testbed
+## On a deployment
 
-Operator, on the central machine, after applying the change (`git am` or `git pull`):
+Operator, on the central machine:
 
 ```bash
 cd ~/AgnosticFL
@@ -41,11 +41,11 @@ bash deploy/central/rollout.sh
 bash deploy/central/hospital_kits.sh
 ```
 
-Each hospital, with its kit (sent over a secure channel, e.g. `scp -3` from the operator's laptop):
+Each hospital, with its kit (sent over a channel the hospital trusts, e.g. `scp -3` from the operator's laptop). Between `./install.sh` and `./start.sh` the hospital sends what `install.sh` names to the operator, who approves or registers it ([guide 3.5](guide.md#35-hospitals)):
 
 ```bash
 tar -xzf nvf-h1.tgz && cd flhub-nvf-h1
-./install.sh        # the framework's standard client, pinned versions, credentials in place
+./install.sh        # the framework's standard client, pinned versions; makes this hospital's own key or request
 ./prepare_data.sh   # demo: this site's share of CIFAR-10, checked against the operator's manifest
 ./start.sh          # connects to the operator's server
 ./status.sh
@@ -68,12 +68,12 @@ On the reference testbed, where `deploy/<framework>-vm/` already runs the six si
 
 | In the kit | NVFlare | vantage6 | Flower |
 |---|---|---|---|
-| credentials | none: `./install.sh` makes the key and `nvflare/<site>.request.zip`; with the operator's `<site>.signed.zip` a second `./install.sh` builds the startup kit `nvflare/<site>/` (root CA fingerprint from `kit.env`) | `credentials/api_key`: made by the kit's `./install.sh` on the hospital's machine; the hospital sends it to the operator, who registers it with `vantage6/register_node.sh` | none (`--insecure` on the testbed) |
+| credentials | none: `./install.sh` makes the key and `nvflare/<site>.request.zip`; with the operator's `<site>.signed.zip` a second `./install.sh` builds the startup kit `nvflare/<site>/` (root CA fingerprint from `kit.env`) | `credentials/api_key`: made by the kit's `./install.sh` on the hospital's machine; the hospital sends it to the operator, who registers it with `vantage6/register_node.sh` | none: `./install.sh` makes the SuperNode key pair; the hospital sends `credentials/node_key.pub`, and the operator registers it with `flower/register_node.sh add` (a kit built before `tls.sh` ran on central connects with `--insecure` and has no key) |
 | installed by `install.sh` | NVFlare client, torch (CPU), numpy, safetensors in `venv/`; the server name in `/etc/hosts` | vantage6 CLI, the node image, the operator's registry in Docker's `insecure-registries` | Flower, torch (CPU), numpy, safetensors in `venv/` |
 | started by `start.sh` | the kit's `startup/start.sh` with `FLHUB_DATA_PATH` | `v6 node start`, one CSV database per data file | `flower-supernode` under a restart loop, node config `site-id`, `data-path` |
 | training code | arrives with the job (`custom/`) | inside the algorithm image | inside the FAB |
 
-Every kit also holds `kit.env` (site, framework, operator address, pinned versions), `prepare_data.sh` with a copy of `flhub_core` used only as a data tool (numpy), the partition manifests, and a README for the hospital. Kits contain credentials: mode 600, hand them over a secure channel.
+Every kit also holds `kit.env` (site, framework, operator address, pinned versions), `prepare_data.sh` with a copy of `flhub_core` used only as a data tool (numpy), the partition manifests, and a README for the hospital. A kit holds no secret of the hospital. It holds the operator's address and public fingerprints, so send it over a channel the hospital trusts.
 
 ## Changing the model or the data
 
@@ -104,6 +104,6 @@ Not measured here: accuracy on the real CIFAR-10 (the synthetic images are trivi
 
 ## Limits
 
-- CIFAR-10 site files are CSV, about 80 MB per site at 1/6 of the training set; parsing one takes about 1 s (numpy) to 2 s (pandas, vantage6). A Flower ClientApp, a fresh process per message, parses its file every round.
+- CIFAR-10 site files are CSV, about 80 MB per site at 1/6 of the training set; parsing one takes about 1 s (numpy) to 2 s (pandas, vantage6) on the test machine. A Flower ClientApp, a fresh process per message, parses its file every round.
 - CPU only, as the rest of the project; hello-pt's GPU option is not used.
-- A kit connects one site. New site names beyond the testbed's (nvf-h1 ... flw-h12) need provisioning, a vantage6 organisation and an entry in `configs/stage2/topology.yaml`.
+- A kit connects one site. A new site name needs an entry in `SITES` of `deploy/topology.env` before its kit is built, its own data file (demo data exists only for the testbed's names), and an entry in the run configuration (`configs/stage2/topology.yaml`).

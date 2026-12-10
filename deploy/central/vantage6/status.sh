@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
 # Health of the vantage6 side on the central VM. Exit 0 = healthy: server, algorithm image and
-# adapter up and both base sites online in the adapter's discover (E5 extras may be offline).
+# adapter up and every vantage6 site of deploy/topology.env online in the adapter's discover
+# (extra sites may be offline).
 # --no-sites: skip the site check (e.g. before the hospitals have switched over); --strict is
 # accepted (the default).
+case "${1:-}" in -h|--help) sed -n '2,/^[^#]/{/^#/!q;s/^# \{0,1\}//;p}' "$0"; exit 0 ;; esac  # --help prints the header above
 set -uo pipefail
 REPO="$(cd "$(dirname "$0")/../../.." && pwd)"
 . "$REPO/deploy/topology.env"
@@ -10,7 +12,7 @@ NAME=flhub
 RT="${V6_RT:-$HOME/flhub-runtime/vantage6}"
 SERVER_URL="$(grep '^V6_SERVER_URL=' "$RT/adapter.env" 2>/dev/null | cut -d= -f2- || true)"
 SERVER_URL="${SERVER_URL:-http://127.0.0.1}"
-BASE_SITES="v6-h3 v6-h4"   # health covers the base sites; E5 extras may be offline
+BASE_SITES="$(for s in $SITES; do IFS=: read -r id fw _ <<<"$s"; [ "$fw" = vantage6 ] && printf '%s ' "$id"; done)"   # health covers the sites of deploy/topology.env; extra sites may be offline
 ok=0
 if [ -n "$(docker ps -q --filter "label=vantage6-type=server" --filter "label=name=$NAME")" ] \
    && v="$(curl -sf "$SERVER_URL:$V6_SERVER_PORT/api/version")"; then

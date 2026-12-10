@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Side-by-side test of hospital-made node keys (central), next to the live federation.
 # Collaboration flhub-keytest: hub-operator, v6-h3, v6-h4; each hospital has a second node there
-# (v6-h3k / v6-h4k on the vantage6 VM, deploy/vantage6-vm/keytest.sh) with a key it made itself.
+# (v6-h3k / v6-h4k on the vantage6 VM, deploy/vantage6-vm/experiments/keytest.sh) with a key it made itself.
 # A second adapter on 127.0.0.1:8822 serves only that collaboration; the live adapter (:8812,
 # collaboration flhub) and its nodes are not touched.
 #   register SITE KEYFILE FP   register_node.sh SITE KEYFILE --collab flhub-keytest --fingerprint FP
@@ -10,6 +10,7 @@
 #                              PYTEST_PY (default ~/venvs/hub/bin/python: ~/venvs/v6 has no pytest)
 #   clean                      stop the keytest adapter; delete the nodes of flhub-keytest and the
 #                              collaboration (organisations v6-h3/v6-h4 and their flhub nodes stay)
+case "${1:-}" in -h|--help) sed -n '2,/^[^#]/{/^#/!q;s/^# \{0,1\}//;p}' "$0"; exit 0 ;; esac  # --help prints the header above
 set -euo pipefail
 REPO="$(cd "$(dirname "$0")/../../.." && pwd)"
 . "$REPO/deploy/topology.env"

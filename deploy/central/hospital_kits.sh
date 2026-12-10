@@ -2,7 +2,8 @@
 # Operator, central machine: one self-contained kit per hospital, to hand over a secure channel.
 #   bash deploy/central/hospital_kits.sh [--out DIR] [--variants "cifar10-iid ..."] [site ...]
 # Default: the six base sites of deploy/topology.env, demo data variant cifar10-iid, output
-# ~/flhub-runtime/hospital-kits/<site>.tgz (mode 600; it holds the site's credentials).
+# ~/flhub-runtime/hospital-kits/<site>.tgz (mode 600). A site needs an entry <site>:<framework>:<n> in
+# SITES of deploy/topology.env; the testbed's extra sites (nvf-*, v6-*, flw-*) also work without one.
 #
 # A kit contains no hospital private key: NVFlare: the hospital makes its own key and certificate
 # request with the kit and gets back a certificate; vantage6: the hospital's ./install.sh makes the
@@ -47,8 +48,12 @@ framework_of() {  # topology SITES entry, or the site name's prefix for the extr
   for s in $SITES; do IFS=: read -r id fw _ <<<"$s"; [ "$id" = "$1" ] && { echo "$fw"; return; }; done
   case "$1" in nvf-*) echo nvflare ;; v6-*) echo vantage6 ;; flw-*) echo flower ;; *) echo "" ;; esac
 }
-flower_port_of() {  # the SuperNode's local port, as on the testbed's Flower machine (flw-h5 9094, flw-h6 9095, ...)
-  case "$1" in flw-h5) echo 9094 ;; flw-h6) echo 9095 ;; flw-h11) echo 9096 ;; flw-h12) echo 9097 ;; *) echo 9094 ;; esac
+flower_port_of() {  # the SuperNode's local port: 9094 + its place among the Flower sites of SITES, as on
+  # the testbed's Flower machine (several SuperNodes there); the testbed's extra sites follow; else 9094
+  local e n=0
+  for e in $SITES; do IFS=: read -r id fw _ <<<"$e"; [ "$fw" = flower ] || continue
+    [ "$id" = "$1" ] && { echo $((9094 + n)); return; }; n=$((n + 1)); done
+  case "$1" in flw-h11) echo 9096 ;; flw-h12) echo 9097 ;; *) echo 9094 ;; esac
 }
 
 src="$(git -C "$REPO" rev-parse --short=12 HEAD 2>/dev/null || echo unknown)"

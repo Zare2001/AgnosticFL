@@ -1,29 +1,29 @@
-# flhub/0.2 — adapter protocol
+# flhub/0.2: adapter protocol
 
-**Status: flhub/0.1 FROZEN 2026-10-13; flhub/0.2 (stage 2, ADR-008) adds optional fields only (§7).** Reference implementation: `adapters/common/` (server side) and `adapters/common/rpcclient.py` (orchestrator side).
+Status: flhub/0.1 is fixed since 2026-10-13; flhub/0.2 adds optional fields only ([section 7](#7-flhub02-backward-compatible-extensions); see the [design decisions](design/decisions.md)). Reference implementation: `adapters/common/` (server side) and `adapters/common/rpcclient.py` (orchestrator side).
 
-The translation layer between the framework-free orchestrator and one framework. Inspired by MCP: one small, versioned protocol; each framework gets an adapter that speaks it; the orchestrator never contains framework code. Changes need a decision record ([design/decisions.md](design/decisions.md)) and a version bump (`flhub/0.2`).
+The translation layer between the framework-free orchestrator and one framework: one small, versioned protocol; each framework gets an adapter that speaks it; the orchestrator never contains framework code. Changes need a decision record ([design/decisions.md](design/decisions.md)) and a version bump (`flhub/0.2`).
 
 ## 1. Roles
 
-- **Orchestrator** (hub): owns rounds, FedAvg, evaluation. Calls adapters.
-- **Hub core**: HTTP service on `127.0.0.1:8800` with the blob store and model registry. Used by orchestrator and adapters.
-- **Adapter**: HTTP service on `127.0.0.1:881x`, method `POST /rpc`, JSON-RPC 2.0, plus `GET /health`. Wraps exactly one framework server. Stateless towards the orchestrator except for task ids. One adapter serves a fixed list of sites (its configuration).
+- Orchestrator (hub): owns rounds, FedAvg, evaluation. Calls adapters.
+- Hub core: HTTP service on loopback (default port 8800, `HUB_CORE_PORT` in `deploy/topology.env`) with the blob store and model registry. Used by orchestrator and adapters.
+- Adapter: HTTP service on loopback (default ports 8811 to 8813, `ADAPTER_*_PORT`), method `POST /rpc`, JSON-RPC 2.0, plus `GET /health`. Wraps exactly one framework server. Stateless towards the orchestrator except for task ids. One adapter serves a fixed list of sites (its configuration).
 
 ## 2. Methods
 
 All requests: `{"jsonrpc":"2.0","id":<int>,"method":"<name>","params":{...}}`. Every `params` carries `"protocol":"flhub/0.1"` (or `"flhub/0.2"`, §7); adapters reject unknown versions with error `-32010`. Responses always use HTTP 200 with a JSON-RPC `result` or `error`.
 
-### `discover` → adapter description
+### `discover`: adapter description
 ```json
 {"adapter":"nvflare","framework":"nvflare","framework_version":"2.x.y","protocol":"flhub/0.1",
  "sites":[{"site_id":"nvf-h1","status":"online"},{"site_id":"nvf-h2","status":"online"}],
  "capabilities":{"payload":"full_weights","dtypes":["float32"],"max_payload_mb":64,
                  "evaluate":false,"min_round_interval_s":0}}
 ```
-`sites` lists every site the adapter serves. `status` ∈ `online | offline | unknown` (`unknown`: the adapter cannot tell right now, e.g. its relay is not running). An adapter is ready only when all its sites are `online` (flhub/0.2: only the sites of the run, §7; `max_payload_mb` ≥ 1024).
+`sites` lists every site the adapter serves. `status` ∈ `online | offline | unknown` (`unknown`: the adapter cannot tell right now, e.g. its relay is not running). An adapter is ready only when all its sites are `online` (flhub/0.2: only the sites of the run, section 7). The example above is a flhub/0.1 answer; flhub/0.2 adapters report `max_payload_mb` ≥ 1024.
 
-### `dispatch` → start one training round on some or all of the adapter's sites
+### `dispatch`: start one training round on some or all of the adapter's sites
 params:
 ```json
 {"protocol":"flhub/0.1","round":7,
@@ -32,20 +32,20 @@ params:
  "sites":["nvf-h1","nvf-h2"],"deadline_s":1800}
 ```
 - `round`: int ≥ 0. `model.ref` is required (the adapter fetches the blob from the hub core); `model.url` is informational.
-- `train_config`: the five keys above are required; adapters pass it through unchanged.
-- **Client config**: what a hospital client receives is `train_config` plus `"round": <round>`, e.g. `{"local_epochs":1,…,"seed":2026,"round":7}`. Clients hand it unchanged to `flhub_core.train.train(weights, data, cfg)`.
-- `sites`: non-empty subset of the adapter's sites, no duplicates (default: all). Unknown → `-32011`.
+- `train_config`: the five keys above are required; further keys (for example `model`, `data_variant`, `prox_mu`, `weight_decay`) are allowed; adapters pass all of it through unchanged.
+- Client config: what a hospital client receives is `train_config` plus `"round": <round>`, e.g. `{"local_epochs":1,…,"seed":2026,"round":7}`. Clients hand it unchanged to `flhub_core.train.train(weights, data, cfg)`.
+- `sites`: non-empty subset of the adapter's sites, no duplicates (default: all). An unknown site gives `-32011`.
 - `deadline_s` (default 1800): after it the task becomes `failed` ("deadline … exceeded").
 
-result: `{"task_id":"nvflare-r7-…"}`. Must return quickly (< 5 s); the work runs asynchronously. A task still `queued`/`running` for any of the same sites → `-32015`.
+result: `{"task_id":"nvflare-r7-…"}`. Must return quickly (< 5 s); the work runs asynchronously. A task still `queued`/`running` for any of the same sites gives `-32015`.
 
-### `tasks/get` → task state
+### `tasks/get`: task state
 params `{"task_id"}`; result: `{"task_id":"…","state":"queued|running|completed|failed|cancelled","progress":{"done":1,"total":2},"error":null}`. For `failed`, `error` is a string that includes the framework's own error text.
 
-### `collect` → envelopes of a completed task
+### `collect`: envelopes of a completed task
 params `{"task_id"}`; result: `{"task_id":"…","envelopes":[<Envelope>, …]}`, one per dispatched site, in dispatch order. Valid only in state `completed` (else `-32013`, with `data.error` when failed). Idempotent.
 
-### `cancel` → best-effort cancel
+### `cancel`: best-effort cancel
 params `{"task_id"}`; result: `{"task_id":"…","state":"cancelled"}`. On a task that already finished it changes nothing and returns its current state.
 
 ### Errors
@@ -71,7 +71,7 @@ JSON-RPC error codes: `-32700` parse error, `-32600` invalid request, `-32601` u
 - `client_code_version`: `flhub_core.code_version()` as reported by the client (`<version>+<sha256 prefix of the flhub_core sources>`); `"unknown"` if the framework cannot carry it.
 - `created_at`: UTC, ISO 8601, seconds, `Z`.
 
-The orchestrator rejects an envelope if: `protocol` or `round` differ; `base_model` ≠ the round's global model; `site_id` not expected for this round; `weights` blob missing; tensor names/shapes/dtypes differ from the registered model spec or values are not finite; `num_examples` ≤ 0; `train_config_hash` ≠ the round's. A `client_code_version` different from the hub's is logged as a warning.
+The orchestrator rejects an envelope if: `protocol` or `round` differ; `base_model` ≠ the round's global model; `site_id` not expected for this round; `weights` blob missing; tensor names/shapes/dtypes differ from the registered model spec or values are not finite; `num_examples` ≤ 0; `train_config_hash` ≠ the round's. A `client_code_version` different from the hub's is logged as a warning. For runs with a partition manifest, a `data_fp` metric that does not match the manifest is rejected too. With `strict_code_version`, a different `client_code_version` is rejected instead of logged.
 
 ## 4. Hub core HTTP API (`127.0.0.1:8800`)
 
@@ -89,7 +89,7 @@ Weights blobs are `safetensors` files of float32 tensors keyed by the `flhub_cor
 
 | flhub | NVFlare 2.9.0 | vantage6 4.15.2 | Flower 1.39.0 |
 |---|---|---|---|
-| dispatch(round, model) | relay `HubRelayController(ModelController)` long-polls the adapter and sends one task per site: `Controller.send(task, targets=[site])` with `FLModel(params, params_type=FULL, current_round=round)` | one task per site: `client.task.create(collaboration, organizations=[org_id], name="flhub-r<round>", image, input_={"method":"train","kwargs":{weights_b64, train_config, sites}}, databases=[{"label": db_label(data_variant)}])` (stage 1: one task for both organisations) | relay `ServerApp` in a long-lived run long-polls the adapter and pushes one `Message(RecordDict({"arrays": ArrayRecord, "config": ConfigRecord}), node_id, MessageType.TRAIN, ttl=<time left to the deadline>, group_id=<round>)` per site with `grid.push_messages`; replies arrive through `grid.pull_messages` |
+| dispatch(round, model) | relay `HubRelayController(ModelController)` long-polls the adapter and sends one task per site: `Controller.send(task, targets=[site])` with `FLModel(params, params_type=FULL, current_round=round)` | one task per site: `client.task.create(collaboration, organizations=[org_id], name="flhub-r<round>", image, input_={"method":"train","kwargs":{weights_b64, train_config, sites}}, databases=[{"label": db_label(data_variant)}])` | relay `ServerApp` in a long-lived run long-polls the adapter and pushes one `Message(RecordDict({"arrays": ArrayRecord, "config": ConfigRecord}), node_id, MessageType.TRAIN, ttl=<time left to the deadline>, group_id=<round>)` per site with `grid.push_messages`; replies arrive through `grid.pull_messages` |
 | client config | `FLModel.meta["train_config"]` (the hub round is `FLModel.current_round`) | task kwargs | `ConfigRecord` `"config"`: the dispatch train_config + `round`, plus the informational keys `base-model` and `job-id` (ignored by `flhub_core.train`) |
 | site_id | NVFlare client name (certificate CN; checked against the reply's `meta["client_name"]`) | organisation name; the algorithm gets its organisation id and maps it with the `sites` kwarg | SuperNode node config `site-id`, learned with a site-info QUERY message (answered by `@app.query()`) and checked in every reply |
 | num_examples | `FLModel.meta["num_examples"]` (fallback `NUM_STEPS_CURRENT_ROUND`) | returned in the algorithm result dict | `MetricRecord["num-examples"]` |
@@ -99,13 +99,13 @@ Weights blobs are `safetensors` files of float32 tensors keyed by the `flhub_cor
 
 The cells describe the adapters as implemented for the tested versions; the framework guides ([NVFlare](frameworks/nvflare.md), [vantage6](frameworks/vantage6.md), [Flower](frameworks/flower.md)) have the details.
 
-**Relay pattern** (NVFlare, Flower; internal to an adapter, not part of the protocol): the framework's server-side workflow runs inside the framework server and long-polls its adapter (`GET /relay/next`, `POST /relay/result`, `/relay/progress`, `/relay/sites`, `/relay/shutdown`, `GET /relay/status`; flhub/0.2 adds `POST /relay/site_result`, `POST /relay/site_error` and `GET /relay/job`, §7); weights travel as hub-core blob refs. The Flower adapter adds `POST /relay/beat`, a liveness beat of its relay run (ADR-016). Implemented once in `adapters/common/relay.py` (`RelayAdapter`, `RelayClient`).
+**Relay pattern** (NVFlare, Flower; internal to an adapter, not part of the protocol): the framework's server-side workflow runs inside the framework server and long-polls its adapter (`GET /relay/next`, `POST /relay/result`, `/relay/progress`, `/relay/sites` (the relay reports which sites are online; without it no round starts), `/relay/shutdown`, `GET /relay/status`; flhub/0.2 adds `POST /relay/site_result`, `POST /relay/site_error` and `GET /relay/job`, section 7); weights travel as hub-core blob refs. The Flower adapter adds `POST /relay/beat`, a liveness beat of its relay run ([design decisions](design/decisions.md)). Implemented once in `adapters/common/relay.py` (`RelayAdapter`, `RelayClient`).
 
-## 6. Adding a new framework (BranchKey, others)
+## 6. Adding a new framework
 
 Implement the 5 methods above in a service on a free local port (simplest: subclass `adapters.common.BaseAdapter` and implement `site_status()` and `run_round()`), keep the hospital side standard for that framework, and pass `tests/conformance/`. Nothing in the orchestrator or hub core may change. The full guide is [Adding a framework](adding-a-framework.md).
 
-## 7. flhub/0.2 — backward-compatible extensions (stage 2, ADR-008)
+## 7. flhub/0.2: backward-compatible extensions
 
 flhub/0.2 adds optional request fields and extra response fields only. A 0.2 adapter accepts `protocol` `"flhub/0.1"` and `"flhub/0.2"` and answers each caller in its own version; a 0.1 caller never sends the new fields and ignores the extra ones.
 
@@ -116,8 +116,8 @@ flhub/0.2 adds optional request fields and extra response fields only. A 0.2 ada
 "protocols":["flhub/0.1","flhub/0.2"],
 "capabilities":{..., "max_payload_mb":1024, "site_progress":true, "partial_collect":true, "site_cancel":true}
 ```
-- **Payload cap**: `max_payload_mb` ≥ 1024. The hub core and `RpcServer` accept bodies up to 2048 MiB (`FLHUB_MAX_BODY_MB`); hub-core blobs are streamed to and from disk.
-- **Readiness per run**: `sites` still lists every registered site with its status. A run needs only the sites in its own `sites` list to be online. A registered but offline site (for example an extra site of the stage-2 scaling test E5) must not block a dispatch to the others; an adapter's health check covers its base sites.
+- Payload cap: `max_payload_mb` ≥ 1024. The hub core and `RpcServer` accept bodies up to 2048 MiB (`FLHUB_MAX_BODY_MB`); hub-core blobs are streamed to and from disk.
+- Readiness per run: `sites` still lists every registered site with its status. A run needs only the sites in its own `sites` list to be online. A registered but offline site (for example an extra site that is switched off) must not block a dispatch to the others; an adapter's health check covers its base sites.
 
 **Data variant hint.** `dispatch` takes an optional `"data_variant": "<dataset>-<pid>"` (for example `"organamnist-dir0.3"`). It repeats `train_config["data_variant"]` for adapters that must select the data inside their framework (vantage6 labelled databases); `train_config` stays opaque, and adapters that do not need the hint ignore it. Relay jobs carry it as `"data_variant"`.
 
@@ -132,6 +132,14 @@ flhub/0.2 adds optional request fields and extra response fields only. A 0.2 ada
 
 **Envelopes.** Unchanged, except that `protocol` echoes the version of the dispatch request. Adapters should hand over each site's envelope as soon as that site is done (`BaseAdapter.report_site()`), so that partial collect and per-site progress are meaningful.
 
-**Relay routes (adapter-internal, §5).** Added: `POST /relay/site_result {"job_id","result":{...}}` → `{"accepted": bool}` (one site, as soon as it replied; `false` = dropped because the site was cancelled, failed or already done), `POST /relay/site_error {"job_id","site_id","error"}`, and `GET /relay/job?job_id=` → `{"job_id","state","sites"}` (404 once the adapter forgot the job). A relay should poll `/relay/job` while it waits and stop waiting for, and cancel in the framework, every site that is no longer `running`. `/relay/next` delivers only the job's sites that are still active. A final `POST /relay/result` stays allowed and is harmless after the job ended.
+Relay routes (internal to an adapter, section 5), added:
 
-**Hub core (§4).** Added `DELETE /blobs/sha256:<hex>` (200, or 404 if missing) and `POST /admin/gc {"older_than_s": N}` (deletes blobs not written for N seconds) for blob GC during and between runs.
+| Route | Body | Answer |
+|---|---|---|
+| `POST /relay/site_result` | `{"job_id","result":{...}}`: one site, as soon as it replied | `{"accepted": bool}`; `false` = dropped because the site was cancelled, failed or already done |
+| `POST /relay/site_error` | `{"job_id","site_id","error"}` | |
+| `GET /relay/job?job_id=` | | `{"job_id","state","sites"}`; 404 once the adapter forgot the job |
+
+A relay should poll `/relay/job` while it waits and stop waiting for, and cancel in the framework, every site that is no longer `running`. `/relay/next` delivers only the job's sites that are still active. A final `POST /relay/result` stays allowed and is harmless after the job ended.
+
+Hub core (section 4): added `DELETE /blobs/sha256:<hex>` (200, or 404 if missing) and `POST /admin/gc {"older_than_s": N}` (deletes blobs not written for N seconds) to delete model files during and between runs.

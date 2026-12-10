@@ -9,7 +9,7 @@ NODE_CFG="$HOME/.config/vantage6/node/$SITE.yaml"
 CONTAINER="vantage6-$SITE-user"
 REGISTRY="$CENTRAL_IP:$REGISTRY_PORT"
 
-db_label() { echo "$1" | sed 's/[^A-Za-z0-9_]/_/g'; }  # = adapters.vantage6 db_label (ADR-014)
+db_label() { echo "$1" | sed 's/[^A-Za-z0-9_]/_/g'; }  # = adapters.vantage6 db_label (docs/design/decisions.md, ADR-014)
 
 node_databases() {  # one CSV database per data file: <site>.csv as `default`, <variant>-<site>.csv by variant
   local f v
@@ -93,23 +93,24 @@ fw_start() {
     sleep 1
   done
   docker logs --tail 15 "$CONTAINER" 2>&1 | grep -v -i api_key >&2
-  die "node not connected after 90 s"
+  die "node not connected after 90 s (has the operator registered this site's key? fingerprint $(tr -d '[:space:]' < "$KIT/credentials/api_key" | sha256sum | cut -c1-12))"
 }
 
 fw_stop() {
-  # `v6 node stop` fails on the root-owned log file (ADR-005); the container is started with auto-remove
+  # `v6 node stop` fails on the root-owned log file (docs/design/decisions.md, ADR-005);
+  # the container is started with auto-remove
   local ids
   ids="$(docker ps -q --filter "name=^$CONTAINER$")"
   if [ -n "$ids" ]; then docker stop "$ids" >/dev/null; log "stopped"; else log "not running"; fi
 }
 
 fw_status() {
-  if [ -z "$(docker ps -q --filter "name=^$CONTAINER$")" ]; then echo "$SITE: DOWN (container $CONTAINER not running)"; return 1; fi
+  if [ -z "$(docker ps -q --filter "name=^$CONTAINER$")" ]; then echo "$SITE: DOWN (container $CONTAINER not running; ./start.sh)"; return 1; fi
   if node_connected; then
     echo "$SITE: up, vantage6 node $CONTAINER connected to http://$CENTRAL_IP:$V6_SERVER_PORT"
     docker logs "$CONTAINER" 2>&1 | grep -E 'New task has been added' | tail -1 \
       | sed 's/.*task_id=/  last task_id=/; s/\x1b\[[0-9;]*m//g' | tr -d '\r' || true
   else
-    echo "$SITE: DISCONNECTED (container $CONTAINER, server http://$CENTRAL_IP:$V6_SERVER_PORT)"; return 1
+    echo "$SITE: DISCONNECTED (container $CONTAINER, server http://$CENTRAL_IP:$V6_SERVER_PORT; see docker logs --tail 30 $CONTAINER)"; return 1
   fi
 }

@@ -4,6 +4,7 @@
 #   2. Flower adapter on 127.0.0.1:8813; it starts the relay run (flwr run) within ~20 s.
 # FLOWER_TLS=1: TLS on all SuperLink APIs ($TLS_DIR from tls.sh) and SuperNode authentication
 # (only keys registered with register_node.sh connect; the relay checks site -> node id in $NODES_MAP).
+case "${1:-}" in -h|--help) sed -n '2,/^[^#]/{/^#/!q;s/^# \{0,1\}//;p}' "$0"; exit 0 ;; esac  # --help prints the header above
 set -euo pipefail
 . "$(dirname "$0")/common.sh"
 mkdir -p "$RUNTIME/logs" "$RUNTIME/run"
@@ -34,7 +35,7 @@ if pid_alive "$RUNTIME/run/superlink.pid"; then
   echo "superlink: already running (pid $(cat "$RUNTIME/run/superlink.pid"))"
 else
   # FAB dependencies are preinstalled in $VENV, so runtime dependency installation is off.
-  # Persistent state: SuperNodes keep their node ids across a SuperLink restart (ADR).
+  # Persistent state: SuperNodes keep their node ids across a SuperLink restart (docs/design/decisions.md, ADR-007).
   FLWR_HOME="$FLWR_HOME_DIR" setsid nohup flower-superlink "${link_args[@]}" \
       --fleet-api-address "$FLEET_BIND" --host 127.0.0.1 --port "$CONTROL_PORT" \
       --database "$RUNTIME/superlink.db" --disable-runtime-dependency-installation \

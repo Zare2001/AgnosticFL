@@ -1,14 +1,14 @@
 # Guide: deploy AgnosticFL and bring your own algorithm
 
-For three readers: the **operator** who runs the hub, the **hospitals** that join it with their own framework, and whoever **develops a model or training method** for the federation. It collects what was learned while setting up the four-VM testbed on SURF Research Cloud and while moving NVFlare's hello-pt example onto all three frameworks. Background: [architecture](architecture.md), [client contract](client-contract.md), [hello-pt](hello-pt.md).
+For three readers: the **operator** who runs the hub, the **hospitals** that join it with their own framework, and whoever **develops a model or training method** for the federation. It collects what was learned while setting up the four-machine reference testbed and while moving NVFlare's hello-pt example onto all three frameworks. Background: [architecture](architecture.md), [client contract](client-contract.md), [hello-pt](hello-pt.md).
 
-**The one idea.** Every hospital trains with the same library, `flhub_core` (model, data loading, training loop). The framework a hospital runs (NVFlare, vantage6 or Flower) only carries weights to and from the hub. So a new algorithm is a change to `flhub_core`, made once, and it reaches every hospital through each framework's own code channel; the hospitals install nothing of the hub.
+The main idea: every hospital trains with the same library, `flhub_core` (model, data loading, training loop). The framework a hospital runs (NVFlare, vantage6 or Flower) only carries weights to and from the hub. So a new algorithm is a change to `flhub_core`, made once, and it reaches every hospital through each framework's own code channel; the hospitals install nothing of the hub.
 
 ## Contents
 
 1. [Concepts](#1-concepts)
 2. [Try everything on one machine](#2-try-everything-on-one-machine)
-3. [Deploy the testbed](#3-deploy-the-testbed)
+3. [Deploy on your own machines](#3-deploy-on-your-own-machines)
 4. [Train across the frameworks](#4-train-across-the-frameworks)
 5. [Watch the hospitals](#5-watch-the-hospitals)
 6. [Develop your own algorithm](#6-develop-your-own-algorithm)
@@ -26,7 +26,7 @@ For three readers: the **operator** who runs the hub, the **hospitals** that joi
 | framework server | NVFlare server, vantage6 server, Flower SuperLink, unchanged | central |
 | hospital client | the framework's standard client: NVFlare client, vantage6 node, Flower SuperNode | hospitals |
 | `flhub_core` | the shared training code; the only code that must be identical everywhere | shipped to the hospitals by each framework |
-| site | one hospital's id: `nvf-h1`, `nvf-h2` (NVFlare), `v6-h3`, `v6-h4` (vantage6), `flw-h5`, `flw-h6` (Flower) | |
+| site | one hospital's id, a free name (section 3.1); the testbed's are `nvf-h1`, `nvf-h2` (NVFlare), `v6-h3`, `v6-h4` (vantage6), `flw-h5`, `flw-h6` (Flower) | |
 | data variant | `<dataset>-<partition>`, e.g. `cifar10-iid`; a hospital holds it as `<variant>-<site>.csv` | hospitals |
 | kit | one archive per hospital: its credentials plus install/start/stop/status scripts | made on central |
 
@@ -37,9 +37,7 @@ No deployment, no credentials: each example starts what it needs on `127.0.0.1` 
 ```bash
 git clone https://github.com/Zare2001/AgnosticFL.git && cd AgnosticFL
 curl -LsSf https://astral.sh/uv/install.sh | sh && source $HOME/.local/bin/env     # if uv is missing
-uv venv --python 3.11.17 .venv
-uv pip install --python .venv/bin/python "torch==2.14.1+cpu" --index-url https://download.pytorch.org/whl/cpu
-uv pip install --python .venv/bin/python numpy==2.4.4 safetensors==0.8.0 pyyaml==6.0.3 pytest -e ./flhub_core -e .
+bash scripts/setup.sh                 # .venv with the pinned versions of deploy/versions.env
 . .venv/bin/activate
 python -m flhub_core.selfcheck        # the digest must be the same on every machine of a federation
 ```
@@ -56,20 +54,44 @@ On macOS install `torch==2.14.1` from PyPI instead (the `+cpu` build exists for 
 
 Install the extras with `uv pip install --python .venv/bin/python <packages>`. Each run ends with `hashes_equal=True ... -> PASS`: the model trained through the framework equals the framework-free simulation bit for bit. The examples train a small CNN on PneumoniaMNIST (28x28 chest X-rays, normal or pneumonia), two sites of about 785 images each. After 3 rounds the test accuracy is 0.625 (every image called "pneumonia"); with `--rounds 30` it reaches about 0.86 (the vantage6 simulation above: 0.8638, AUC 0.9246).
 
-## 3. Deploy the testbed
+## 3. Deploy on your own machines
 
 ### 3.1 Machines
 
-| Role | IP | Hostname | SURF workspace |
-|---|---|---|---|
-| **central** (hub, all three framework servers) | 145.38.205.58 | `ubuntuserver` | FrameworkServer |
-| NVFlare hospitals `nvf-h1`, `nvf-h2` | 145.38.189.142 | `ubuntunvflare` | FrameworkNVFLARE |
-| vantage6 hospitals `v6-h3`, `v6-h4` | 145.38.186.63 | `ubuntuvantage` | FrameworkVantage6 |
-| Flower hospitals `flw-h5`, `flw-h6` | 145.38.187.20 | `ubuntuflower` | FrameworkFlower |
+You need one central machine and one hospital machine per framework you use. A hospital machine runs one or more hospitals (sites) of its framework. The reference testbed had four machines: central, and one per framework with two sites each.
 
-The addresses are in [`deploy/topology.env`](../deploy/topology.env). **Run `deploy/central/*` only on central** and `deploy/<framework>-vm/*` only on that framework's hospital machine. Every block below names its machine; check the prompt before you paste.
+The addresses of your machines go in one file, [`deploy/topology.env`](../deploy/topology.env), the same on every machine. It ships with the testbed's values; replace them with yours before you install anything:
+
+| Variable | Machine | Written below as |
+|---|---|---|
+| `FLHUB_CENTRAL_IP` | central: the hub and all three framework servers | `<central-ip>` |
+| `FLHUB_NVFLARE_IP` | the NVFlare hospitals | `<nvflare-ip>` |
+| `FLHUB_VANTAGE6_IP` | the vantage6 hospitals | `<vantage6-ip>` |
+| `FLHUB_FLOWER_IP` | the Flower hospitals | `<flower-ip>` |
+
+`<user>` below is your login on those machines. The ports are in the same file; change one only if it is taken.
+
+The hospitals are the `SITES` line of that file, one entry `<site>:<framework>:<data partition>` per hospital. The testbed has two per framework (`nvf-h1 nvf-h2`, `v6-h3 v6-h4`, `flw-h5 flw-h6`); the number per framework is free (tested: two and four per framework, and a framework left out). The servers accept only sites they know, so a different set of names needs these lists too:
+
+| Framework | Accepted sites | Change it with |
+|---|---|---|
+| NVFlare | the `nvflare` entries of `SITES`, plus `NVF_EXTRA_SITES` | `SITES`, or the environment variable `NVF_SITES` |
+| vantage6 | the `vantage6` entries of `SITES`, plus `V6_EXTRA_SITES` | `SITES`; then `deploy/central/vantage6/register_node.sh` per site |
+| Flower | the `flower` entries of `SITES`, plus `FLOWER_EXTRA_SITES` | `SITES`, or the environment variable `FLHUB_FLOWER_SITES` |
+
+Site names are free: lowercase letters, digits and hyphens, at most 63 characters (for example `st-mary-1`). NVFlare puts the name in the hospital's certificate as its organisation, with `_` for `-`; the testbed's `nvf-h<N>` keep `hospital<N>`. Only the testbed's names have demo data. For any other name, put the hospital's own files in its data directory (`~/flhub-data`): `<variant>-<site>.csv` for each data variant the runs use (for example `cifar10-iid-st-mary-1.csv`), and `<site>.csv` only for runs that name no variant (`configs/final.yaml`). The format is in the [client contract](client-contract.md); the install scripts say which file is missing.
+
+A framework that is already running keeps its old site list. After changing `SITES` on central, run `stop.sh` and then `start.sh` in `deploy/central/nvflare/` or `deploy/central/flower/`; for vantage6 run `install.sh` (it writes the adapter's site list) and then `start.sh` in `deploy/central/vantage6/`. Hospital kits (section 7) are built for the sites of `SITES`; a name only in an extra list gets a kit only if it starts with `nvf-`, `v6-` or `flw-`.
+
+The run side needs the names too: `configs/stage2/topology.yaml` lists which adapter serves which site, and `configs/final.yaml` lists its sites itself.
+
+A run uses the sites that its configuration lists under each adapter ([section 4](#4-train-across-the-frameworks)); `participation: {min_sites: N}` sets how many must answer for a round to count.
+
+**Run `deploy/central/*` only on central** and `deploy/<framework>-vm/*` only on that framework's hospital machine. Every block below names its machine; check the prompt before you paste.
 
 ### 3.2 Prerequisites
+
+Ubuntu 22.04 or 24.04 with `sudo` rights on every machine.
 
 On every machine: `curl -LsSf https://astral.sh/uv/install.sh | sh && source $HOME/.local/bin/env`, and a clone of the repository in `~/AgnosticFL`.
 
@@ -86,24 +108,24 @@ Name resolution of the NVFlare server name `flhub-central`:
 
 ```bash
 echo "127.0.0.1 flhub-central" | sudo tee -a /etc/hosts        # on central
-echo "145.38.205.58 flhub-central" | sudo tee -a /etc/hosts    # on the NVFlare machine (the kits do this themselves)
+echo "<central-ip> flhub-central" | sudo tee -a /etc/hosts    # on the NVFlare machine (the kits do this themselves)
 ```
 
 ### 3.3 Firewall
 
-The hospitals connect **out** to central; central needs these inbound rules, and nothing else beyond SSH. In SURF Research Cloud they are security-group rules of the **central** workspace (FrameworkServer), one rule per port and source address, each address in CIDR form (`/32` for one machine):
+The hospitals connect **out** to central; central needs these inbound rules, and nothing else beyond SSH. In a cloud these are security-group rules of the **central** machine, one rule per port and source address; most portals want the address in CIDR form (`/32` for one machine):
 
 | From port | To port | IP address(es) | Traffic | Protocol | For |
 |---|---|---|---|---|---|
-| 8002 | 8002 | 145.38.189.142/32 | in | tcp | NVFlare hospitals |
-| 7601 | 7601 | 145.38.186.63/32 | in | tcp | vantage6 server |
-| 5050 | 5050 | 145.38.186.63/32 | in | tcp | vantage6 image registry |
-| 9092 | 9092 | 145.38.187.20/32 | in | tcp | Flower hospitals |
+| 8002 | 8002 | `<nvflare-ip>/32` | in | tcp | NVFlare hospitals |
+| 7601 | 7601 | `<vantage6-ip>/32` | in | tcp | vantage6 server |
+| 5050 | 5050 | `<vantage6-ip>/32` | in | tcp | vantage6 image registry |
+| 9092 | 9092 | `<flower-ip>/32` | in | tcp | Flower hospitals |
 
-Pitfalls seen: a rule added to a hospital's workspace instead of central's has no effect; a range `5050 9092` also opens the NVFlare admin port 8003; the address field takes one address per rule (`145.38.189.142/32`, not a list, not without `/32`). Check from each hospital machine once the central services run:
+Pitfalls seen: a rule added to a hospital machine instead of central has no effect; a range `5050 9092` also opens the NVFlare admin port 8003; the address field takes one address per rule (`<nvflare-ip>/32`, not a list, not without `/32`). Check from each hospital machine once the central services run:
 
 ```bash
-for p in 8002 7601 5050 9092; do timeout 3 bash -c "</dev/tcp/145.38.205.58/$p" && echo "$p open" || echo "$p BLOCKED"; done
+for p in 8002 7601 5050 9092; do timeout 3 bash -c "</dev/tcp/<central-ip>/$p" && echo "$p open" || echo "$p BLOCKED"; done
 ```
 
 Each machine needs only its own ports open (NVFlare 8002; vantage6 7601 and 5050; Flower 9092). If one is blocked: `sudo ufw status` on central (inactive on the testbed), then `sudo tcpdump -ni any 'tcp port 8002'` on central while you test from the hospital: no packets means the cloud firewall drops them (rule on the wrong workspace, wrong source address, not yet applied); packets without replies mean central's own firewall (`sudo iptables -S INPUT`).
@@ -111,7 +133,7 @@ Each machine needs only its own ports open (NVFlare 8002; vantage6 7601 and 5050
 ### 3.4 Central
 
 ```bash
-cd ~/AgnosticFL                                   # on ubuntuserver only
+cd ~/AgnosticFL                                   # on central only
 bash deploy/central/install.sh && bash deploy/central/start.sh
 bash deploy/central/nvflare/install.sh && bash deploy/central/nvflare/start.sh       # NVFlare root CA, server and admin kits
 bash deploy/central/vantage6/install.sh && bash deploy/central/vantage6/start.sh     # server, algorithm image (no node keys)
@@ -119,7 +141,7 @@ bash deploy/central/flower/install.sh && bash deploy/central/flower/tls.sh && ba
 bash deploy/central/status.sh
 ```
 
-`status.sh` reports every service; until hospitals connect their sites are offline. The **agent bus** line (port 7700) always shows FAIL unless you run the bus; it is optional (requests, public keys and certificates can also go by `scp -3` or e-mail; a vantage6 node key needs a secure channel) and can be ignored. The extra sites `nvf-h7`, `nvf-h8`, `v6-h9`, `v6-h10`, `flw-h11`, `flw-h12` belong to the 12-site test and stay offline.
+`status.sh` reports every service; until hospitals connect their sites are offline. The message bus line (port 7700) shows FAIL unless you run the bus, and `status.sh` then ends with UNHEALTHY and a non-zero exit code; in that case read the lines of the services and sites. The bus is optional (requests, public keys and certificates can also go by `scp -3` or e-mail; a vantage6 node key needs a secure channel) and can be ignored. The extra sites `nvf-h7`, `nvf-h8`, `v6-h9`, `v6-h10`, `flw-h11`, `flw-h12` belong to the 12-site test and stay offline.
 
 Central creates no hospital credential. It prints two public fingerprints that the hospitals check: the NVFlare root CA (`~/flhub-runtime/nvflare/server/rootCA.fingerprint`) and the sha256 of the Flower CA certificate (`~/flhub-runtime/flower/tls/ca.crt`, printed by `tls.sh`). Until each hospital's own credential is approved or registered ([3.5](#35-hospitals)), no hospital connects. `bash deploy/central/nvflare/check_keys.sh` proves that no NVFlare hospital private key is on central.
 
@@ -136,9 +158,9 @@ bash deploy/central/hospital_kits.sh            # ~/flhub-runtime/hospital-kits/
 Copy each kit from **your laptop** (no files land on the laptop; `-3` routes the copy through it, using your normal SSH login):
 
 ```bash
-scp -3 'zpalanciya@145.38.205.58:flhub-runtime/hospital-kits/nvf-h*.tgz' zpalanciya@145.38.189.142:
-scp -3 'zpalanciya@145.38.205.58:flhub-runtime/hospital-kits/v6-h*.tgz'  zpalanciya@145.38.186.63:
-scp -3 'zpalanciya@145.38.205.58:flhub-runtime/hospital-kits/flw-h*.tgz' zpalanciya@145.38.187.20:
+scp -3 '<user>@<central-ip>:flhub-runtime/hospital-kits/nvf-h*.tgz' <user>@<nvflare-ip>:
+scp -3 '<user>@<central-ip>:flhub-runtime/hospital-kits/v6-h*.tgz'  <user>@<vantage6-ip>:
+scp -3 '<user>@<central-ip>:flhub-runtime/hospital-kits/flw-h*.tgz' <user>@<flower-ip>:
 ```
 
 On each hospital machine, for each of its kits ([section 7](#7-for-hospitals-your-kit)):
@@ -165,13 +187,13 @@ Confirm each hash or fingerprint on a second channel (for example by phone): it 
 
 | Machine | Commands |
 |---|---|
-| `ubuntunvflare` | `bash deploy/nvflare-vm/request.sh nvf-h1` (and `nvf-h2`): send each `requests/<site>/<site>.request.zip` with its printed hash to central, which runs `deploy/central/nvflare/approve.sh <zip> --expect-pubkey <hash>` and returns `<site>.signed.zip` into `~/flhub-runtime/nvflare/incoming/`; write the root CA fingerprint central publishes to `~/flhub-runtime/nvflare/rootCA.fingerprint`; then `bash deploy/nvflare-vm/install.sh && bash deploy/nvflare-vm/start.sh && bash deploy/nvflare-vm/status.sh` |
-| `ubuntuvantage` | `bash deploy/vantage6-vm/make_key.sh v6-h3` (and `v6-h4`): each sends its key encrypted to central and prints `fp=...`; on central, for each: `tools/bus get <id> -o <file> && bash deploy/central/vantage6/register_node.sh <site> <file> --fingerprint <fp>`; back here: `bash deploy/vantage6-vm/make_key.sh <site> --confirm <fp>`; then `bash deploy/vantage6-vm/install.sh && bash deploy/vantage6-vm/start.sh && bash deploy/vantage6-vm/status.sh` |
-| `ubuntuflower` | `bash deploy/flower-vm/install.sh`; once per site `bash deploy/flower-vm/keygen.sh flw-h5` (and `flw-h6`): send each `~/flhub-runtime/flower/keys/<site>.pub` with its printed sha256 to central, which runs `register_node.sh add` (above); copy the CA certificate from your laptop: `scp -3 zpalanciya@145.38.205.58:flhub-runtime/flower/tls/ca.crt zpalanciya@145.38.187.20:flhub-runtime/flower/ca.crt` and compare its `sha256sum` with what `tls.sh` printed; then `bash deploy/flower-vm/start.sh`, `sleep 30; bash deploy/flower-vm/status.sh` (the scripts use TLS and the site's key as soon as `~/flhub-runtime/flower/ca.crt` exists) |
+| NVFlare machine | `bash deploy/nvflare-vm/install.sh` (Python environment and data; it stops at the missing startup kits); `bash deploy/nvflare-vm/request.sh nvf-h1` (and `nvf-h2`): send each `requests/<site>/<site>.request.zip` with its printed hash to central, which runs `deploy/central/nvflare/approve.sh <zip> --expect-pubkey <hash>` and returns `<site>.signed.zip` into `~/flhub-runtime/nvflare/incoming/`; write the root CA fingerprint central publishes to `~/flhub-runtime/nvflare/rootCA.fingerprint`; then `bash deploy/nvflare-vm/install.sh && bash deploy/nvflare-vm/start.sh && bash deploy/nvflare-vm/status.sh` |
+| vantage6 machine | `bash deploy/vantage6-vm/make_key.sh v6-h3` (and `v6-h4`): each sends its key encrypted to central and prints `fp=...`; on central, for each: `tools/bus get <id> -o <file> && bash deploy/central/vantage6/register_node.sh <site> <file> --fingerprint <fp>`; back here: `bash deploy/vantage6-vm/make_key.sh <site> --confirm <fp>`; then `bash deploy/vantage6-vm/install.sh && bash deploy/vantage6-vm/start.sh && bash deploy/vantage6-vm/status.sh`. Without the message bus ([`tools/`](../tools/README.md)): `make_key.sh <site> --no-send`, then give `~/flhub-runtime/vantage6/keys/<site>.key` to the operator over a secure channel. |
+| Flower machine | `bash deploy/flower-vm/install.sh`; once per site `bash deploy/flower-vm/keygen.sh flw-h5` (and `flw-h6`): send each `~/flhub-runtime/flower/keys/<site>.pub` with its printed sha256 to central, which runs `register_node.sh add` (above); copy the CA certificate from your laptop: `scp -3 <user>@<central-ip>:flhub-runtime/flower/tls/ca.crt <user>@<flower-ip>:flhub-runtime/flower/ca.crt` and compare its `sha256sum` with what `tls.sh` printed; then `bash deploy/flower-vm/start.sh`, `sleep 30; bash deploy/flower-vm/status.sh` (the scripts use TLS and the site's key as soon as `~/flhub-runtime/flower/ca.crt` exists) |
 
 To switch from B to A, stop B first (`bash deploy/<framework>-vm/stop.sh`, which also disables its watchdog).
 
-When `bash deploy/central/status.sh` lists all six base sites online, the federation is ready.
+When `bash deploy/central/status.sh` lists every site of `SITES` online, the federation is ready.
 
 ## 4. Train across the frameworks
 
@@ -185,7 +207,7 @@ python -m hub.orchestrator run --config configs/final.yaml --name mixed-6sites  
 python -m hub.sim --config configs/final.yaml --compare ~/flhub-runtime/runs/mixed-6sites-latest          # equivalence
 ```
 
-`configs/final.yaml` trains PneumoniaMNIST on all six sites. Reference (stage 1): about 8 s per round (each round waits for the slowest framework), test accuracy 0.8654, AUC 0.9247, final model `sha256:7fd3e2a4…`; with the same CPU type and pinned versions on every machine your run should reach the same hash. hello-pt (CIFAR-10): `configs/hello-pt.yaml`, steps in [hello-pt](hello-pt.md). Runs are written to `~/flhub-runtime/runs/<name>-<UTC time>/` (`<name>-latest` points to the last).
+`configs/final.yaml` trains PneumoniaMNIST on all six sites. On the reference testbed a round took about 8 s (each round waits for the slowest framework; your time depends on your hardware). The result does not: test accuracy 0.8654, AUC 0.9247, final model `sha256:7fd3e2a4…`; with the same CPU type and pinned versions on every machine your run should reach the same hash. hello-pt (CIFAR-10): `configs/hello-pt.yaml`, steps in [hello-pt](hello-pt.md). Runs are written to `~/flhub-runtime/runs/<name>-<UTC time>/` (`<name>-latest` points to the last).
 
 ## 5. Watch the hospitals
 
@@ -235,7 +257,7 @@ The whole collaboration, with the hospitals on kits ([3.5](#35-hospitals)):
 | Step | Where | Command |
 |---|---|---|
 | 1. try it, without any framework | your laptop, in a clone of the repository ([section 2](#2-try-everything-on-one-machine)) | `bash deploy/central/plugins.sh ~/my-project`, once `python -m flhub_core.data manifests --variants cifar10-iid --out configs/stage2/partitions`, then `python -m hub.sim --config ~/my-project/my-net.yaml --rounds 3 --runs-dir /tmp/runs` |
-| 2. bring your folder to the operator's machine | laptop | `scp -r ~/my-project zpalanciya@145.38.205.58:` |
+| 2. bring your folder to the operator's machine | laptop | `scp -r ~/my-project <user>@<central-ip>:` |
 | 3. install it and ship it to every hospital | central | `bash deploy/central/rollout.sh --plugins ~/my-project` |
 | 4. once: a kit per hospital, sent over a secure channel | central, then laptop | `bash deploy/central/hospital_kits.sh`, then `scp -3 ...` ([3.5](#35-hospitals)) |
 | 5. once: each hospital installs and starts its kit | each hospital | `./install.sh && ./prepare_data.sh && ./start.sh` |
@@ -334,12 +356,16 @@ The npz holds `train_images`, `train_labels`, `test_images`, `test_labels` (and 
                      image_shape=(1, 28, 28), in_all=False, splits=()),
 ```
 
-Each hospital converts its own images into `~/flhub-data/wards-own-<site>.csv` (any tool; the format above), and the run configuration uses `dataset: wards`, `partition: own`, `eval: {every: 0}`. The hub then has no test set: judge the model by the sites' training metrics in the round records, or evaluate the final model (`~/flhub-runtime/runs/<run>/rounds/`) where a test set is allowed. A vantage6 node offers only the files that exist when it starts: after adding a file, `./stop.sh && ./start.sh` (kit) or `bash deploy/vantage6-vm/install.sh && bash deploy/vantage6-vm/stop.sh && bash deploy/vantage6-vm/start.sh`.
+Each hospital converts its own images into `~/flhub-data/wards-own-<site>.csv` (any tool; the format above), and the run configuration uses `dataset: wards`, `partition: own`, `eval: {every: 0}`.
+
+The hub then has no test set: judge the model by the sites' training metrics in the round records, or evaluate the final model (`~/flhub-runtime/runs/<run>/rounds/`) where a test set is allowed.
+
+A vantage6 node offers only the files that exist when it starts: after adding a file, `./stop.sh && ./start.sh` (kit) or `bash deploy/vantage6-vm/install.sh && bash deploy/vantage6-vm/stop.sh && bash deploy/vantage6-vm/start.sh`.
 
 ### 6.6 Test before anything runs at a hospital
 
-1. **Unit test** next to [`tests/unit/test_hello_pt.py`](../tests/unit/test_hello_pt.py): shapes, parameter count, deterministic training. `python -m pytest`; `python -m flhub_core.selfcheck` must keep its digest unless you changed what it checks.
-2. **Your data, one site, no federation** (a hospital can do this on its own machine):
+1. Unit test next to [`tests/unit/test_hello_pt.py`](../tests/unit/test_hello_pt.py): shapes, parameter count, deterministic training. `python -m pytest`; `python -m flhub_core.selfcheck` must keep its digest unless you changed what it checks.
+2. Your data, one site, no federation (a hospital can do this on its own machine):
 
    ```python
    from flhub_core.data import load_site
@@ -352,8 +378,8 @@ Each hospital converts its own images into `~/flhub-data/wards-own-<site>.csv` (
    print(n, metrics)      # train_loss, train_acc, train_time_s, ...
    ```
 
-3. **The federation without frameworks**: `python -m hub.sim --config my-run.yaml --runs-dir /tmp/runs` (all sites in one process; it downloads the public dataset and splits it in memory, so public datasets only).
-4. **Each framework on one machine**: the three `run_local.py` examples of [section 2](#2-try-everything-on-one-machine) run the library's framework code paths with the default configuration.
+3. The federation without frameworks: `python -m hub.sim --config my-run.yaml --runs-dir /tmp/runs` (all sites in one process; it downloads the public dataset and splits it in memory, so public datasets only).
+4. Each framework on one machine: the three `run_local.py` examples of [section 2](#2-try-everything-on-one-machine) run the library's framework code paths with the default configuration.
 
 ### 6.7 Ship it
 
@@ -377,7 +403,15 @@ Commit before `rollout.sh`: the vantage6 image tag is the commit (uncommitted ch
 
 ## 7. For hospitals: your kit
 
-The operator sends you `<site>.tgz`. It holds no secret of yours: you make your own credential with `./install.sh`, and your private key never leaves your machine. NVFlare: `./install.sh` makes your key and a certificate request; send the request and the public key hash it prints to the operator, put the signed answer into `nvflare/` and run `./install.sh` again, which checks the operator's root CA fingerprint from `kit.env` and builds your startup kit. vantage6: `./install.sh` makes `credentials/api_key` and prints its fingerprint; send the file once to the operator over a secure channel; the operator registers it (the server keeps only a hash). Flower: the kit holds the operator's CA certificate only; `./install.sh` makes your SuperNode key pair; send only `credentials/node_key.pub` and the sha256 it prints, and compare the CA's sha256 in `kit.env` with the one the operator gives you on a second channel. The kit also holds the address of the operator, pinned versions, and five scripts:
+The operator sends you `<site>.tgz`. It holds no secret of yours: you make your own credential with `./install.sh`, and your private key never leaves your machine.
+
+| Framework | `./install.sh` makes | You send the operator | Then |
+|---|---|---|---|
+| NVFlare | your key and a certificate request | the request and the public key hash it prints | put the signed answer into `nvflare/` and run `./install.sh` again; it checks the operator's root CA fingerprint from `kit.env` and builds your startup kit |
+| vantage6 | `credentials/api_key`, and prints its fingerprint | the file, once, over a secure channel | the operator registers it; the server keeps only a hash |
+| Flower | your SuperNode key pair | only `credentials/node_key.pub` and the sha256 it prints | compare the sha256 of the CA certificate in `kit.env` with the one the operator gives you on a second channel |
+
+The kit also holds the address of the operator, pinned versions, and five scripts:
 
 ```bash
 tar -xzf <site>.tgz && cd flhub-<site>      # where it should live; it stays mode 700
@@ -410,9 +444,9 @@ Requirements: Linux x86_64, bash, curl, outbound TCP to the operator on your fra
 | Flower site connected but `discover` shows it offline; relay log `claims site ... refused` | the node's key is registered for another site | register the right key for the site (`register_node.sh add <site> ... --replace`) |
 | Flower `NOT connected`, `UNHEALTHY` right after start | not connected yet, or port 9092 blocked | wait 30 s and rerun `status.sh`; else [3.3](#33-firewall) |
 | all ports `BLOCKED` from a hospital | no security-group rules on central | [3.3](#33-firewall) |
-| `Invalid CIDR notation '145.38.189.142'` | the portal wants CIDR, one address per rule | `145.38.189.142/32`, one rule per port |
-| rules added, still blocked | the rules are on a hospital's workspace | add them to the central workspace (FrameworkServer) |
-| `central VM status: UNHEALTHY` with only `agent bus FAIL` | the bus is not running | ignore |
+| the firewall portal rejects an address as invalid CIDR notation | the portal wants CIDR, one address per rule | `<address>/32`, one rule per port |
+| rules added, still blocked | the rules are on a hospital machine | add them to the central machine |
+| `central VM status: UNHEALTHY` with only `message bus FAIL` | the bus is not running | ignore |
 | central services also running on a hospital machine | `deploy/central/*` was run there | there: `bash deploy/central/flower/stop.sh; bash deploy/central/nvflare/stop.sh`, then `rm -rf ~/venvs ~/flhub-runtime ~/.config/vantage6/server` (never on central) and reinstall the hospital side |
 | central's runtime deleted by mistake | the clean-up above ran on central | `pkill -f adapters.vantage6`, then rerun [3.4](#34-central) with `sudo systemctl restart flhub-hubcore` before `start.sh`; the CAs are new: every hospital requests a new NVFlare certificate (`request.sh` / `./install.sh`, central `approve.sh`), vantage6 keys are registered again (`register_node.sh`), Flower keys are registered again and the new `ca.crt` goes to the Flower hospitals |
 | `no partition manifest .../cifar10-iid.json` | the hub pins each site's file of a public dataset | `python -m flhub_core.data manifests --variants cifar10-iid --out configs/stage2/partitions` on central |
@@ -431,7 +465,7 @@ Requirements: Linux x86_64, bash, curl, outbound TCP to the operator on your fra
 | 7601, 5050 | central, public | vantage6 nodes (server API, image registry) |
 | 9092 | central, public | Flower SuperNodes (TLS; registered keys only) |
 | 9093, 8800, 8811-8813 | central, `127.0.0.1` | SuperLink HTTP API, hub core, adapters |
-| 7700 | central | optional agent bus |
+| 7700 | central | optional message bus |
 | 9094, 9095 | Flower hospital, local | SuperNode runtime port per site |
 
 | Path | What |

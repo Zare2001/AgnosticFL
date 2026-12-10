@@ -2,6 +2,7 @@
 # Keeps this hospital's flower-supernode running (started by start.sh, ended by stop.sh). A SuperNode
 # exits by design when the SuperLink no longer knows its node id (e.g. after a SuperLink restart with
 # fresh state); this loop starts it again.
+case "${1:-}" in -h|--help) sed -n '2,/^[^#]/{/^#/!q;s/^# \{0,1\}//;p}' "$0"; exit 0 ;; esac  # --help prints the header above
 . "$(dirname "$0")/lib.sh"
 . "$KIT/framework.sh"   # FLOWER_TLS, FLOWER_CA, NODE_KEY
 set +e

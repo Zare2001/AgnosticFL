@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Health of the NVFlare side on the central VM: server, adapter, relay job, hospital sites.
 # Exit 0 only when everything is up and every base NVFlare site is online (extra sites may be offline).
+case "${1:-}" in -h|--help) sed -n '2,/^[^#]/{/^#/!q;s/^# \{0,1\}//;p}' "$0"; exit 0 ;; esac  # --help prints the header above
 set -uo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 . "$HERE/common.sh"

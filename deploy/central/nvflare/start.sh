@@ -2,6 +2,7 @@
 # Starts the NVFlare server (standard startup kit) and the NVFlare adapter on 127.0.0.1:8811.
 # The adapter submits the long-running relay job as soon as the server accepts admin logins.
 # Idempotent: running parts are left alone.
+case "${1:-}" in -h|--help) sed -n '2,/^[^#]/{/^#/!q;s/^# \{0,1\}//;p}' "$0"; exit 0 ;; esac  # --help prints the header above
 set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 . "$HERE/common.sh"

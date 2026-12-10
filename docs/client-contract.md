@@ -4,9 +4,9 @@ What every hospital-side client must do so that the hub can aggregate its update
 
 | Framework | Example | Pattern | Guide |
 |---|---|---|---|
-| NVFlare | [`clients/nvflare/client.py`](../clients/nvflare/client.py) | Client API loop (`flare.receive` / `flare.send`) | [NVFlare §3](frameworks/nvflare.md#3-client-side-what-the-hospital-code-must-contain) |
-| vantage6 | [`clients/vantage6/v6_flhub/__init__.py`](../clients/vantage6/v6_flhub/__init__.py) | algorithm function with `@data(1)`, `@metadata`, run by `wrap_algorithm()` | [vantage6 §3](frameworks/vantage6.md#3-client-side-what-the-hospital-code-must-contain) |
-| Flower | [`clients/flower/flhub_flower/client_app.py`](../clients/flower/flhub_flower/client_app.py) | ClientApp with `@app.train()` and `@app.query()` | [Flower §3](frameworks/flower.md#3-client-side-what-the-hospital-code-must-contain) |
+| NVFlare | [`clients/nvflare/client.py`](../clients/nvflare/client.py) | Client API loop (`flare.receive` / `flare.send`) | [NVFlare guide](frameworks/nvflare.md#the-hospital-client) |
+| vantage6 | [`clients/vantage6/v6_flhub/__init__.py`](../clients/vantage6/v6_flhub/__init__.py) | algorithm function with `@data(1)`, `@metadata`, run by `wrap_algorithm()` | [vantage6 guide](frameworks/vantage6.md#what-the-hospital-runs) |
+| Flower | [`clients/flower/flhub_flower/client_app.py`](../clients/flower/flhub_flower/client_app.py) | ClientApp with `@app.train()` and `@app.query()` | [Flower guide](frameworks/flower.md#22-hospital-side) |
 
 Annotated copies that run without a deployment, every line marked as the framework's pattern or the hub's addition, are in [`examples/`](../examples/README.md): [NVFlare](../examples/nvflare/client/client.py), [vantage6](../examples/vantage6/client/v6_example/__init__.py), [Flower](../examples/flower/client/client_app.py). [`examples/new-framework/client.py`](../examples/new-framework/client.py) is the framework-independent part alone, for a new framework.
 
@@ -43,9 +43,9 @@ new_weights, num_examples, metrics = train(weights, load_site(path_or_dataframe)
 | Metrics | the dict from `train`, numbers only: `train_loss`, `train_acc`, `train_time_s`, `data_load_s`, `peak_rss_mb`, `data_fp` | `FLModel.metrics` | `metrics` | the rest of `MetricRecord` `"metrics"` |
 | Code version | `flhub_core.code_version()`: version + hash of the library's source files | `meta["client_code_version"]` | `client_code_version` | `ConfigRecord` `"site-info"`, key `client-code-version` |
 
-`data_fp` (32 bits of the fingerprint of the data the site trained on) lets the hub check that a site used the intended data variant. `client_code_version` lets it check that every site ran byte-identical training code; with `strict_code_version: true` in the run configuration, the hub rejects updates from other code. The adapter adds the envelope fields the hospital does not need to know (round, base model, configuration hash; [protocol](protocol.md) §3).
+`data_fp` (32 bits of the fingerprint of the data the site trained on) lets the hub check that a site used the intended data variant. `client_code_version` lets it check that every site ran byte-identical training code; with `strict_code_version: true` in the run configuration, the hub rejects updates from other code. The adapter adds the envelope fields the hospital does not need to know (round, base model, configuration hash; [protocol, section 3](protocol.md#3-envelope-one-per-site-per-round)).
 
-The vantage6 algorithm also returns `site_id` (taken from the `sites` input) and `base_model`, the sha256 reference of the weights it received; the adapter rejects a result whose site or base model does not match ([vantage6 §3.1](frameworks/vantage6.md#31-the-algorithm)).
+The vantage6 algorithm also returns `site_id` (taken from the `sites` input) and `base_model`, the sha256 reference of the weights it received; the adapter rejects a result whose site or base model does not match ([vantage6 guide](frameworks/vantage6.md#what-the-hospital-runs)).
 
 ## Determinism requirements
 
@@ -57,9 +57,9 @@ Without this, aggregation still works, but the real run no longer equals the sim
 
 ## Data layout and data variants
 
-- **Files** (NVFlare, Flower): one CSV per site, `label,x0..x783` with integer pixels, at `$FLHUB_DATA_DIR/<site>.csv` (default directory `~/flhub-data`) or a configured path (NVFlare: `FLHUB_DATA_PATH`; Flower: node config `data-path`). A data variant is a file `<variant>-<site>.csv` next to it; `load_site` returns a lazy handle and resolves the variant per round, so a new variant needs a new file, never a configuration change.
-- **Node databases** (vantage6): one labelled CSV database per variant in the node configuration (label = the variant with every character outside `[A-Za-z0-9_]` replaced by `_`, plus `default`); the node passes the selected database as a DataFrame.
-- **Benchmark data**: `python -m flhub_core.data materialize --sites <site> ...` writes the test partitions with pinned sha256 (stage-2 variants: `--variants all --manifests configs/stage2/partitions`).
+- Files (NVFlare, Flower): one CSV per site, `label,x0..x<F-1>` with integer pixels (F = 784 for 1x28x28 images, 3072 for CIFAR-10; [guide, section 6](guide.md)), at `$FLHUB_DATA_DIR/<site>.csv` (default directory `~/flhub-data`) or a configured path (NVFlare: `FLHUB_DATA_PATH`; Flower: node config `data-path`). A data variant is a file `<variant>-<site>.csv` next to it; `load_site` returns a lazy handle and resolves the variant per round, so a new variant needs a new file, never a configuration change.
+- Node databases (vantage6): one labelled CSV database per variant in the node configuration (label = the variant with every character outside `[A-Za-z0-9_]` replaced by `_`, plus `default`); the node passes the selected database as a DataFrame.
+- Benchmark data: `python -m flhub_core.data materialize --sites <site> ...` writes the test partitions with pinned sha256 (the data variants of the larger test runs: `--variants all --manifests configs/stage2/partitions`).
 
 ## How new library versions reach the hospitals
 
@@ -71,7 +71,7 @@ Through each framework's normal code channel, with no hospital step:
 | vantage6 | a new algorithm image tag, pulled by the node at its first task | the node policy allows the operator's image |
 | Flower | the FAB of the relay run (`flhub_core` packed next to the ClientApp, first on `sys.path`) | none |
 
-In the stage-2 rollout of `flhub_core` 0.2, this took one client restart per NVFlare hospital (to remove an installed copy, 50.3 s offline) and no step at the vantage6 and Flower hospitals; every later version needs none ([hospital ledger](results/evidence/hospital-ledger.md), [cost and efficiency](cost-and-efficiency.md#3-integration-cost-at-the-hospitals)).
+When the hospitals were moved to this channel on the reference testbed, each NVFlare hospital restarted its client once to remove an installed copy (50.3 s offline there); the vantage6 and Flower hospitals did nothing. Every later version needs no step ([hospital ledger](results/evidence/hospital-ledger.md), [cost and efficiency](cost-and-efficiency.md#3-integration-cost-at-the-hospitals)).
 
 ## Checklist
 
@@ -82,4 +82,4 @@ A client for a new framework must:
 - [ ] call `flhub_core.train(weights, flhub_core.data.load_site(data), config)` with the configuration unchanged;
 - [ ] return the new weights, `num_examples`, the metrics and `flhub_core.code_version()`;
 - [ ] identify itself with the site id the hub uses;
-- [ ] pass the conformance suite through its adapter ([adding a framework](adding-a-framework.md)).
+- [ ] pass the conformance suite through its adapter, with test sites named like the benchmark sites ([adding a framework](adding-a-framework.md#step-4-pass-the-conformance-suite)).

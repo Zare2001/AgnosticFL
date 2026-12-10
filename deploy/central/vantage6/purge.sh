@@ -4,6 +4,7 @@
 # open (pending/initializing/active). --vacuum also stops the server, VACUUMs the sqlite file
 # (sqlite keeps freed pages otherwise) and starts it again (~20 s; nodes and adapter reconnect).
 # Usage: bash deploy/central/vantage6/purge.sh [--vacuum]
+case "${1:-}" in -h|--help) sed -n '2,/^[^#]/{/^#/!q;s/^# \{0,1\}//;p}' "$0"; exit 0 ;; esac  # --help prints the header above
 set -euo pipefail
 REPO="$(cd "$(dirname "$0")/../../.." && pwd)"
 . "$REPO/deploy/topology.env"

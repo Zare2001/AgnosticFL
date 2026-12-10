@@ -10,4 +10,4 @@ A hospital needs only:
 - a Python environment with `nvflare`, `torch`, `numpy` and `safetensors`, and **no** `flhub_core` (the job ships it);
 - its data file: `$FLHUB_DATA_PATH`, else `$FLHUB_DATA_DIR/<site>.csv`.
 
-What each line does, and the checklist for your own NVFlare client: [docs/frameworks/nvflare.md §3](../../docs/frameworks/nvflare.md#3-client-side-what-the-hospital-code-must-contain).
+What each line does, and the checklist for your own NVFlare client: [docs/frameworks/nvflare.md §3](../../docs/frameworks/nvflare.md#the-hospital-client).

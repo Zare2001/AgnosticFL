@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Stop the vantage6 adapter and the vantage6 server on the central VM (idempotent).
+case "${1:-}" in -h|--help) sed -n '2,/^[^#]/{/^#/!q;s/^# \{0,1\}//;p}' "$0"; exit 0 ;; esac  # --help prints the header above
 set -euo pipefail
 NAME=flhub
 RT="${V6_RT:-$HOME/flhub-runtime/vantage6}"

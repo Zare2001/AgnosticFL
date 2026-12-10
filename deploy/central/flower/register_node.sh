@@ -12,6 +12,7 @@
 # be registered again (Flower keeps it, UNIQUE public_key): a hospital that rotates makes a new key.
 # The SuperLink gives the key a node id; $NODES_MAP records
 # "site node_id pubkey_sha256" and the relay accepts a node for a site only with that node id.
+case "${1:-}" in -h|--help) sed -n '2,/^[^#]/{/^#/!q;s/^# \{0,1\}//;p}' "$0"; exit 0 ;; esac  # --help prints the header above
 set -euo pipefail
 . "$(dirname "$0")/common.sh"
 export FLWR_HOME="$FLWR_HOME_DIR"
@@ -45,6 +46,7 @@ case "$cmd" in
         *) die "unknown option $1" ;;
       esac
     done
+    [[ "$site" =~ ^[a-z0-9][a-z0-9-]{0,62}$ ]] || die "site '$site': a site name has lowercase letters, digits and hyphens only (at most 63)"
     valid_site "$site" || die "'$site' is not a Flower site here ($SITES_FLOWER)"
     [ -f "$pub" ] || die "no key file $pub"
     [ -n "$expect" ] || die "--expect-sha256 is required (the sha256 the hospital sent with its key)"

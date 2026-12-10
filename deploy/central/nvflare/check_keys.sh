@@ -7,6 +7,7 @@
 # its public key belongs to a root CA (ca/rootCA.pem), a server kit (startup/server.crt) or an admin
 # kit (startup/client.crt next to fed_admin.json) under ~/flhub-runtime/nvflare*. Anything else,
 # and any file that cannot be read or is too large to check, makes it exit 1.
+case "${1:-}" in -h|--help) sed -n '2,/^[^#]/{/^#/!q;s/^# \{0,1\}//;p}' "$0"; exit 0 ;; esac  # --help prints the header above
 set -euo pipefail
 . "$(dirname "${BASH_SOURCE[0]}")/common.sh"
 dirs=("$@")

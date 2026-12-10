@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# E6 runs (EXPERIMENTS.md E6), one at a time. Injected runs start only after every ARMED reply.
+# E6 runs (docs/results/stage2.md, RQ5), one at a time. Injected runs start only after every ARMED reply.
 #   bash scripts/stage2/campaign_e6.sh <step>     steps: a-strict a-minsites b-straggler c d e
+case "${1:-}" in -h|--help) sed -n '2,/^[^#]/{/^#/!q;s/^# \{0,1\}//;p}' "$0"; exit 0 ;; esac  # --help prints the header above
 set -uo pipefail
 cd "$(dirname "$0")/../.."
 PY="${PY:-$HOME/venvs/hub/bin/python}"

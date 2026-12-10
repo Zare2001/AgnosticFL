@@ -6,6 +6,7 @@
 #
 # The toy hospitals and the suite read the site data from $FLHUB_DATA_DIR (default ~/flhub-data)
 # and build it there on first use, as the mock adapter does.
+case "${1:-}" in -h|--help) sed -n '2,/^[^#]/{/^#/!q;s/^# \{0,1\}//;p}' "$0"; exit 0 ;; esac  # --help prints the header above
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 REPO=$(pwd -P)

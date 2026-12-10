@@ -3,10 +3,11 @@
 # $KEY_DIR/<site> never leaves this machine; send only <site>.pub and its sha256 to central,
 # which registers it (deploy/central/flower/register_node.sh add ... --expect-sha256 <sha256>).
 #   bash deploy/flower-vm/keygen.sh <site> [--send]    # --send: tools/bus put <site>.pub --to central
+case "${1:-}" in -h|--help) sed -n '2,/^[^#]/{/^#/!q;s/^# \{0,1\}//;p}' "$0"; exit 0 ;; esac  # --help prints the header above
 set -euo pipefail
 . "$(dirname "$0")/common.sh"
 site="${1:?usage: keygen.sh <site> [--send]}"
-[[ "$site" =~ ^[a-z0-9][a-z0-9-]{0,62}$ ]] || { echo "keygen: bad site id '$site'" >&2; exit 2; }
+[[ "$site" =~ $SITE_RULE ]] || { echo "keygen: site '$site': a site name has lowercase letters, digits and hyphens only ($SITE_RULE)" >&2; exit 2; }
 umask 077
 mkdir -p "$KEY_DIR" && chmod 700 "$KEY_DIR"
 if [ -f "$KEY_DIR/$site" ]; then

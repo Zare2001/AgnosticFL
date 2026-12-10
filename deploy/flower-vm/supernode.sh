@@ -3,6 +3,7 @@
 # A SuperNode exits by design when the SuperLink no longer knows its node id (for example a
 # SuperLink restarted with fresh state answers UNAUTHENTICATED); this loop starts it again.
 #   usage: supernode.sh <site_id> <local runtime port>
+case "${1:-}" in -h|--help) sed -n '2,/^[^#]/{/^#/!q;s/^# \{0,1\}//;p}' "$0"; exit 0 ;; esac  # --help prints the header above
 set -u
 . "$(dirname "$0")/common.sh"
 site="$1"; port="$2"; child=""; stopping=0

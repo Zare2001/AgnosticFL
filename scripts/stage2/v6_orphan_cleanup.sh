@@ -5,6 +5,7 @@
 # with task_id NULL; they are unreachable through the API. As purge.sh --vacuum does: stop the server,
 # run python/sqlite3 in the server image on the DB file, start the server again (nodes reconnect).
 #   bash scripts/stage2/v6_orphan_cleanup.sh
+case "${1:-}" in -h|--help) sed -n '2,/^[^#]/{/^#/!q;s/^# \{0,1\}//;p}' "$0"; exit 0 ;; esac  # --help prints the header above
 set -euo pipefail
 REPO="$(cd "$(dirname "$0")/../.." && pwd)"
 . "$REPO/deploy/topology.env"
