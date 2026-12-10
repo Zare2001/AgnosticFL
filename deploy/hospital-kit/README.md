@@ -14,6 +14,8 @@ The scripts inside a hospital kit. The operator builds one archive per hospital 
 ./prepare_data.sh    # demo data only; real data: your own files in ~/flhub-data
 ```
 
+Demo data exists only for the testbed's site names. For any other name, `prepare_data.sh` says so: put this hospital's own file in `~/flhub-data/<site>.csv` (format in [the client contract](../../docs/client-contract.md)).
+
 `install.sh` prints what to send to the operator (a certificate request, a public key or a node key) and what to do with the answer.
 
 ## Start

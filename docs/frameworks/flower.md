@@ -141,7 +141,7 @@ The scripts in [`deploy/central/flower/`](../../deploy/central/flower/) do these
 2. Put the site's data at that path, plus the variant files if your runs use data variants.
 3. Nothing else. The ClientApp and `flhub_core` arrive in the FAB.
 
-SuperNodes that accept only signed FABs (`--trusted-entities`) need a signed hub FAB; this was not tested. The testbed's hospital machine is in [`deploy/flower-vm/`](../../deploy/flower-vm/README.md); a single hospital can use a [hospital kit](../../deploy/hospital-kit/README.md).
+SuperNodes that accept only signed FABs (`--trusted-entities`) need a signed hub FAB; this was not tested. The scripts accept any site name of lowercase letters, digits and hyphens that is a Flower site of `SITES` in [`deploy/topology.env`](../../deploy/topology.env); demo data exists only for the testbed's names, so any other site needs its own `<site>.csv`. The testbed's hospital machine is in [`deploy/flower-vm/`](../../deploy/flower-vm/README.md); a single hospital can use a [hospital kit](../../deploy/hospital-kit/README.md).
 
 ### 3.3 Credentials
 
