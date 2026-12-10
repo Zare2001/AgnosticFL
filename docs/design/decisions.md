@@ -164,7 +164,7 @@ Date 2026-10-13, vantage6.
 ## ADR-021: vantage6 rollout of flhub_core 0.2 = a new algorithm image tag
 Date 2026-10-13, vantage6.
 **Context**: a new `flhub_core` must reach the hospitals through the framework's own code-distribution channel. In vantage6 the training code lives in the algorithm image; nodes pull the image a task names (if their policy allows it) and keep no algorithm code on the host.
-**Decision**: central's `install.sh` builds `clients/vantage6` + `flhub_core` into `<registry>/flhub/v6-train:<git sha>`, pushes it to the registry on central and points the adapter at it; the nodes pull it at their first task of the new tag (policy `flhub/v6-train:<tag>` unchanged). In the test the image was pre-pulled once at the hospital nodes (optional, only to keep the first round fast), and the selfcheck ran inside it with `--network none`. `clients/vantage6` has 0 changed lines since the first test campaign.
+**Decision**: central's `install.sh` builds `clients/vantage6` + `flhub_core` into `<registry>/flhub/v6-train:<git sha>`, pushes it to the registry on central and points the adapter at it; the nodes pull it at their first task of the new tag (policy `flhub/v6-train:<tag>` unchanged). In the test the image was pre-pulled once at the hospital nodes (optional, only to keep the first round fast), and the selfcheck ran inside it with `--network none`. `clients/vantage6` has 0 changed lines since the first study.
 **Consequences**: hospital steps for a code update: 0 (a pre-pull is optional); no node restart. The one-time changes on the hospital side for the larger study were data and node config (record "vantage6 data variants").
 
 ## ADR-022: vantage6 native baseline = central function on the hub-operator node (E7)
