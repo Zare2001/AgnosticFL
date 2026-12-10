@@ -47,13 +47,30 @@ nvf_kit_hint() {
 }
 
 nvf_pid_alive() { [ -f "$1" ] && kill -0 "$(cat "$1")" 2>/dev/null; }
-# exact site check: name nvf-h<N> and a word of the list $2 (no regex, no substring)
+# A site name: lowercase letters, digits and hyphens, starting with a letter or digit, at most 63
+# characters. NVFlare client names, Docker names and the other frameworks all accept it.
+NVF_NAME_RULE='lowercase letters, digits and "-", starting with a letter or digit, at most 63 characters'
+nvf_name_ok() { [[ "$1" =~ ^[a-z0-9][a-z0-9-]{0,62}$ ]]; }
+# exact site check: a valid name and a word of the list $2 (no substring match)
 nvf_site_in() {
   local x
-  [[ "$1" =~ ^nvf-h[0-9]+$ ]] || return 1
+  nvf_name_ok "$1" || return 1
   for x in $2; do [ "$x" = "$1" ] && return 0; done
   return 1
 }
+# NVFlare organisation of a site, the same rule as deploy/central/nvflare/common.sh: nvf-h<N> keeps
+# hospital<N> (certificates already issued stay valid); any other name with "-" replaced by "_"
+# (NVFlare allows only letters, digits and "_" in an organisation).
+nvf_org_of() { case "$1" in nvf-h[0-9]*) [[ "$1" =~ ^nvf-h([0-9]+)$ ]] && { echo "hospital${BASH_REMATCH[1]}"; return; } ;; esac; echo "${1//-/_}"; }
+# The sites among "$@" for which flhub_core has benchmark data (others bring their own <site>.csv).
+nvf_benchmark_sites() {
+  PYTHONPATH="$REPO/flhub_core/src" "$NVF_VENV/bin/python" -c '
+import sys
+from flhub_core import data
+known = set(data.SITES)
+print(" ".join(s for s in sys.argv[1:] if s in known))' "$@"
+}
+nvf_data_hint() { echo "$1: not a benchmark site; put its data in $FLHUB_DATA_DIR/$1.csv"; }
 
 # Watchdog: one cron line per sites dir runs `start.sh --watchdog` every minute, which starts every
 # site of that dir with an enabled marker ($ws/.enabled: start.sh sets it, stop.sh removes it).
