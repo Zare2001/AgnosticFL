@@ -1,6 +1,6 @@
 # deploy/nvflare-vm
 
-A machine that runs the standard NVFlare clients of one or more hospitals. The sites are the NVFlare entries of `SITES` in [`../topology.env`](../topology.env); `nvf-h1` and `nvf-h2` are the example names of the reference testbed. A site name may use lowercase letters, digits and `-`; its NVFlare organisation is the name with `-` replaced by `_` (`nvf-h<N>` keeps `hospital<N>`). Only the testbed's names have benchmark data; any other site needs its own `~/flhub-data/<site>.csv`. The training code comes with each NVFlare job; nothing of the hub is installed here. Every script answers `--help`. Background: [NVFlare guide](../../docs/frameworks/nvflare.md).
+A machine that runs the standard NVFlare clients of one or more hospitals. The sites are the NVFlare entries of `SITES` in [`../topology.env`](../topology.env); `nvf-h1` and `nvf-h2` are the example names of the reference testbed. A site name may use lowercase letters, digits and `-`; its NVFlare organisation is the name with `-` replaced by `_` (`nvf-h<N>` keeps `hospital<N>`). Central also accepts the names of `NVF_EXTRA_SITES`. Only the [benchmark sites](../../docs/README.md#terms-used-in-these-pages) have demo data; any other site brings its own data: `<variant>-<site>.csv` for each data variant the runs use (for example `cifar10-iid-st-mary-1.csv`), and `<site>.csv` only for runs that name no variant, in `~/flhub-data`. The training code comes with each NVFlare job; nothing of the hub is installed here. Every script answers `--help`. Background: [NVFlare guide](../../docs/frameworks/nvflare.md).
 
 ## Prerequisites
 
@@ -26,7 +26,7 @@ The scripts print `next: …` for a site that has no kit yet. Other directories 
 ## Start
 
 ```bash
-bash deploy/nvflare-vm/start.sh [site ...]   # default: both sites; waits up to 60 s for each registration
+bash deploy/nvflare-vm/start.sh [site ...]   # default: every NVFlare site of SITES; waits up to 60 s for each registration
 ```
 
 A cron watchdog restarts started sites every minute until `stop.sh`. `start.sh` warns when the server name does not resolve or the port does not answer.

@@ -6,7 +6,7 @@ Run every command from the repository root. Every script prints its usage with `
 
 ## Prerequisites
 
-- Ubuntu 24.04 with [uv](https://docs.astral.sh/uv/) and `git`; this repository with its tags (`git fetch --tags`).
+- Ubuntu 24.04 with [uv](https://docs.astral.sh/uv/) and `git`; this repository with its tags (`git fetch --tags`: `install.sh` installs `flhub_core` from the tag `stage1-final`, see `FLHUB_CORE_REF`).
 - Outbound TCP to the SuperLink, `<central-host>:9092` ([`deploy/topology.env`](../topology.env); another address: `FLHUB_SUPERLINK=<host>:<port>`).
 - With TLS: the operator's CA certificate as `~/flhub-runtime/flower/ca.crt`. Compare its `sha256sum` with the value the operator sent on a second channel. Without that file the scripts connect with `--insecure`.
 
@@ -17,7 +17,7 @@ bash deploy/flower-vm/install.sh          # environment, site data, watchdog cro
 bash deploy/flower-vm/keygen.sh <site>    # with TLS only, once per site
 ```
 
-The sites are the `flower` sites of `SITES` in `deploy/topology.env` (on the testbed `flw-h5` and `flw-h6`), with local ports from 9094 up; `FLHUB_FLOWER_NODES="<site>:<local port> ..."` sets others. A site name has lowercase letters, digits and hyphens only. For a site that is not one of the benchmark sites, put its data in `~/flhub-data/<site>.csv`.
+The sites are the `flower` sites of `SITES` in `deploy/topology.env` (on the testbed `flw-h5` and `flw-h6`), with local ports from 9094 up; `FLHUB_FLOWER_NODES="<site>:<local port> ..."` sets others. A site name has lowercase letters, digits and hyphens only. Central also accepts the names of `FLOWER_EXTRA_SITES`. Only the [benchmark sites](../../docs/README.md#terms-used-in-these-pages) have demo data; any other site brings its own data: `<variant>-<site>.csv` for each data variant the runs use (for example `cifar10-iid-st-mary-1.csv`), and `<site>.csv` only for runs that name no variant, in `~/flhub-data`.
 
 `keygen.sh` prints the path and the sha256 of the public key. Send both to the operator, who registers the key (`deploy/central/flower/register_node.sh add <site> <site>.pub --expect-sha256 <hex>`). The private key never leaves this machine.
 
