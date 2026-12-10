@@ -15,7 +15,7 @@ AgnosticFL runs one federated-learning server (the hub) across hospitals that us
 | [Adding a framework](adding-a-framework.md) | A new adapter: `BaseAdapter` or `RelayAdapter`, the conformance suite, a checklist and the measured effort. |
 | [Aggregators](aggregators.md) | The six server aggregators, their parameters and tuned values, and how to add one. |
 | [Deployment](deployment.md) | The hub and an adapter next to an existing framework server; the reference 4-VM testbed. |
-| [Reproducing results](reproducing-results.md) | How `configs/`, `scripts/` and `deploy/` reproduce the first test's and larger-study results. |
+| [Reproducing results](reproducing-results.md) | How `configs/`, `scripts/` and `deploy/` reproduce the first study's and larger-study results. |
 | [Support matrix](support-matrix.md) | Frameworks and tested versions, features, measured limits, what is not supported. |
 | [Cost and efficiency](cost-and-efficiency.md) | What it cost to build and what it costs to use the framework-agnostic server. |
 | [Limitations and future work](limitations-and-future-work.md) | Testbed and method limits, framework findings, prioritised future work. |

@@ -7,7 +7,7 @@ What was tested, with which versions, and what is not supported. "Tested" means:
 | | NVFlare | vantage6 | Flower |
 |---|---|---|---|
 | Version | 2.9.0 | 4.15.2 (server and node images `ghcr.io/vantage6/infrastructure/{server,node}:4.15.2`) | 1.39.0 |
-| Tested in | the first test (`flhub/0.1`) and the larger study (`flhub/0.2`) | both | both |
+| Tested in | the first study (`flhub/0.1`) and the larger study (`flhub/0.2`) | both | both |
 | Adapter | `RelayAdapter`: one long-running job, one NVFlare task per site | `BaseAdapter`: a vantage6 user, one task per site and round | `RelayAdapter`: a ServerApp in a long-lived run, one message per site |
 | Hospital client | Client API script | algorithm image (`@data`, `@metadata`, `wrap_algorithm()`) | ClientApp in the FAB |
 | Rollout of new training code | job custom code; 0 steps (a hospital that had installed `flhub_core` removes it once) | algorithm image tag; 0 steps | FAB; 0 steps |

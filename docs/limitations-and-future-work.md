@@ -4,7 +4,7 @@ What the test results do and do not show, what is known to be wrong or incomplet
 
 ## Testbed limits
 
-- Hardware. Four VMs with 4 vCPUs (AMD EPYC-Rome), 31 GiB RAM and 19 GB disk, CPU-only. The disk stopped the payload sweep: 1024 MiB updates for one framework and 256 MiB for the three-framework federation did not fit ([the larger study](results/stage2.md#e4a-payload-sweep)). CPU-only training limited ResNet-18 to 20 rounds, too few to converge (42.7 % with FedAvg).
+- Hardware. Four VMs with 4 vCPUs (AMD EPYC-Rome), 31 GiB RAM and 19 GB disk, CPU-only. The disk stopped the payload sweep: 1024 MiB updates for one framework and 256 MiB for the three-framework federation did not fit ([the larger study](results/stage2.md#payload-sweep-e4a)). CPU-only training limited ResNet-18 to 20 rounds, too few to converge (42.7 % with FedAvg).
 - Network. All machines in one data centre (about 0.7 ms round-trip time). Wide-area links exist only as `netem` emulation of rate and delay, without loss, jitter or competing traffic.
 - Simulated hospitals. Two hospitals per framework share one VM, so co-located sites compete for CPU, memory, disk and the link; round times include that contention. No real hospital network, firewall or data took part.
 - One operator machine. The hub and all three framework servers ran on one VM. Its loss would stop every federation; the tests covered restarts, not the loss of the machine.

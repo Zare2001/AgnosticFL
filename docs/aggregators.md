@@ -42,7 +42,7 @@ Four optima lie on the edge of the grid (client learning rate, `fedavgm`, `fedad
 
 ## Results
 
-On the test split, mean of three seeds ([larger-study results](results/stage2.md#e2-aggregators)):
+On the test split, mean of three seeds ([larger-study results](results/stage2.md#aggregators-e2)):
 
 - Label skew: `fedavgm` (80.2 % on `dir0.3`) and `fedyogi` (78.4 % on `dir0.1`) gain 2–4 points over `fedavg` (78.0 %, 74.7 %), and up to 5 points on the worst site.
 - IID data: no gain; the server steps tuned for the skewed case reach the 80.5 % target later (`fedavgm` 27 rounds, `fedyogi` 19, against 16 for `fedavg`).

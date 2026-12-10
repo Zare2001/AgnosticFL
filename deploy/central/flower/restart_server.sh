@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# E6e: restart ONLY the Flower framework server on central (the SuperLink), not the adapter.
+# Robustness test: restart ONLY the Flower framework server on central (the SuperLink), not the adapter.
 #   bash deploy/central/flower/restart_server.sh [--kill]     # default SIGTERM; --kill = SIGKILL
 # The SuperLink comes back with its state (--database: runs, node ids); the SuperNodes reconnect
 # by themselves and the adapter relaunches the relay run it lost. Returns once the server side is

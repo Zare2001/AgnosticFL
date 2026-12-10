@@ -97,7 +97,7 @@ The second test stage (full system and performance test) and the restructure of 
 
 ## [0.1.0] - 2026-10-13
 
-The first test stage: one FedAvg hub across NVFlare, vantage6 and Flower.
+The first study stage: one FedAvg hub across NVFlare, vantage6 and Flower.
 
 ### Added
 

@@ -2,7 +2,7 @@
 
 The system was tested in two stages on a reference testbed of four VMs (the hub and three framework servers on one, two simulated hospitals per framework on each of the others; [method](../cost-and-efficiency.md#12-method-and-caveats)).
 
-- [The first test](stage1.md): one FedAvg hub across NVFlare, vantage6 and Flower; six hospitals, PneumoniaMNIST, 30 rounds.
+- [The first study](stage1.md): one FedAvg hub across NVFlare, vantage6 and Flower; six hospitals, PneumoniaMNIST, 30 rounds.
 - [The larger study](stage2.md): the full system and performance test: non-IID data, six aggregators, three model sizes, payloads up to 512 MiB, 12 sites, faults, native baselines; 122 final runs.
 - [Cost and efficiency](../cost-and-efficiency.md): the same results seen as costs, per framework.
 
@@ -10,8 +10,8 @@ The system was tested in two stages on a reference testbed of four VMs (the hub 
 
 | | Result | Source |
 |---|---|---|
-| Equivalence | Every compared real run equals its framework-free reference with difference 0.0: the first test's mixed run (31 of 31 checkpoints) and all 69 larger-study real runs (66 simulated round by round, 2 replayed, 1 resumed run against the uninterrupted run), including the server-optimizer state | [the first test](stage1.md#results), [larger-study tables](evidence/stage2/tables.md) |
-| Federated vs centralized | The first test: 86.5 % accuracy / 0.925 AUC federated across three frameworks, against 86.1 % / 0.928 centralized on the pooled data | [final-runs.json](evidence/stage1/final-runs.json) |
+| Equivalence | Every compared real run equals its framework-free reference with difference 0.0: the first study's mixed run (31 of 31 checkpoints) and all 69 larger-study real runs (66 simulated round by round, 2 replayed, 1 resumed run against the uninterrupted run), including the server-optimizer state | [the first study](stage1.md#results), [larger-study tables](evidence/stage2/tables.md) |
+| Federated vs centralized | The first study: 86.5 % accuracy / 0.925 AUC federated across three frameworks, against 86.1 % / 0.928 centralized on the pooled data | [final-runs.json](evidence/stage1/final-runs.json) |
 | Hospital code changed | 0 lines in the larger study, while aggregators, data, models and participation changed on the hub | [hospital ledger](evidence/hospital-ledger.md) |
 | Hospital steps per library update | 0 for all three frameworks (job custom code, image tag, FAB) | [hospital ledger](evidence/hospital-ledger.md) |
 | Overhead against native FedAvg | −20 % to +10 % per round, at most +0.73 s | [larger-study tables](evidence/stage2/tables.md) |
@@ -23,9 +23,9 @@ The system was tested in two stages on a reference testbed of four VMs (the hub 
 
 ## Figure gallery
 
-All figures are in [`figures/`](figures/). The first test's and cost figures are drawn by [`scripts/docs/`](../../scripts/docs/) from evidence in this folder, the larger study's figures by [`scripts/stage2/plots.py`](../../scripts/stage2/plots.py) from the run directories.
+All figures are in [`figures/`](figures/). The first study's and cost figures are drawn by [`scripts/docs/`](../../scripts/docs/) from evidence in this folder, the larger study's figures by [`scripts/stage2/plots.py`](../../scripts/stage2/plots.py) from the run directories.
 
-**The first test**
+**The first study**
 
 | Figure | What it shows |
 |---|---|
@@ -72,7 +72,7 @@ All figures are in [`figures/`](figures/). The first test's and cost figures are
 
 | Path | Content |
 |---|---|
-| [`evidence/stage1/`](evidence/stage1/) | per-round metrics of the first test's final runs, conformance reports, equivalence checks, the W&B run listing |
+| [`evidence/stage1/`](evidence/stage1/) | per-round metrics of the first study's final runs, conformance reports, equivalence checks, the W&B run listing |
 | [`evidence/stage2/runs.md`](evidence/stage2/runs.md) | all 122 larger-study final runs: W&B link, metrics, equivalence method and difference |
 | [`evidence/stage2/tables.md`](evidence/stage2/tables.md) | the generated result tables of every experiment and of the equivalence checks |
 | [`evidence/stage2/cost_model.md`](evidence/stage2/cost_model.md), [`e4_bytes.md`](evidence/stage2/e4_bytes.md), [`e6.md`](evidence/stage2/e6.md), [`tuning.md`](evidence/stage2/tuning.md) | cost model, bytes on the wire, robustness table, tuning grid |

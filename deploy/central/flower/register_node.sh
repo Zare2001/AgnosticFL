@@ -46,6 +46,7 @@ case "$cmd" in
         *) die "unknown option $1" ;;
       esac
     done
+    [[ "$site" =~ ^[a-z0-9][a-z0-9-]{0,62}$ ]] || die "site '$site': a site name has lowercase letters, digits and hyphens only (at most 63)"
     valid_site "$site" || die "'$site' is not a Flower site here ($SITES_FLOWER)"
     [ -f "$pub" ] || die "no key file $pub"
     [ -n "$expect" ] || die "--expect-sha256 is required (the sha256 the hospital sent with its key)"

@@ -245,7 +245,7 @@ Doubling the sites costs the hub almost nothing. Accuracy drops at the same numb
 
 ![Native FedAvg against the hub](figures/e7_native_vs_hub.png)
 
-The translation layer costs at most 0.73 s per round here and is often faster than the native path ([cost and efficiency](../cost-and-efficiency.md#41-against-each-frameworks-own-fedavg-e7)). A per-framework cost model, fixed cost plus cost per MiB plus the slowest site's training, predicts the learning runs within ±10 % for NVFlare and Flower, and for vantage6 from 6 MiB on; it underestimates vantage6's small-model rounds by 31–38 % ([cost model](../cost-and-efficiency.md#43-cost-model)).
+The translation layer costs at most 0.73 s per round here and is often faster than the native path ([cost and efficiency](../cost-and-efficiency.md#41-against-each-frameworks-own-fedavg)). A per-framework cost model, fixed cost plus cost per MiB plus the slowest site's training, predicts the learning runs within ±10 % for NVFlare and Flower, and for vantage6 from 6 MiB on; it underestimates vantage6's small-model rounds by 31–38 % ([cost model](../cost-and-efficiency.md#43-cost-model)).
 
 ## Robustness (RQ5, E6)
 

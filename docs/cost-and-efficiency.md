@@ -47,7 +47,7 @@ Code lines are non-blank, non-comment lines, counted by [`scripts/docs/loc.py`](
 
 - Adding a framework cost 290–604 code lines on top of the shared adapter base, plus the hospital client (39–75 lines) and deployment scripts. The orchestrator, the hub core and the protocol did not change for any framework. What has to be written, and the checklist, are in [Adding a framework](adding-a-framework.md).
 - Moving to `flhub/0.2` (per-site progress, partial collect, per-site cancel) changed `adapters/nvflare/` by +313/−94 lines and 0 lines of `clients/nvflare/` ([NVFlare guide](frameworks/nvflare.md)); the protocol only added optional fields ([protocol](protocol.md) §7).
-- Wall time. The first test, from the start of the build to the final runs, took about 70 minutes; the larger study, including the 122 final runs, about 19 hours. Both stages were carried out by AI coding agents, so these times do not transfer to a human team; the code size above is the more useful measure ([first-test results](results/stage1.md), [larger-study results](results/stage2.md)).
+- Wall time. The first study, from the start of the build to the final runs, took about 70 minutes; the larger study, including the 122 final runs, about 19 hours. Both stages were carried out by AI coding agents, so these times do not transfer to a human team; the code size above is the more useful measure ([first-study results](results/stage1.md), [larger-study results](results/stage2.md)).
 
 ## 3. Integration cost at the hospitals
 
@@ -224,10 +224,10 @@ Detection time is a framework property: vantage6 reports a dead algorithm contai
 
 Federated training through the hub learns exactly what a framework-free FedAvg simulation learns (every compared real run equals its framework-free reference, [results](results/README.md)), so the learning cost is the cost of federation itself, not of the hub.
 
-- The first test (PneumoniaMNIST, 6 IID sites, 30 rounds): federated 86.5 % test accuracy / 0.925 AUC against 86.1 % / 0.928 for centralized training on the pooled data. The federated runs stay at the majority class (62.5 %) through round 13 and reach 80 % at round 23; centralized training reaches it after 3 epochs ([final-runs.json](results/evidence/stage1/final-runs.json), [first-test results](results/stage1.md)).
+- The first study (PneumoniaMNIST, 6 IID sites, 30 rounds): federated 86.5 % test accuracy / 0.925 AUC against 86.1 % / 0.928 for centralized training on the pooled data. The federated runs stay at the majority class (62.5 %) through round 13 and reach 80 % at round 23; centralized training reaches it after 3 epochs ([final-runs.json](results/evidence/stage1/final-runs.json), [first-study results](results/stage1.md)).
 - The larger study (OrganAMNIST, 11 classes, 50 rounds; centralized 84.7 %, target 80.5 % = 95 % of it): IID data reaches the target in 16 rounds (83.8 % final), quantity skew in 12 (84.3 %), framework-correlated skew in 20 (82.9 %); label skew (Dirichlet α 1.0 to 0.1) costs 6–9 points and does not reach the target in 50 rounds. Server momentum (FedAvgM) and FedYogi recover 2–4 points under label skew ([tables.md](results/evidence/stage2/tables.md), [larger-study results](results/stage2.md), [aggregators](aggregators.md)).
 
-![Final metrics, federated against centralized (the first test)](results/figures/stage1_final_metrics.png)
+![Final metrics, federated against centralized (the first study)](results/figures/stage1_final_metrics.png)
 
 ## 10. When is it worth it
 
@@ -290,7 +290,7 @@ Numbers that the sections above do not carry, from the same test runs ([larger-s
 
 - Hardware. Four VMs with 4 vCPUs (AMD EPYC-Rome, AVX2), 31 GiB RAM and 19 GB disk each, CPU-only, in one data centre (about 0.7 ms round-trip time). One VM runs the hub and all three framework servers; each framework's two hospitals share one VM, so co-located sites compete for CPU, memory and the link.
 - Network. Wide-area links exist only as `netem` emulation of rate and delay, without loss, jitter or competing traffic.
-- Timing. The orchestrator polls the adapters every 0.25 s (the larger study; 1 s in the first test), and the frameworks poll on their own schedules (vantage6 every 1 s, for models ≥ 16 MiB every P/16 s, e.g. 8 s at 128 MiB; Flower relay 1 s; NVFlare clients wait 2 s between task requests, the NVFlare relay checks for replies every 0.1 s), so sub-second differences are not resolved. Medians exclude round 1 (start-up).
+- Timing. The orchestrator polls the adapters every 0.25 s (the larger study; 1 s in the first study), and the frameworks poll on their own schedules (vantage6 every 1 s, for models ≥ 16 MiB every P/16 s, e.g. 8 s at 128 MiB; Flower relay 1 s; NVFlare clients wait 2 s between task requests, the NVFlare relay checks for replies every 0.1 s), so sub-second differences are not resolved. Medians exclude round 1 (start-up).
 - Seeds. Every real run used seed 2026; the extra seeds of the learning experiments ran in the simulation, which is valid because each real run is hash-identical to its simulation.
 - Memory. Sampled once per second; peak values can miss shorter spikes. Long-lived processes keep memory from earlier runs, so the central tables list only the processes of each run's scope ([central-e4a-memory.md](results/evidence/stage2/central-e4a-memory.md)).
 - Versions. All numbers hold for the tested versions in [`deploy/versions.env`](../deploy/versions.env); framework upgrades change them.

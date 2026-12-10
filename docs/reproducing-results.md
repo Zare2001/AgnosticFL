@@ -13,7 +13,7 @@ Every result of the two test stages is defined by a run configuration in [`confi
 
 Check first: `python -m flhub_core.selfcheck` must print the digest `sha256:ac074a0b…` on every machine that trains; otherwise results can differ in the last bits and the equivalence checks need a tolerance.
 
-## The first test (stage 1)
+## The first study (stage 1)
 
 Configuration [`configs/final.yaml`](../configs/final.yaml): six sites on three adapters, PneumoniaMNIST, 30 rounds of FedAvg.
 
@@ -25,9 +25,9 @@ python -m hub.orchestrator run --config configs/final.yaml --only nvflare --name
 python -m hub.sim --config configs/final.yaml --compare <run dir of mixed-6sites>          # equivalence check
 ```
 
-With the current code, the first two commands reproduce the first test's final models exactly: the simulation ends with the global model `sha256:7fd3e2a4…` (accuracy 0.8654, AUC 0.9247) and the centralized baseline with `sha256:88ed46d8…` (0.8606, 0.9279), the hashes recorded for the first test's runs in [final-runs.json](results/evidence/stage1/final-runs.json) (checked on the reference hardware during the documentation of this release).
+With the current code, the first two commands reproduce the first study's final models exactly: the simulation ends with the global model `sha256:7fd3e2a4…` (accuracy 0.8654, AUC 0.9247) and the centralized baseline with `sha256:88ed46d8…` (0.8606, 0.9279), the hashes recorded for the first study's runs in [final-runs.json](results/evidence/stage1/final-runs.json) (checked on the reference hardware during the documentation of this release).
 
-In the first test the orchestrator logged to W&B live and the runs were driven by [`scripts/run_final.sh`](../scripts/run_final.sh) with the first test's code (tag `stage1-final`); `scripts/equivalence_check.py` compares first-test run directories ([first-test results](results/stage1.md)).
+In the first study the orchestrator logged to W&B live and the runs were driven by [`scripts/run_final.sh`](../scripts/run_final.sh) with the first study's code (tag `stage1-final`); `scripts/equivalence_check.py` compares first-study run directories ([first-study results](results/stage1.md)).
 
 ## The larger study (stage 2)
 
@@ -64,7 +64,7 @@ python -m hub.sim --config configs/stage2/e1/s2-e1-dir0.3-fedavg.yaml --seed 202
 
 The experiment drivers coordinate with the hospital machines through the testbed's message bus ([`tools/`](../tools/README.md)) and are written for the reference testbed ([`scripts/`](../scripts/README.md)).
 
-**Tables and figures** from the run directories: `report_tables.py` ([tables.md](results/evidence/stage2/tables.md)), `cost_model.py`, `e4_bytes.py`, `e6_table.py`, `plots.py` and `plot_partitions.py` (the larger study's figures), all in `scripts/stage2/`; the documentation's own tables and figures come from [`scripts/docs/`](../scripts/docs/) (first-test figures, cost figures, central memory, lines of code).
+**Tables and figures** from the run directories: `report_tables.py` ([tables.md](results/evidence/stage2/tables.md)), `cost_model.py`, `e4_bytes.py`, `e6_table.py`, `plots.py` and `plot_partitions.py` (the larger study's figures), all in `scripts/stage2/`; the documentation's own tables and figures come from [`scripts/docs/`](../scripts/docs/) (first-study figures, cost figures, central memory, lines of code).
 
 ## The equivalence check
 
@@ -78,7 +78,7 @@ A real run passes if the simulation of the same configuration, seed and particip
 | resume equality | final weights and aggregator state hash-equal to the uninterrupted run | the resumed run |
 | reproducibility | `python scripts/stage2/inv4_check.py <config>`: the real run again, compared round by round | two configurations, 3–5 hours apart |
 
-All 69 larger-study real runs and the first test's mixed run passed with a difference of 0.0 ([results](results/README.md)). The pass criterion allows 1e-5 per round, for hardware where bit-exactness does not hold.
+All 69 larger-study real runs and the first study's mixed run passed with a difference of 0.0 ([results](results/README.md)). The pass criterion allows 1e-5 per round, for hardware where bit-exactness does not hold.
 
 ## `configs/`, `scripts/` and `deploy/` at a glance
 
