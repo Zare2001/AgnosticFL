@@ -2,10 +2,28 @@
 # sets REPO and sources deploy/topology.env and deploy/versions.env first.
 V6_DATA_DIR="${V6_DATA_DIR:-$HOME/flhub-data}"
 V6_NODE_IMAGE="${V6_NODE_IMAGE:-ghcr.io/vantage6/infrastructure/node:$VANTAGE6_VERSION}"
-V6_BASE_SITES="v6-h3 v6-h4"                 # the two hospitals of this VM
+# the hospitals of this VM: the vantage6 sites of SITES in deploy/topology.env (testbed: v6-h3 v6-h4)
+V6_BASE_SITES="$(for s in $SITES; do case "$s" in *:vantage6:*) printf '%s ' "${s%%:*}" ;; esac; done)"
+V6_BASE_SITES="${V6_BASE_SITES% }"
+V6_EXTRA_SITES="${V6_EXTRA_SITES:-v6-h9 v6-h10}"   # extra sites of the 12-site test (experiments/extra.sh)
 V6_NODE_RT="$HOME/flhub-runtime/vantage6"   # run-time state of the nodes: keys, watchdog marker, logs
 V6_NODE_VENV="$HOME/venvs/v6"               # the standard vantage6 node CLI (install.sh)
 # (island.sh sets V6_RT / V6_VENV for its own server; the node settings above are separate names)
+
+# v6_site_ok SITE: SITE is a valid name (lowercase letters, digits, hyphens; 1-63 characters, not
+# starting with a hyphen) and one of this VM's sites (V6_BASE_SITES or V6_EXTRA_SITES); else says why
+v6_site_ok() {
+  [[ "$1" =~ ^[a-z0-9][a-z0-9-]{0,62}$ ]] || { echo "site name $1: use lowercase letters, digits and hyphens (1-63 characters, not starting with a hyphen)" >&2; return 1; }
+  case " $V6_BASE_SITES $V6_EXTRA_SITES " in *" $1 "*) return 0 ;; esac
+  echo "site $1 is not a vantage6 site of deploy/topology.env (SITES) or V6_EXTRA_SITES ($V6_EXTRA_SITES)" >&2; return 1
+}
+# site_has_data SITE: at least one data file of SITE in V6_DATA_DIR (<site>.csv or <variant>-<site>.csv)
+site_has_data() {
+  [ -f "$V6_DATA_DIR/$1.csv" ] && return 0
+  compgen -G "$V6_DATA_DIR/*-$1.csv" >/dev/null
+}
+# no_data_hint SITE: what to do for a site without data files
+no_data_hint() { echo "$1: not a benchmark site; put its data in $V6_DATA_DIR/$1.csv"; }
 
 # need CMD HINT: stop with a readable message when a required program is missing
 need() {

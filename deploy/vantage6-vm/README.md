@@ -5,6 +5,7 @@ The vantage6 hospital machine of the reference testbed: the standard vantage6 no
 ## Prerequisites
 
 - Ubuntu (tested on 22.04 and 24.04) with [uv](https://docs.astral.sh/uv/), Docker that your user may use (`sudo usermod -aG docker $USER`, then log in again), `sudo` rights (`install.sh` adds the registry to Docker's settings) and a checkout of this repository; hosts, ports and versions come from [`../topology.env`](../topology.env) and [`../versions.env`](../versions.env).
+- This VM's hospitals are the vantage6 entries of `SITES` in [`deploy/topology.env`](../topology.env) (testbed: `v6-h3`, `v6-h4`). A name is lowercase letters, digits and hyphens. Sites other than the benchmark sites need their own data file, `~/flhub-data/<site>.csv`, before `install.sh`.
 - The vantage6 server (port 7601) and the Docker registry (port 5050) of the central machine reachable.
 - To send keys with `make_key.sh`: the testbed's message bus ([`tools/`](../../tools/README.md): token in `~/.flhub/secrets.env`, role `vantage6` in `~/.flhub/role`). Without the bus, use `make_key.sh <site> --no-send` and give the key file to the operator over a secure channel.
 

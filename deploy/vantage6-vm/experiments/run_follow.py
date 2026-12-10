@@ -30,7 +30,16 @@ REPO = Path(__file__).resolve().parents[3]
 BUS = str(REPO / "tools" / "bus")
 STATE_DIR = Path.home() / "flhub-runtime" / "vantage6" / "follow"
 SUMMARIES = Path.home() / "flhub-runtime" / "sysmon" / "summaries"
-NODES = ["v6-h3", "v6-h4", "v6-h9", "v6-h10"]
+
+
+def _v6_sites() -> list[str]:
+    """The vantage6 sites of SITES in deploy/topology.env, then V6_EXTRA_SITES (as common.sh)."""
+    m = re.search(r'^SITES="([^"]*)"', (REPO / "deploy" / "topology.env").read_text(), re.M)
+    base = [e.split(":")[0] for e in (m.group(1).split() if m else []) if e.split(":")[1:2] == ["vantage6"]]
+    return base + os.environ.get("V6_EXTRA_SITES", "v6-h9 v6-h10").split()
+
+
+NODES = _v6_sites()
 HEAD = re.compile(r"^#(\d+) (\S+) \[([\w-]+)\] (\S+) -> (\S+): (.*)$")
 RUN = re.compile(r"^RUN (start|end) (\S+) (\S+)")
 ANOMALY = re.compile(r"ERROR|Traceback|Exception|crashed|non-zero exitcode|Disconnected from the server|"

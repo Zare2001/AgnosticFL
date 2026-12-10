@@ -7,12 +7,15 @@
 case "${1:-}" in -h|--help) sed -n '2,/^[^#]/{/^#/!q;s/^# \{0,1\}//;p}' "$0"; exit 0 ;; esac  # --help prints the header above
 set -euo pipefail
 REPO="$(cd "$(dirname "$0")/../../.." && pwd)"
+. "$REPO/deploy/topology.env"
+. "$REPO/deploy/versions.env"
+. "$REPO/deploy/vantage6-vm/common.sh"
 DIR="${FLHUB_SYSMON_DIR:-$HOME/flhub-runtime/sysmon}"
 PIDF="$DIR/sysmon.pid"
 mkdir -p "$DIR"
 pid_alive() { [ -f "$1" ] && kill -0 "$(cat "$1")" 2>/dev/null; }
 procs=()
-for site in v6-h3 v6-h4 v6-h9 v6-h10; do
+for site in $V6_BASE_SITES $V6_EXTRA_SITES; do
   procs+=("$site-node=vnode-local start .* -n $site( |\$)")
 done
 

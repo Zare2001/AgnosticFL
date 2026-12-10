@@ -14,7 +14,7 @@ REPO="$(cd "$(dirname "$0")/../../.." && pwd)"
 . "$REPO/deploy/topology.env"
 . "$REPO/deploy/versions.env"
 . "$REPO/deploy/vantage6-vm/common.sh"
-SITES="v6-h9 v6-h10"
+SITES="$V6_EXTRA_SITES"
 RT="$V6_NODE_RT"
 DATA_VENV="$HOME/venvs/flhub-data"
 CRON_MARK='deploy/vantage6-vm/experiments/extra.sh start'

@@ -6,6 +6,8 @@
 # deploy/central/vantage6/register_node.sh. Central never generates node keys.
 # install.sh, experiments/extra.sh and experiments/keytest.sh render the node config from this file.
 # Usage: bash deploy/vantage6-vm/make_key.sh SITE [--rotate] [--no-send] [--collab NAME]
+#   SITE       a vantage6 site of SITES in deploy/topology.env, or of V6_EXTRA_SITES (default
+#              v6-h9 v6-h10); lowercase letters, digits and hyphens
 #   --rotate   replace an existing key (the old one is kept as <site>.key.old until install.sh
 #              has rendered the node config with the new key and the node is connected again)
 #   --no-send  only make the key; send it later with --send-only
@@ -19,6 +21,9 @@
 case "${1:-}" in -h|--help) sed -n '2,/^[^#]/{/^#/!q;s/^# \{0,1\}//;p}' "$0"; exit 0 ;; esac  # --help prints the header above
 set -euo pipefail
 REPO="$(cd "$(dirname "$0")/../.." && pwd)"
+. "$REPO/deploy/topology.env"
+. "$REPO/deploy/versions.env"
+. "$REPO/deploy/vantage6-vm/common.sh"
 KEYS_DIR="$HOME/flhub-runtime/vantage6/keys"
 SITE="${1:?usage: make_key.sh SITE [--rotate] [--no-send|--send-only] [--collab NAME]}"; shift
 ROTATE=0; SEND=1; MAKE=1; COLLAB=flhub; CONFIRM=""
@@ -31,7 +36,7 @@ while [ $# -gt 0 ]; do
   esac
   shift
 done
-[[ "$SITE" =~ ^v6-h[0-9]+$ ]] || { echo "site name $SITE: expected v6-h<N>" >&2; exit 2; }
+v6_site_ok "$SITE" || exit 2
 case "$COLLAB" in flhub|flhub-keytest) ;; *) echo "collaboration $COLLAB: only flhub or flhub-keytest" >&2; exit 2 ;; esac
 log() { echo "[v6-make-key] $*"; }
 mkdir -p "$KEYS_DIR"; chmod 700 "$HOME/flhub-runtime" "$HOME/flhub-runtime/vantage6" "$KEYS_DIR"

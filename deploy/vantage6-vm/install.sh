@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Install the vantage6 hospital nodes v6-h3 and v6-h4 on the vantage6 VM (idempotent).
+# Install the vantage6 hospital nodes of this VM (the vantage6 sites of deploy/topology.env;
+# testbed: v6-h3 and v6-h4) on the vantage6 VM (idempotent).
 # A hospital installs only the standard vantage6 node (vantage6 CLI + Docker). Hub-specific are
 # only: the server address, the node API keys and the allowed algorithm image.
 # Node API keys are made HERE, by the hospital: make_key.sh <site> writes
@@ -69,12 +70,25 @@ fi
 if [ ! -x "$DATA_VENV/bin/python" ]; then uv venv -q --python "$PYTHON_VERSION" "$DATA_VENV"; fi
 uv pip install -q --python "$DATA_VENV/bin/python" "numpy==$NUMPY_VERSION"
 materialize() { PYTHONPATH="$REPO/flhub_core/src" "$DATA_VENV/bin/python" -m flhub_core.data materialize --out "$V6_DATA_DIR" "$@"; }
-materialize --sites $SITES >/dev/null
-materialize --variants all --sites $SITES --manifests "$REPO/configs/stage2/partitions" | sed 's/^/[v6-vm-install] data /'
+# benchmark data exists only for the site names flhub_core knows; other sites bring their own file
+read -r STAGE1 BENCH <<<"$(PYTHONPATH="$REPO/flhub_core/src" "$DATA_VENV/bin/python" -c '
+import sys; from flhub_core import data as d
+known = set(d.SITES) | {s for v in d.all_variants() for s in d.variant_sites(v)}
+print(",".join(s for s in sys.argv[1:] if s in d.SITES) or "-", ",".join(s for s in sys.argv[1:] if s in known) or "-")' $SITES)"
+[ "$STAGE1" = - ] || materialize --sites ${STAGE1//,/ } >/dev/null
+[ "$BENCH" = - ] || materialize --variants all --sites ${BENCH//,/ } --manifests "$REPO/configs/stage2/partitions" | sed 's/^/[v6-vm-install] data /'
+for s in $SITES; do case ",$BENCH," in *",$s,"*) ;; *) log "$(no_data_hint "$s")" ;; esac; done
 
 # --- 4. one standard node config per hospital (`v6 node new` is interactive only), with the
 #        hospital's own confirmed key (make_key.sh; never in git) ---
 ALLOWED="$(allowed_images "$REGISTRY")"
+nodata=""
+for s in $SITES; do site_has_data "$s" || nodata="$nodata $s"; done
+if [ -n "$nodata" ]; then
+  for s in $nodata; do no_data_hint "$s" >&2; done
+  echo "[v6-vm-install] then run this script again (a node starts only with at least one data file)" >&2
+  exit 1
+fi
 missing=""
 for s in $SITES; do site_key "$s" >/dev/null || missing="$missing $s"; done
 if [ -n "$missing" ]; then
