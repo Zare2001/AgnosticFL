@@ -1,6 +1,6 @@
 # deploy/nvflare-vm
 
-A machine that runs the standard NVFlare clients of one or more hospitals. The sites are the NVFlare entries of `SITES` in [`../topology.env`](../topology.env); `nvf-h1` and `nvf-h2` are the example names of the reference testbed. These scripts accept only site names of the form `nvf-h<N>`; for other names use the steps in the [NVFlare guide](../../docs/frameworks/nvflare.md#3-set-it-up-with-your-own-nvflare-server). The training code comes with each NVFlare job; nothing of the hub is installed here. Every script answers `--help`. Background: [NVFlare guide](../../docs/frameworks/nvflare.md).
+A machine that runs the standard NVFlare clients of one or more hospitals. The sites are the NVFlare entries of `SITES` in [`../topology.env`](../topology.env); `nvf-h1` and `nvf-h2` are the example names of the reference testbed. A site name may use lowercase letters, digits and `-`; its NVFlare organisation is the name with `-` replaced by `_` (`nvf-h<N>` keeps `hospital<N>`). Only the testbed's names have benchmark data; any other site needs its own `~/flhub-data/<site>.csv`. The training code comes with each NVFlare job; nothing of the hub is installed here. Every script answers `--help`. Background: [NVFlare guide](../../docs/frameworks/nvflare.md).
 
 ## Prerequisites
 

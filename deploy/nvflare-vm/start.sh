@@ -32,6 +32,7 @@ for site in "${sites[@]}"; do
     continue
   fi
   [ "$watchdog" = 1 ] || nvf_preflight "$site"
+  [ "$watchdog" = 1 ] || [ -f "$FLHUB_DATA_DIR/$site.csv" ] || echo "start: warning: $(nvf_data_hint "$site")" >&2
   rm -f "$ws/shutdown.fl"
   lines=0
   if [ -f "$ws/log.txt" ]; then lines=$(wc -l < "$ws/log.txt"); fi
