@@ -5,7 +5,7 @@ The vantage6 hospital machine of the reference testbed: the standard vantage6 no
 ## Prerequisites
 
 - Ubuntu (tested on 22.04 and 24.04) with [uv](https://docs.astral.sh/uv/), Docker that your user may use (`sudo usermod -aG docker $USER`, then log in again), `sudo` rights (`install.sh` adds the registry to Docker's settings) and a checkout of this repository; hosts, ports and versions come from [`../topology.env`](../topology.env) and [`../versions.env`](../versions.env).
-- This VM's hospitals are the vantage6 entries of `SITES` in [`deploy/topology.env`](../topology.env) (testbed: `v6-h3`, `v6-h4`). A name is lowercase letters, digits and hyphens. Sites other than the benchmark sites need their own data file, `~/flhub-data/<site>.csv`, before `install.sh`.
+- This VM's hospitals are the vantage6 entries of `SITES` in [`deploy/topology.env`](../topology.env) (testbed: `v6-h3`, `v6-h4`); `make_key.sh` also accepts a site of `V6_EXTRA_SITES`. A name is lowercase letters, digits and hyphens. The [benchmark sites](../../docs/README.md#terms-used-in-these-pages) get their data from `install.sh`. Any other site brings its own data in `~/flhub-data`, before `install.sh`: `<variant>-<site>.csv` for each data variant the runs use (for example `cifar10-iid-st-mary-1.csv`), and `<site>.csv` only for runs that name no variant.
 - The vantage6 server (port 7601) and the Docker registry (port 5050) of the central machine reachable.
 - To send keys with `make_key.sh`: the testbed's message bus ([`tools/`](../../tools/README.md): token in `~/.flhub/secrets.env`, role `vantage6` in `~/.flhub/role`). Without the bus, use `make_key.sh <site> --no-send` and give the key file to the operator over a secure channel.
 
@@ -24,7 +24,7 @@ The operator registers a key with `deploy/central/vantage6/register_node.sh <sit
 ## Start
 
 ```bash
-bash deploy/vantage6-vm/start.sh             # both nodes; waits up to 90 s for each connection
+bash deploy/vantage6-vm/start.sh             # every site of SITES; waits up to 90 s for each connection
 ```
 
 A cron watchdog starts the nodes again every minute until `stop.sh`. After new data files in `~/flhub-data/` (`<variant>-<site>.csv`): `install.sh`, `stop.sh`, `start.sh`.
@@ -32,7 +32,7 @@ A cron watchdog starts the nodes again every minute until `stop.sh`. After new d
 ## Status
 
 ```bash
-bash deploy/vantage6-vm/status.sh            # one line per node; exit 0 when both are connected
+bash deploy/vantage6-vm/status.sh            # one line per node; exit 0 when every site of SITES is connected
 ```
 
 Logs: `docker logs --tail 50 vantage6-<site>-user` (node) and `~/flhub-runtime/vantage6/watchdog.log`. Known problems: [troubleshooting](../../docs/frameworks/vantage6.md#6-troubleshooting).
@@ -40,5 +40,5 @@ Logs: `docker logs --tail 50 vantage6-<site>-user` (node) and `~/flhub-runtime/v
 ## Stop
 
 ```bash
-bash deploy/vantage6-vm/stop.sh              # stops both nodes and their watchdog
+bash deploy/vantage6-vm/stop.sh              # stops every site of SITES and the watchdog
 ```

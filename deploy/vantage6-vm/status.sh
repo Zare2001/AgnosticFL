@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Health of the vantage6 hospital nodes of this VM (testbed v6-h3, v6-h4): one line per node (OK, DISCONNECTED or
-# DOWN, with the node image, the server and the last task). Exit 0 = both running and connected.
+# DOWN, with the node image, the server and the last task). Exit 0 = every node running and connected.
 # Usage: bash deploy/vantage6-vm/status.sh
 case "${1:-}" in -h|--help) sed -n '2,/^[^#]/{/^#/!q;s/^# \{0,1\}//;p}' "$0"; exit 0 ;; esac  # --help prints the header above
 set -uo pipefail

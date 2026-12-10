@@ -142,7 +142,9 @@ The admission test for an adapter is the conformance suite. It compares every re
 
 The reference testbed does all of the above with scripts. The central side is in [`deploy/central/README.md`](../../deploy/central/README.md) and the hospital side in [`deploy/vantage6-vm/README.md`](../../deploy/vantage6-vm/README.md). Its site names `v6-h3` and `v6-h4` are examples.
 
-The adapter accepts any organisation name in `--sites`. The scripts accept any name of lowercase letters, digits and hyphens that is a vantage6 site of `SITES` in [`deploy/topology.env`](../../deploy/topology.env); a site that is not one of the benchmark sites brings its own data file, `~/flhub-data/<site>.csv`. A single hospital can use a [hospital kit](../guide.md) instead.
+The adapter accepts any organisation name in `--sites`.
+
+The scripts accept any name of lowercase letters, digits and hyphens that is a vantage6 site of `SITES` in [`deploy/topology.env`](../../deploy/topology.env) or of `V6_EXTRA_SITES`. The [benchmark sites](../README.md#terms-used-in-these-pages) get their data from `install.sh`. Any other site brings its own data in `~/flhub-data`: `<variant>-<site>.csv` for each data variant the runs use (for example `cifar10-iid-st-mary-1.csv`), and `<site>.csv` only for runs that name no variant. A single hospital can use a [hospital kit](../../deploy/hospital-kit/README.md) instead.
 
 ## 4. Configuration
 
@@ -152,7 +154,7 @@ Settings of the adapter (`python -m adapters.vantage6 --help`):
 |---|---|---|---|
 | `--host` | | `127.0.0.1` | address the adapter listens on |
 | `--port` | `ADAPTER_PORT` | `8812` | port the adapter listens on |
-| `--sites` | `V6_SITES` | `v6-h3 v6-h4` | site ids, equal to the vantage6 organisation names |
+| `--sites` | `V6_SITES` | `v6-h3 v6-h4` | site ids, equal to the vantage6 organisation names; the reference deployment's `install.sh` sets every vantage6 site of `SITES` plus `V6_EXTRA_SITES` (testbed: `v6-h3 v6-h4 v6-h9 v6-h10`) |
 | `--server-url` | `V6_SERVER_URL` | `http://127.0.0.1` | vantage6 server |
 | `--server-port` | `V6_SERVER_PORT` | `7601` | vantage6 server port |
 | `--api-path` | `V6_API_PATH` | `/api` | vantage6 API path |
