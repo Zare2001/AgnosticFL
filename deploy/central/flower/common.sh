@@ -6,7 +6,7 @@
 #   FLHUB_FLOWER_RUNTIME runtime dir for pids, logs, FLWR_HOME (default ~/flhub-runtime/flower)
 #   FLHUB_FLOWER_CONTROL_PORT / FLHUB_ADAPTER_FLOWER_PORT  ports (default: topology.env; a second
 #                        SuperLink next to the live one, e.g. a test, uses its own)
-#   FLHUB_FLOWER_SITES   adapter sites (default: the testbed's flw-* sites)
+#   FLHUB_FLOWER_SITES   adapter sites (default: the Flower sites of topology.env plus flw-h11 flw-h12)
 #   FLOWER_TLS           1: TLS on all SuperLink APIs and SuperNode authentication (certificates
 #                        from tls.sh, nodes registered with register_node.sh); 0: --insecure, no auth.
 #                        Default: 1 once tls.sh has made $TLS_DIR/server.crt, else 0. FLOWER_TLS=0 with
@@ -20,8 +20,11 @@ FLEET_BIND="${FLOWER_FLEET_BIND:-0.0.0.0:$FLOWER_FLEET_PORT}"
 CONTROL_PORT="${FLHUB_FLOWER_CONTROL_PORT:-$FLOWER_CONTROL_PORT}"   # SuperLink HTTP API (control + ServerApp runtime), local only
 ADAPTER_PORT="${FLHUB_ADAPTER_FLOWER_PORT:-$ADAPTER_FLOWER_PORT}"
 HUB_URL="${FLHUB_HUB_URL:-http://127.0.0.1:$HUB_CORE_PORT}"
-SITES_FLOWER="${FLHUB_FLOWER_SITES:-flw-h5 flw-h6 flw-h11 flw-h12}"   # adapter sites; flw-h11/flw-h12 run only during E5
-BASE_SITES_FLOWER="${FLHUB_FLOWER_BASE_SITES:-flw-h5 flw-h6}"             # status.sh health covers these
+# default sites: the Flower sites of deploy/topology.env SITES (status.sh health covers these), plus the
+# testbed's two extra sites of the 12-site test, which may stay offline
+_topo_flower="$(for s in $SITES; do IFS=: read -r id fw _ <<<"$s"; [ "$fw" = flower ] && printf '%s ' "$id"; done)"
+BASE_SITES_FLOWER="${FLHUB_FLOWER_BASE_SITES:-${_topo_flower% }}"
+SITES_FLOWER="${FLHUB_FLOWER_SITES:-$BASE_SITES_FLOWER flw-h11 flw-h12}"   # adapter sites
 FLWR_HOME_DIR="$RUNTIME/flwr-home"    # SuperLink state + flwr CLI connection config
 TLS_DIR="$RUNTIME/tls"                # Flower CA + SuperLink certificate (tls.sh), mode 700, never in git
 if [ -z "${FLOWER_TLS:-}" ]; then

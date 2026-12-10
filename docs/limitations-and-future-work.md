@@ -4,7 +4,7 @@ What the test results do and do not show, what is known to be wrong or incomplet
 
 ## Testbed limits
 
-- Hardware. Four VMs with 4 vCPUs (AMD EPYC-Rome), 31 GiB RAM and 19 GB disk, CPU-only. The disk stopped the payload sweep: 1024 MiB updates for one framework and 256 MiB for the three-framework federation did not fit ([stage 2](results/stage2.md#e4a-payload-sweep)). CPU-only training limited ResNet-18 to 20 rounds, too few to converge (42.7 % with FedAvg).
+- Hardware. Four VMs with 4 vCPUs (AMD EPYC-Rome), 31 GiB RAM and 19 GB disk, CPU-only. The disk stopped the payload sweep: 1024 MiB updates for one framework and 256 MiB for the three-framework federation did not fit ([the larger study](results/stage2.md#e4a-payload-sweep)). CPU-only training limited ResNet-18 to 20 rounds, too few to converge (42.7 % with FedAvg).
 - Network. All machines in one data centre (about 0.7 ms round-trip time). Wide-area links exist only as `netem` emulation of rate and delay, without loss, jitter or competing traffic.
 - Simulated hospitals. Two hospitals per framework share one VM, so co-located sites compete for CPU, memory, disk and the link; round times include that contention. No real hospital network, firewall or data took part.
 - One operator machine. The hub and all three framework servers ran on one VM. Its loss would stop every federation; the tests covered restarts, not the loss of the machine.
@@ -55,13 +55,12 @@ Not tested with Flower: certificate renewal without a SuperLink restart, signed 
 
 | Item | Status |
 |---|---|
-| The NVFlare and vantage6 deploy scripts accept only the testbed's site-name patterns (`nvf-h<N>`, `v6-h<N>`); the Flower scripts accept any name | other names go through the manual steps in section 3 of each framework guide; widening the check is a code change that needs its own tests |
 | [`clients/flower/pyproject.toml`](../clients/flower/pyproject.toml) declares `license = "Apache-2.0"` as Flower app metadata, while no license has been chosen for this repository ([README](../README.md#license)) | kept as is until the author chooses a license |
 | [`scripts/equivalence_check.py`](../scripts/equivalence_check.py) stops on run directories written by the current orchestrator: its file pattern also matches the aggregator-state files `rNNNN.state.safetensors` | use `python -m hub.sim --compare <run dir>`, which compares the recorded hashes; fixing the script is a code change |
 | The vantage6 adapter supports only unencrypted collaborations (it calls `setup_encryption(None)`) | needs an adapter change |
-| The figure `e4a_peak_rss_vs_payload.png` labels its axis MB; the stage-2 report at its tag writes GB for values in MiB / 1000 | the documentation uses MiB and GiB; the values are MiB |
-| The generated E3 resource table ([tables.md](results/evidence/stage2/tables.md)) lists vantage6's "largest process" as one container; it is the sum of both sites' training containers (2.1 GiB) | stated correctly in the documentation |
-| [cost_model.md](results/evidence/stage2/cost_model.md) derives vantage6's E4b volume V = 17.8 from four input copies; the vantage6 4.15.2 node downloads five (the stage-2 analysis missed the response to the start-time PATCH), so 17.8·P is its downstream volume alone and both directions are 21.36·P | the documentation uses the five copies ([vantage6 guide](frameworks/vantage6.md)); the generated evidence is kept as produced |
+| The figure `e4a_peak_rss_vs_payload.png` labels its axis MB; the larger study's report at its tag writes GB for values in MiB / 1000 | the documentation uses MiB and GiB; the values are MiB |
+| The generated resource table of the model-size runs ([tables.md](results/evidence/stage2/tables.md)) lists vantage6's "largest process" as one container; it is the sum of both sites' training containers (2.1 GiB) | stated correctly in the documentation |
+| [cost_model.md](results/evidence/stage2/cost_model.md) derives vantage6's volume in the bandwidth test, V = 17.8, from four input copies; the vantage6 4.15.2 node downloads five (the larger study's analysis missed the response to the start-time PATCH), so 17.8·P is its downstream volume alone and both directions are 21.36·P | the documentation uses the five copies ([vantage6 guide](frameworks/vantage6.md)); the generated evidence is kept as produced |
 
 ## Future work
 

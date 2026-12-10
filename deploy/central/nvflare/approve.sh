@@ -4,7 +4,7 @@
 # <sha256> is the public key hash the hospital printed with request.sh and sent with the request;
 # approval is refused unless the CSR in the zip has exactly that key. Also refused: a zip with any
 # private key in it, another project, a type other than client, a name not in $NVF_SITES, an org
-# other than hospital<N>, and a site that already has a valid certificate (unless --reissue).
+# other than the site's (common.sh nvf_org_of), and a site that already has a valid certificate (unless --reissue).
 # Output: $NVF_SIGNED_OUT/<site>.signed.zip (certificate + rootCA.pem, no secret) to return; on the testbed:
 #   tools/bus put $NVF_SIGNED_OUT/<site>.signed.zip --to nvflare
 set -euo pipefail
@@ -55,9 +55,13 @@ if meta.get("cert_type") != "client" or meta.get("kind") != "site":
     fail(f"type {meta.get('kind')}/{meta.get('cert_type')}, only hospital clients (site/client) are approved here")
 if name not in allowed:
     fail(f"site {name!r} is not one of {allowed}")
-m = re.match(r"^nvf-h(\d+)", name)
-if not m or meta.get("org") != f"hospital{m.group(1)}":
-    fail(f"org {meta.get('org')!r} for {name}, expected hospital<N> of nvf-h<N>")
+def org_of(site):  # the rule of nvf_org_of in common.sh
+    m = re.fullmatch(r"nvf-h(\d+)", site)
+    return f"hospital{m.group(1)}" if m else site.replace("-", "_")
+if not re.fullmatch(r"[a-z0-9][a-z0-9-]{0,62}", name):
+    fail(f"site name {name!r}: use lowercase letters, digits and hyphens (at most 63)")
+if meta.get("org") != org_of(name):
+    fail(f"org {meta.get('org')!r} for {name}, expected {org_of(name)!r}")
 csr = x509.load_pem_x509_csr(members[f"{name}.csr"])
 if not csr.is_signature_valid:
     fail("the CSR signature is invalid")
@@ -104,7 +108,8 @@ c = x509.load_pem_x509_certificate(open(sys.argv[1], "rb").read())
 der = c.public_key().public_bytes(serialization.Encoding.DER, serialization.PublicFormat.SubjectPublicKeyInfo)
 cn = [a.value for a in c.subject.get_attributes_for_oid(x509.NameOID.COMMON_NAME)]
 o = [a.value for a in c.subject.get_attributes_for_oid(x509.NameOID.ORGANIZATION_NAME)]
-want_o = "hospital" + re.match(r"^nvf-h(\d+)", sys.argv[3]).group(1)
+m = re.fullmatch(r"nvf-h(\d+)", sys.argv[3])
+want_o = f"hospital{m.group(1)}" if m else sys.argv[3].replace("-", "_")
 if hashlib.sha256(der).hexdigest() != sys.argv[2] or cn != [sys.argv[3]] or o != [want_o]:
     sys.exit(f"approve: the signed certificate does not match the request (CN {cn}, O {o}); not returned")
 PY

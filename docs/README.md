@@ -15,7 +15,7 @@ AgnosticFL runs one federated-learning server (the hub) across hospitals that us
 | [Adding a framework](adding-a-framework.md) | A new adapter: `BaseAdapter` or `RelayAdapter`, the conformance suite, a checklist and the measured effort. |
 | [Aggregators](aggregators.md) | The six server aggregators, their parameters and tuned values, and how to add one. |
 | [Deployment](deployment.md) | The hub and an adapter next to an existing framework server; the reference 4-VM testbed. |
-| [Reproducing results](reproducing-results.md) | How `configs/`, `scripts/` and `deploy/` reproduce the stage-1 and stage-2 results. |
+| [Reproducing results](reproducing-results.md) | How `configs/`, `scripts/` and `deploy/` reproduce the first test's and larger-study results. |
 | [Support matrix](support-matrix.md) | Frameworks and tested versions, features, measured limits, what is not supported. |
 | [Cost and efficiency](cost-and-efficiency.md) | What it cost to build and what it costs to use the framework-agnostic server. |
 | [Limitations and future work](limitations-and-future-work.md) | Testbed and method limits, framework findings, prioritised future work. |
@@ -33,8 +33,8 @@ A new framework guide starts from [frameworks/_template.md](frameworks/_template
 | adapter | the server-side piece that connects one framework to the hub |
 | envelope | one site's answer for one round: metrics and a reference to its weights |
 | equivalence check, `INV-1` | a real run compared round by round with the framework-free simulation; the program prints it as `INV-1 … hashes_equal=True` |
-| stage 1, stage 2 | the two test campaigns behind the results: first one FedAvg run across the three frameworks, then the larger study |
-| E1 to E7 | the experiments of stage 2, used in the results pages and file names: E1 data heterogeneity, E2 aggregators, E3 model size, E4a update size, E4b bandwidth, E5 number of sites, E6 robustness, E7 comparison with each framework's own FedAvg |
+| first test, larger study | the two test campaigns behind the results: first one FedAvg run across the three frameworks, then a study of data, aggregators, model sizes, faults and cost. File names, folders and tags still call them stage 1 and stage 2 (`stage1/`, `stage2/`, `stage2-final`) |
+| E1 to E7 | the experiments of the larger study, used in the results pages and file names: E1 data heterogeneity, E2 aggregators, E3 model size, E4a update size, E4b bandwidth, E5 number of sites, E6 robustness, E7 comparison with each framework's own FedAvg |
 | relay | the hub's piece that runs inside the NVFlare server (a job) or the Flower SuperLink (a ServerApp) and passes models between the framework and the adapter |
 | FAB | Flower App Bundle: the package of a Flower app that the SuperLink sends to the SuperNodes |
 | payload, echo model | an update of a chosen size without real training (`payload-<N>` = N MiB), used to measure transport alone |

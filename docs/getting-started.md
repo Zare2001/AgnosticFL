@@ -52,7 +52,7 @@ Each health check prints one JSON line with `"ok": true` once the service answer
 python -m hub.orchestrator run --config configs/mock-3r.yaml --runs-dir /tmp/agnosticfl/runs
 ```
 
-The orchestrator discovers the six sites of the adapter and runs three rounds of weighted FedAvg. Each round stores the global model, dispatches it, collects and validates one envelope per site, aggregates, evaluates on the central test split and writes a checkpoint. At the end it prints a JSON summary with `"status": "finished"`. After three rounds the test accuracy is still 0.625, the share of the majority class; the full 30-round configuration reaches 0.865 ([stage-1 results](results/stage1.md)).
+The orchestrator discovers the six sites of the adapter and runs three rounds of weighted FedAvg. Each round stores the global model, dispatches it, collects and validates one envelope per site, aggregates, evaluates on the central test split and writes a checkpoint. At the end it prints a JSON summary with `"status": "finished"`. After three rounds the test accuracy is still 0.625, the share of the majority class; the full 30-round configuration reaches 0.865 ([first-test results](results/stage1.md)).
 
 The run directory is `/tmp/agnosticfl/runs/mock-3r-<UTC time>`, with the symlink `mock-3r-latest`:
 
@@ -76,7 +76,7 @@ python -m hub.sim --config configs/mock-3r.yaml --runs-dir /tmp/agnosticfl/runs 
 INV-1 full sim vs /tmp/agnosticfl/runs/mock-3r-latest: hashes_equal=True max_abs_diff=0.000e+00 -> PASS
 ```
 
-`hashes_equal=True` means that the global weights after every round are byte-identical. All 69 real runs of stage 2 passed this check, as did the stage-1 30-round run across NVFlare, vantage6 and Flower ([results](results/README.md)).
+`hashes_equal=True` means that the global weights after every round are byte-identical. All 69 real runs of the larger study passed this check, as did the first test's 30-round run across NVFlare, vantage6 and Flower ([results](results/README.md)).
 
 ## Run the tests
 

@@ -76,10 +76,10 @@ The hospitals are the `SITES` line of that file, one entry `<site>:<framework>:<
 | Framework | Accepted sites | Change it with |
 |---|---|---|
 | NVFlare | the `nvflare` entries of `SITES`, plus `NVF_EXTRA_SITES` | `SITES`, or the environment variable `NVF_SITES` |
-| vantage6 | the `vantage6` entries of `SITES`, plus the extra sites | `SITES`; then `deploy/central/vantage6/register_node.sh` per site |
-| Flower | `SITES_FLOWER` in `deploy/central/flower/common.sh` | the environment variable `FLHUB_FLOWER_SITES` |
+| vantage6 | the `vantage6` entries of `SITES`, plus `V6_EXTRA_SITES` | `SITES`; then `deploy/central/vantage6/register_node.sh` per site |
+| Flower | the `flower` entries of `SITES`, plus `flw-h11 flw-h12` | `SITES`, or the environment variable `FLHUB_FLOWER_SITES` |
 
-Site names: the NVFlare and vantage6 deploy scripts accept names of the testbed's pattern only, `nvf-h<N>` and `v6-h<N>` with a number `N`; the Flower scripts accept any name on their list. Hospitals with other names connect through the manual steps of each framework guide (section 3 there).
+Site names are free: lowercase letters, digits and hyphens, at most 63 characters (for example `st-mary-1`). NVFlare puts the name in the hospital's certificate as its organisation, with `_` for `-`; the testbed's `nvf-h<N>` keep `hospital<N>`. Only the testbed's names have demo data: for any other name, put the hospital's own file in `<data dir>/<site>.csv` (format in [client contract](client-contract.md)); the install scripts say so.
 
 The run side needs the names too: `configs/stage2/topology.yaml` lists which adapter serves which site, and `configs/final.yaml` lists its sites itself.
 

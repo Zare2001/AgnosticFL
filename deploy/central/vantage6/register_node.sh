@@ -11,7 +11,8 @@
 #      works; a login with the site's old central-made key (if central still has it) gets 401
 # The key file is deleted (shred -u) on exit, also when a step fails.
 # Usage: bash deploy/central/vantage6/register_node.sh SITE KEYFILE [--collab NAME] [--fingerprint FP]
-#   SITE      a vantage6 site of deploy/topology.env or an extra site (v6-h9 v6-h10)
+#   SITE      a vantage6 site of deploy/topology.env or of V6_EXTRA_SITES (default v6-h9 v6-h10);
+#             any name of lowercase letters, digits and hyphens
 #   KEYFILE   from `tools/bus get <id> -o KEYFILE` (the hospital sent it with --secret)
 #   --collab  flhub (default) or flhub-keytest: the side-by-side test collaboration, created if
 #             missing with hub-operator as member. One node per organisation and collaboration, so a
@@ -24,7 +25,7 @@ REPO="$(cd "$(dirname "$0")/../../.." && pwd)"
 NAME=flhub
 RT="${V6_RT:-$HOME/flhub-runtime/vantage6}"
 VENV="${V6_VENV:-$HOME/venvs/v6}"
-EXTRA_SITES="v6-h9 v6-h10"
+EXTRA_SITES="${V6_EXTRA_SITES-v6-h9 v6-h10}"
 SITE="${1:?usage: register_node.sh SITE KEYFILE [--collab NAME] [--fingerprint FP]}"
 KEYFILE="${2:?usage: register_node.sh SITE KEYFILE [--collab NAME] [--fingerprint FP]}"
 shift 2
@@ -43,6 +44,7 @@ die() { echo "[v6-register] REFUSED: $*" >&2; exit 1; }
 
 # --- 1. checks ---
 [ -f "$KEYFILE" ] || die "no key file $KEYFILE"
+[[ "$SITE" =~ ^[a-z0-9][a-z0-9-]{0,62}$ ]] || die "site name $SITE: use lowercase letters, digits and hyphens (at most 63)"
 allowed="$(for s in $SITES; do case "$s" in *:vantage6:*) echo "${s%%:*}" ;; esac; done) $EXTRA_SITES"
 case " $(echo $allowed) " in *" $SITE "*) ;; *) die "site $SITE is not allowed (allowed: $(echo $allowed))" ;; esac
 case "$COLLAB" in flhub|flhub-keytest) ;; *) die "collaboration $COLLAB: only flhub or flhub-keytest" ;; esac

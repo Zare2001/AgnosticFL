@@ -106,4 +106,4 @@ Not measured here: accuracy on the real CIFAR-10 (the synthetic images are trivi
 
 - CIFAR-10 site files are CSV, about 80 MB per site at 1/6 of the training set; parsing one takes about 1 s (numpy) to 2 s (pandas, vantage6) on the test machine. A Flower ClientApp, a fresh process per message, parses its file every round.
 - CPU only, as the rest of the project; hello-pt's GPU option is not used.
-- A kit connects one site. New site names beyond the testbed's (nvf-h1 ... flw-h12) need provisioning, a vantage6 organisation and an entry in `configs/stage2/topology.yaml`.
+- A kit connects one site. A new site name needs an entry in `SITES` of `deploy/topology.env` before its kit is built, its own data file (demo data exists only for the testbed's names), and an entry in the run configuration (`configs/stage2/topology.yaml`).

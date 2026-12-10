@@ -42,7 +42,7 @@ Four optima lie on the edge of the grid (client learning rate, `fedavgm`, `fedad
 
 ## Results
 
-On the test split, mean of three seeds ([stage-2 results](results/stage2.md#e2-aggregators)):
+On the test split, mean of three seeds ([larger-study results](results/stage2.md#e2-aggregators)):
 
 - Label skew: `fedavgm` (80.2 % on `dir0.3`) and `fedyogi` (78.4 % on `dir0.1`) gain 2–4 points over `fedavg` (78.0 %, 74.7 %), and up to 5 points on the worst site.
 - IID data: no gain; the server steps tuned for the skewed case reach the 80.5 % target later (`fedavgm` 27 rounds, `fedyogi` 19, against 16 for `fedavg`).
@@ -54,7 +54,7 @@ On the test split, mean of three seeds ([stage-2 results](results/stage2.md#e2-a
 - `fedadam` diverged in one of three seeds on `dir0.3`: 81 % until round 45, then 16.2 % at round 50, with the test loss rising from round 39. This is the known instability of Adam-type server steps when the second moment becomes small; `fedyogi`, whose second-moment update is additive, stayed stable on the same partition and seeds.
 - Every collapse is reproduced bit for bit by the simulation, so it is the optimizer, not the system.
 
-Tune server learning rates per model size and per participation level; the stage-2 grid covered only the small CNN with full participation ([limitations](limitations-and-future-work.md)).
+Tune server learning rates per model size and per participation level; the larger study's grid covered only the small CNN with full participation ([limitations](limitations-and-future-work.md)).
 
 ## Adding an aggregator
 

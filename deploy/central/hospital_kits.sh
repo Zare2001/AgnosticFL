@@ -2,7 +2,8 @@
 # Operator, central machine: one self-contained kit per hospital, to hand over a secure channel.
 #   bash deploy/central/hospital_kits.sh [--out DIR] [--variants "cifar10-iid ..."] [site ...]
 # Default: the six base sites of deploy/topology.env, demo data variant cifar10-iid, output
-# ~/flhub-runtime/hospital-kits/<site>.tgz (mode 600; it holds the site's credentials).
+# ~/flhub-runtime/hospital-kits/<site>.tgz (mode 600). A site needs an entry <site>:<framework>:<n> in
+# SITES of deploy/topology.env; the testbed's extra sites (nvf-*, v6-*, flw-*) also work without one.
 #
 # A kit contains no hospital private key: NVFlare: the hospital makes its own key and certificate
 # request with the kit and gets back a certificate; vantage6: the hospital's ./install.sh makes the

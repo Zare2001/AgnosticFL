@@ -17,12 +17,13 @@ REQ="$KIT/nvflare/request"
 
 nvf_request() {  # key + request zip (once); prints what to send to the operator
   if [ ! -f "$REQ/$SITE.request.zip" ] || [ ! -f "$REQ/$SITE.key" ]; then
-    local num
-    num=$(sed -n 's/^nvf-h\([0-9][0-9]*\).*/\1/p' <<<"$SITE")
-    [ -n "$num" ] || die "site name $SITE is not nvf-h<N>"
+    local org
+    [[ "$SITE" =~ ^[a-z0-9][a-z0-9-]{0,62}$ ]] || die "site name $SITE: use lowercase letters, digits and hyphens (at most 63)"
+    # organisation: nvf-h<N> -> hospital<N>, any other name with "-" as "_" (deploy/central/nvflare/common.sh nvf_org_of)
+    if [[ "$SITE" =~ ^nvf-h([0-9]+)$ ]]; then org="hospital${BASH_REMATCH[1]}"; else org="${SITE//-/_}"; fi
     rm -rf "$REQ" && mkdir -p "$REQ" && chmod 700 "$REQ"
-    printf 'name: %s\nparticipants:\n  - name: %s\n    type: client\n    org: hospital%s\n' \
-      "$NVFLARE_PROJECT" "$SITE" "$num" > "$REQ/participant.yaml"
+    printf 'name: %s\nparticipants:\n  - name: %s\n    type: client\n    org: %s\n' \
+      "$NVFLARE_PROJECT" "$SITE" "$org" > "$REQ/participant.yaml"
     "$VENV/bin/nvflare" cert request -p "$REQ/participant.yaml" --out "$REQ" --force > "$REQ/request.log" 2>&1 \
       || { tail -5 "$REQ/request.log" >&2; die "nvflare cert request failed"; }
     chmod 600 "$REQ/$SITE.key"

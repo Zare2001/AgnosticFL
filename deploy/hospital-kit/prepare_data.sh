@@ -20,6 +20,8 @@ mkdir -p "$DATA_DIR"
 for v in "${variants[@]}"; do
   verify=()
   if [ -f "$KIT/manifests/$v.json" ]; then
+    grep -q "\"$SITE\"" "$KIT/manifests/$v.json" \
+      || die "$SITE is not a site of the demo data $v; put this hospital's own file in $DATA_DIR/$v-$SITE.csv (format above)"
     verify=(--manifests "$KIT/manifests")
   else
     log "warning: the kit has no manifest for $v; the file is written without the sha256 check"

@@ -21,6 +21,8 @@ Easier to read and to use; no change in what the hub, the adapters, `flhub_core`
 - No page or script holds the testbed's addresses any more: `deploy/topology.env` is the one place for addresses, ports and hospitals, and `docs/guide.md` section 3 describes a deployment on your own machines with placeholders.
 - `docs/README.md` explains the terms used in the pages.
 - Limits that the software sets on any hardware are kept apart from values measured on the reference testbed, in each framework guide (section 5) and in `docs/support-matrix.md`.
+- Hospital names are free in every deploy script and kit: lowercase letters, digits and hyphens, at most 63 characters, as long as the site is listed in `SITES` of `deploy/topology.env` (or in an extra-site list). Before, the NVFlare and vantage6 scripts accepted only `nvf-h<N>` and `v6-h<N>`. NVFlare certificates carry the name as organisation (`-` as `_`); `nvf-h<N>` keep `hospital<N>`, so issued certificates stay valid. The vantage6 and Flower server scripts take their site lists from `deploy/topology.env` instead of fixed lists.
+- Experiment labels (stage 1, stage 2, E1 to E7, RQ, INV) are replaced by plain words in the shared pages and the decision records; they stay in file names, folders and program output.
 - `docs/adding-a-framework.md` is a sequence of seven steps with a checklist, from the runnable skeleton in `examples/new-framework/` to the guide.
 
 ### Removed

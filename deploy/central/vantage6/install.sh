@@ -31,8 +31,9 @@ VENV="${V6_VENV:-$HOME/venvs/v6}"
 DB_DIR="$HOME/.local/share/vantage6/server/$NAME"
 . "$REPO/deploy/central/vantage6/common.sh"
 SERVER_HOST="$([ "$V6_SERVER_BIND" = 0.0.0.0 ] && echo 127.0.0.1 || echo "$V6_SERVER_BIND")"
-V6_BASE_SITES="v6-h3 v6-h4"
-V6_EXTRA_SITES="${V6_EXTRA_SITES-v6-h9 v6-h10}"   # the extra sites of the 12-site run (E5): registered (register_node.sh), offline otherwise
+V6_BASE_SITES="$(for s in $SITES; do IFS=: read -r id fw _ <<<"$s"; [ "$fw" = vantage6 ] && printf '%s ' "$id"; done)"   # the vantage6 sites of deploy/topology.env SITES
+V6_BASE_SITES="${V6_BASE_SITES% }"
+V6_EXTRA_SITES="${V6_EXTRA_SITES-v6-h9 v6-h10}"   # served but may stay offline; default: the extra sites of the 12-site test
 log() { echo "[v6-install] $*"; }
 command -v uv >/dev/null || { echo "install: uv is not installed. Install it with: curl -LsSf https://astral.sh/uv/install.sh | sh && source \$HOME/.local/bin/env" >&2; exit 1; }
 command -v docker >/dev/null || { echo "install: Docker is not installed. Install it with: sudo apt-get update && sudo apt-get install -y docker.io && sudo usermod -aG docker \$USER, then log out and in again" >&2; exit 1; }
