@@ -25,9 +25,15 @@ if (cd / && "$PY" -c 'import importlib.util as u, sys; sys.exit(0 if u.find_spec
 fi
 echo "install: venv $NVF_VENV: $("$PY" -c 'import nvflare, torch; print("nvflare", nvflare.__version__, "torch", torch.__version__)')"
 
-nvf_data materialize --sites $NVF_SITES --out "$FLHUB_DATA_DIR" | sed 's/^/install: data /'
-nvf_data materialize --variants all --sites $NVF_SITES --out "$FLHUB_DATA_DIR" \
-  --manifests "$REPO/configs/stage2/partitions" | sed 's/^/install: data /'
+read -ra bench <<<"$(nvf_benchmark_sites $NVF_SITES)"
+for site in $NVF_SITES; do
+  [[ " ${bench[*]} " == *" $site "* ]] || echo "install: $(nvf_data_hint "$site")"
+done
+if [ ${#bench[@]} -gt 0 ]; then
+  nvf_data materialize --sites "${bench[@]}" --out "$FLHUB_DATA_DIR" | sed 's/^/install: data /'
+  nvf_data materialize --variants all --sites "${bench[@]}" --out "$FLHUB_DATA_DIR" \
+    --manifests "$REPO/configs/stage2/partitions" | sed 's/^/install: data /'
+fi
 
 kits=("$@")
 if [ ${#kits[@]} -eq 0 ]; then

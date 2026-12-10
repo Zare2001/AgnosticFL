@@ -25,6 +25,7 @@ for site in "${sites[@]}"; do
   if [ "$conns" -ge 1 ]; then
     wd=off; [ -e "$ws/.enabled" ] && wd=on
     echo "$site: up (pid $pid, connected to $target = ${ip:-?}, job processes: $jobs, watchdog $wd, data $FLHUB_DATA_DIR/$site.csv)"
+    [ -f "$FLHUB_DATA_DIR/$site.csv" ] || echo "  $(nvf_data_hint "$site")"
   else
     echo "$site: NOT CONNECTED (pid $pid, server $target = ${ip:-?}; see $ws/log.txt)"; ok=0
   fi
